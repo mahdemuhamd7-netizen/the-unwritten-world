@@ -9,7 +9,7 @@ config/name="THE UNWRITTEN WORLD"
 config/description="Prototype of the PALIMPSEST surface-relation system."
 run/main_scene="res://Scenes/Main.tscn"
 config/icon="res://icon.png"
-config/features=PackedStringArray("4.3", "Mobile")
+config/features=PackedStringArray("4.5", "Mobile")
 
 [autoload]
 
