@@ -106,6 +106,11 @@ jobs:
             "$T/aapt" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdk|native-code"
             "$T/apksigner" verify "$APK"
           fi
+          # 16 KB memory pages (newer Android 15+ phones): native libraries must be 16 KB aligned
+          mkdir -p /tmp/so && unzip -o -q "$APK" 'lib/arm64-v8a/*.so' -d /tmp/so
+          for so in /tmp/so/lib/arm64-v8a/*.so; do
+            echo "$so"; readelf -lW "$so" | grep LOAD | awk '{print "  LOAD align " $NF}'
+          done
 
       - uses: actions/upload-artifact@v4
         with:
