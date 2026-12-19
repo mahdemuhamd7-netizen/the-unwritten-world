@@ -86,9 +86,26 @@ jobs:
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
+          # every build gets a higher version number, so the phone accepts it as an update
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"0.1.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          grep -E "^version/(code|name)" export_presets.cfg
+          ls -la /root/debug.keystore && keytool -list -v -keystore /root/debug.keystore -storepass android 2>/dev/null | grep -E "SHA256|Valid" || true
           mkdir -v -p build/android
-          godot --headless --verbose --path . --export-debug "Android" build/android/${EXPORT_NAME}.apk
+          godot --headless --verbose --path . --export-debug "Android" build/android/${EXPORT_NAME}.apk 2>&1 | grep -v -E "^(Loaded|Server|Editor|TextServer|Text|EditorSettings)" | tail -40
           ls -la build/android
+
+      - name: Check the APK is installable (signature, alignment, contents)
+        run: |
+          APK=build/android/${EXPORT_NAME}.apk
+          T=$(ls -d ${ANDROID_HOME:-/usr/lib/android-sdk}/build-tools/* 2>/dev/null | sort -V | tail -1)
+          echo "build-tools: $T"
+          unzip -l "$APK" | grep -E "AndroidManifest|classes.dex|libgodot|META-INF" | head
+          if [ -n "$T" ]; then
+            "$T/zipalign" -c -p 4 "$APK" && echo "ALIGN OK"
+            "$T/apksigner" verify --verbose --print-certs "$APK" | grep -E "Verified|Signer #1 certificate SHA-256|DOES NOT"
+            "$T/aapt" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdk|native-code"
+            "$T/apksigner" verify "$APK"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
