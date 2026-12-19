@@ -2,6 +2,8 @@
 
 drowned_archive: the Drowned Ink Archive. Slower than the city, in maqam Kurd on D, the oud low and
 sparse, qanun drops like water from the shelves, a deep drone and slow page-turn swells.
+lead_press: the Lead Press. Maqam Hijaz on D over a machine pulse: the press stroke on every beat,
+metal clanks off the beat, steam hisses at the bar ends, the qanun sings over the noise.
 Run: python3 tools/make_music_regions.py
 """
 import numpy as np
@@ -49,6 +51,52 @@ def drowned_archive():
     m.save_ogg("drowned_archive", m.loop_tail(y, int(m.SR * 2.5)))
 
 
+HIJAZ = [1.0, 16 / 15, 5 / 4, 4 / 3, 3 / 2, 8 / 5, 16 / 9, 2.0]   # D Eb F# G A Bb C D
+
+
+def hdeg(i, base=m.D3):
+    o, k = divmod(i, 7)
+    return base * HIJAZ[k] * (2 ** o)
+
+
+def lead_press():
+    bpm = 84; beat = 60 / bpm; beats = 64; total = beats * beat + 2.0
+    y = np.zeros(int(m.SR * total))
+
+    def place(x, sec):
+        s = int(m.SR * sec); y[s:s + len(x)] += x[:len(y) - s]
+
+    for b in range(beats):   # the press: a heavy stroke on the beat, a clank on the off-beat
+        place(m.thump(55.0 if b % 4 == 0 else 70.0, 0.35, 0.6) * (0.55 if b % 4 == 0 else 0.3), b * beat)
+        if b % 2 == 1:
+            place(m.bell(310.0 + 40.0 * (b % 3), 0.25, (1, 2.76, 5.4, 8.9)) * 0.09, b * beat + beat * 0.5)
+        if b % 8 == 7:   # steam
+            place(m.hp(m.noise(0.7), 2500) * np.linspace(0.12, 0.0, int(m.SR * 0.7)), b * beat + beat * 0.25)
+    phrase_a = [(0, 1), (1, 0.5), (2, 0.5), (3, 1), (2, 1), (1, 1), (0, 2), (None, 1),
+                (4, 1), (3, 0.5), (2, 0.5), (1, 2), (None, 2)]
+    phrase_b = [(4, 1), (5, 1), (6, 0.5), (5, 0.5), (4, 1), (3, 1), (2, 1), (1, 0.5), (2, 0.5), (0, 3), (None, 3)]
+    t = 4 * beat
+    for part in (phrase_a, phrase_b, phrase_a, phrase_b):
+        for d, bb in part:
+            if d is not None:
+                place(m.qanun(hdeg(d, m.D3 * 2), bb * beat * 1.6) * 0.32, t)
+                place(m.oud(hdeg(d, m.D3), bb * beat * 1.6) * 0.3, t)
+            t += bb * beat
+            if t > total - 3:
+                break
+    tt = m.t_(total)
+    drone = (np.sin(2 * np.pi * m.D3 / 4 * tt) + 0.4 * np.sin(2 * np.pi * m.D3 * 0.375 * tt))
+    y += m.lp(drone, 300) * 0.14
+    y = m.reverb(y, 0.28)
+    m.save_ogg("lead_press", m.loop_tail(y, int(m.SR * 2.0)))
+
+
 if __name__ == "__main__":
-    drowned_archive()
-    print("music: drowned_archive")
+    import sys
+    if "press" in sys.argv:
+        lead_press()
+        print("music: lead_press")
+    else:
+        drowned_archive()
+        lead_press()
+        print("music: drowned_archive, lead_press")

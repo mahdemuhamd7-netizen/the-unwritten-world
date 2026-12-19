@@ -85,6 +85,11 @@ func build(p_data: Dictionary) -> void:
 			m.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - MarginMoth.HALF.y - 2.0)
 			add_child(m)
 			puzzle.register_enemy(m)
+		elif String(e["type"]) == "letter":
+			var lt := LeadLetter.new()
+			lt.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - LeadLetter.HALF.y - 2.0)
+			add_child(lt)
+			puzzle.register_enemy(lt)
 		elif String(e["type"]) == "wisp":
 			var w := PageWisp.new()
 			w.position = Vector2(float(e["x"]) * T, float(e["y"]) * T)
@@ -268,10 +273,10 @@ func _art_scale(tex: Texture2D) -> float:
 
 ## Each region re-lights the painted city layers: the Drowned Ink Archive is the same city seen
 ## through deep ink water, cold teal and darker, so the regions read apart at a glance.
-const REGION_TINT := {"city": Color.WHITE, "archive": Color.WHITE}
+const REGION_TINT := {"city": Color.WHITE, "archive": Color.WHITE, "press": Color.WHITE}
 ## Regions with their own painted layers (Assets/Art/Environment/<folder>); others use the city's.
-const REGION_ART := {"city": "CityOfMargins", "archive": "DrownedArchive"}
-const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.52, 0.78, 0.84)}
+const REGION_ART := {"city": "CityOfMargins", "archive": "DrownedArchive", "press": "LeadPress"}
+const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.52, 0.78, 0.84), "press": Color(0.92, 0.66, 0.52)}
 var _tint := Color.WHITE
 
 

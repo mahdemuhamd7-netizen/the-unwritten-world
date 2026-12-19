@@ -80,7 +80,7 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	current_id = room_id
 	GameState.current_room_id = room_id
 	if not data.has("boss"):   # the boss switches to his own music
-		var theme := "drowned_archive" if String(data.get("region", "city")) == "archive" else "city_of_margins"
+		var theme: String = {"archive": "drowned_archive", "press": "lead_press"}.get(String(data.get("region", "city")), "city_of_margins")
 		AudioManager.play_music(theme, true)
 	room = Room.new()
 	add_child(room)

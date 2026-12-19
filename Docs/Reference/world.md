@@ -20,7 +20,7 @@ more; regions 17–20 were added that day).
 |---|---|---|---|---|---|---|
 | 1 | City of Margins (مدينة الحواف) | built, 11 rooms | night indigo, gold lanterns | Continuity, Inversion, Recurrence | margin moths | the Blind Calligrapher |
 | 2 | Drowned Ink Archive (أرشيف الحبر الغارق) | built 7 of 12 | deep teal, still ink, shelves | relations in new places | page wisps | Keeper of the Index (planned) |
-| 3 | Lead Press (مطبعة الرصاص) | approved | copper and coal, gears, lead type | Repetition relation | crawling lead letters | the Mother Press |
+| 3 | Lead Press (مطبعة الرصاص) | built: 8 areas, enemy, art, music (ability + boss next) | copper and coal, gears, lead type | Repetition relation | crawling lead letters | the Mother Press |
 | 4 | Blooming Margin Garden (حديقة الهوامش المزهرة) | approved | pale green, ink that grows leaves | Strike-through dash | ink thorns | the Erasing Gardener |
 | 5 | Inverted Tower (البرج المقلوب) | approved | silver, sky below | permanent inversion, wall walking | comma guards | the Twin Wardens |
 | 6 | Bindery of Threads (مخيط الكعوب) | approved | red thread, needles, spines | thread swing | stitch spiders | the Seamstress of Spines |

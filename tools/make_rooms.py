@@ -328,7 +328,7 @@ for r in archive + [spire]:
 boss = by_id["boss_calligrapher"]
 link("boss_calligrapher", "right", 4, 3, "archive_gate", {"sealed": True})
 CHAIN2 = [("archive_gate", 6, 6), ("archive_stacks", 8, 2), ("ink_pools", 6, 6), ("inverted_reading", 6, 6),
-          ("page_storm", 6, 6), ("index_hall", 8, None)]
+          ("page_storm", 6, 6), ("index_hall", 8, 8)]
 prev_id, p_exit, prev = "boss_calligrapher", 4, boss
 for rid, entry, exit_ in CHAIN2:
     r = by_id[rid]
@@ -341,6 +341,94 @@ hall = by_id["index_hall"]
 spire["world_pos"] = [hall["world_pos"][0] + 19 - 1, hall["world_pos"][1] - 22]
 link("index_hall", "top", 19, 3, "archive_spire")
 link("archive_spire", "bottom", 1, 3, "index_hall")
+
+# ---------------------------------------------------------------- region 3: the Lead Press
+# East of the Index Hall. Here the Writer's words were cast in lead and printed by the thousand;
+# the type that was never set still crawls the floors. Copper and coal, a molten channel, gears.
+P = "press"
+press = [
+    {"id": "press_gate", "title": "باب المطبعة", "region": P,
+     "hint": "حرارة من الأسفل ورائحة رصاص.",
+     "size": [26, 12], "spawn": [3, 9], "ink": 1, "types": ["continuity"],
+     "solids": box(26, 12) + [[0, 9, 26, 3], [9, 7, 3, 2], [15, 5, 3, 1], [19, 7, 3, 2]], "seams": [],
+     "enemies": [{"type": "letter", "x": 21, "y": 7}],
+     "lecterns": [{"x": 4, "y": 9}]},
+    {"id": "type_foundry", "title": "مسبك الحروف", "region": P,
+     "hint": "قناة الرصاص المذاب تحت الجسور. القوالب ترمي حروفاً.",
+     "size": [34, 14], "spawn": [3, 11], "ink": 1, "types": ["continuity"],
+     "solids": box(34, 14) + [[0, 11, 10, 3], [24, 11, 10, 3], [10, 13, 14, 1], [12, 9, 3, 1], [17, 9, 3, 1],
+                              [21, 9, 2, 1], [27, 9, 3, 2], [24, 7, 2, 1], [20, 5, 3, 1], [17, 3, 3, 1]],
+     "spikes": [[10, 12.5, 14, 0.5]], "seams": [],
+     "turrets": [{"x": 32.5, "y": 6.5, "dir": [-1, 0], "period": 2.4, "speed": 520}],
+     "enemies": [{"type": "letter", "x": 6, "y": 11}, {"type": "letter", "x": 30, "y": 11}]},
+    {"id": "gear_hall", "title": "قاعة التروس", "region": P,
+     "hint": "التروس سلّم لمن لا يخاف الارتفاع.",
+     "size": [30, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
+     "solids": box(30, 14) + [[0, 11, 30, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 3, 1], [20, 6, 10, 1],
+                              [1, 5, 7, 1]],   # a quiet ledge to the left, above the stair
+     "seams": [], "enemies": [{"type": "letter", "x": 13, "y": 11}, {"type": "wisp", "x": 22, "y": 3}],
+     "pickups": [{"id": "shard_gear_hall", "type": "heart_shard", "x": 2, "y": 5}]},
+    {"id": "composing_room", "title": "غرفة التنضيد", "region": P,
+     "hint": "الصفّاف يصل الحروف ببعضها. الجدار المدروز طريق.",
+     "size": [30, 12], "spawn": [2, 9], "ink": 1, "types": ["continuity"],
+     "solids": box(30, 12) + [[0, 9, 9, 3], [7, 6, 2, 3], [21, 9, 9, 3], [21, 6, 2, 3], [9, 11, 12, 1]],
+     "spikes": [[9, 10.5, 12, 0.5]],
+     "seams": [{"id": "A", "face": "left", "x": 7, "y": 6, "len": 3}, {"id": "B", "face": "right", "x": 22, "y": 6, "len": 3}],
+     "reach_extra": [[[6, 9], [23, 9]]],
+     "enemies": [{"type": "letter", "x": 26, "y": 9}]},
+    {"id": "press_floor", "title": "أرض المكبس", "region": P,
+     "hint": "المكبس يطبع من الأعلى. ما على لوحه لا يُبلغ إلا مقلوباً.",
+     "size": [28, 12], "spawn": [2, 9], "ink": 1, "types": ["inversion"],
+     "solids": box(28, 12) + [[0, 9, 28, 3], [0, 0, 28, 2], [13, 4, 5, 1]],
+     "seams": [{"id": "A", "face": "top", "x": 8, "y": 9, "len": 3}, {"id": "B", "face": "bottom", "x": 8, "y": 1, "len": 3}],
+     "anchors": [[15, 2, 1, 0.6]], "reach_extra": [[[9, 9], [15, 4]]],
+     "enemies": [{"type": "letter", "x": 22, "y": 9}],
+     "pickups": [{"id": "vessel_press", "type": "ink_vessel", "x": 15, "y": 4}]},
+    {"id": "printing_line", "title": "خط الطباعة", "region": P,
+     "hint": "الحروف السائبة تحرس الخط. أسقطها كلها ليُفتح الختم.",
+     "size": [32, 12], "spawn": [3, 9], "ink": 2, "types": ["continuity", "inversion"],
+     "solids": box(32, 12) + [[0, 9, 32, 3], [6, 7, 2, 2], [9, 5, 4, 1], [24, 7, 2, 2], [19, 5, 4, 1]],
+     "seams": [{"id": "F1", "face": "top", "x": 14, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 14, "y": 0, "len": 3}],
+     "enemies": [{"type": "letter", "x": 12, "y": 9}, {"type": "letter", "x": 18, "y": 9},
+                 {"type": "letter", "x": 26, "y": 9}, {"type": "wisp", "x": 16, "y": 4}],
+     "goal": [29, 7, 1, 2], "goal_requires_clear": True,
+     "lecterns": [{"x": 2, "y": 9}]},
+    {"id": "drying_lofts", "title": "سقائف التجفيف", "region": P,
+     "hint": "الأوراق المطبوعة معلّقة لتجف. في الأعلى سطر لم يُطبع.",
+     "size": [34, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
+     "solids": box(34, 14) + [[0, 11, 34, 3], [6, 9, 3, 2], [11, 7, 3, 1], [16, 5, 3, 1], [21, 3, 4, 1],
+                              [26, 7, 3, 1], [30, 9, 4, 2]],
+     "seams": [], "enemies": [{"type": "wisp", "x": 14, "y": 4}, {"type": "letter", "x": 20, "y": 11}],
+     "pickups": [{"id": "line_drying_lofts", "type": "line", "x": 22, "y": 3}],
+     "lecterns": [{"x": 31, "y": 9}]},
+]
+for r in press:
+    r["order"] = 0
+    rooms.append(r)
+    by_id[r["id"]] = r
+    r["links"] = []
+flue = dict(zigzag_shaft("furnace_flue", "مدخنة الفرن", "فوق الفرن هواء ساخن وقطعة قلب.", None),
+            region=P, pickups=[{"id": "shard_furnace_flue", "type": "heart_shard", "x": 3, "y": 4}],
+            enemies=[{"type": "letter", "x": 9, "y": 18}])
+flue["links"] = []
+rooms.append(flue)
+by_id["furnace_flue"] = flue
+for r in press + [flue]:
+    for key, items in PLACE.get(r["id"], {}).items():
+        r.setdefault(key, []).extend(items)
+CHAIN3 = [("press_gate", 6, 6), ("type_foundry", 8, 8), ("gear_hall", 8, 3), ("composing_room", 6, 6),
+          ("press_floor", 6, 6), ("printing_line", 6, 6), ("drying_lofts", 8, None)]
+prev_id, p_exit, prev = "index_hall", 8, hall
+for rid, entry, exit_ in CHAIN3:
+    r = by_id[rid]
+    r["world_pos"] = [prev["world_pos"][0] + prev["size"][0], prev["world_pos"][1] + (p_exit + 3) - (entry + 3)]
+    link(rid, "left", entry, 3, prev_id)
+    link(prev_id, "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+    prev_id, p_exit, prev = rid, exit_, r
+foundry = by_id["type_foundry"]
+flue["world_pos"] = [foundry["world_pos"][0] + 17 - 1, foundry["world_pos"][1] - 22]
+link("type_foundry", "top", 17, 3, "furnace_flue")
+link("furnace_flue", "bottom", 1, 3, "type_foundry")
 
 # check every opening lines up with its partner, tile for tile
 def world_tiles(room, l):
