@@ -1,0 +1,124 @@
+class_name RoomArt
+extends Node2D
+## Room geometry drawn with the wall texture and a torn parchment edge on exposed top faces.
+## Falls back to flat ink blocks if the textures are missing.
+
+var solids: Array[Rect2] = []
+var spikes: Array[Rect2] = []
+var anchors: Array[Rect2] = []
+var goal := Rect2()
+var seal := Rect2()        ## a sealed page across the exit; burns away when the puzzle is solved
+var gates: Array[Rect2] = []   ## ability gates: a red-ink seal that waits for a relation
+var _seal_fade := 1.0
+var _opening := false
+var _t := 0.0
+
+
+var _wall: Texture2D
+var _edge: Texture2D
+
+
+func _ready() -> void:
+	z_index = 0
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	_wall = ArtLibrary.texture("Environment/wall_tile.png")
+	_edge = ArtLibrary.texture("Environment/surface_edge.png")
+
+
+func _top_exposed(r: Rect2) -> bool:
+	var probe := Rect2(r.position + Vector2(4, -6), Vector2(r.size.x - 8, 4))
+	for o in solids:
+		if o != r and o.intersects(probe):
+			return false
+	return r.position.y > 0.0
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if _opening:
+		_seal_fade = maxf(0.0, _seal_fade - delta * 1.5)
+		if _seal_fade <= 0.0:
+			seal = Rect2()
+			_opening = false
+	if not anchors.is_empty() or goal.size != Vector2.ZERO or seal.size != Vector2.ZERO or not gates.is_empty():
+		queue_redraw()
+
+
+func open_seal() -> void:
+	_opening = true
+
+
+func _draw() -> void:
+	var fill := Color(0.36, 0.27, 0.2)
+	var edge := Color(0.18, 0.12, 0.08)
+	if _wall != null:
+		for r in solids:
+			draw_texture_rect(_wall, r, true)
+		for r in solids:
+			draw_rect(r, edge, false, 3.0)
+		if _edge != null:
+			for r in solids:
+				if _top_exposed(r):
+					draw_texture_rect(_edge, Rect2(r.position + Vector2(0, -6), Vector2(r.size.x, 40)), true)
+		_draw_markers()
+		return
+	for r in solids:
+		draw_rect(r, fill)
+		draw_rect(r, edge, false, 4.0)
+		var step := 28.0
+		var x := r.position.x + 10.0
+		while x < r.end.x - 4.0:
+			draw_line(Vector2(x, r.position.y + 6.0), Vector2(minf(x + 14.0, r.end.x - 4.0), minf(r.position.y + 20.0, r.end.y - 2.0)), Color(0.5, 0.4, 0.3, 0.5), 2.0)
+			x += step
+	_draw_markers()
+
+
+func _draw_seal() -> void:
+	if seal.size == Vector2.ZERO:
+		return
+	var a := _seal_fade
+	var r := seal.grow_individual(-18.0, 0.0, -18.0, 0.0)
+	draw_rect(r, Color(0.94, 0.88, 0.72, a))
+	draw_rect(r, Color(0.07, 0.06, 0.11, a), false, 4.0)
+	var k := 0.0
+	while k < r.size.y - 20.0:   # written lines on the sealing page
+		draw_line(r.position + Vector2(10, 18 + k), r.position + Vector2(r.size.x - 10, 22 + k), Color(0.3, 0.25, 0.3, 0.7 * a), 2.0)
+		k += 22.0
+	var c := r.get_center()
+	var pulse := 0.5 + 0.5 * sin(_t * 3.0)
+	draw_circle(c, 26.0 + pulse * 4.0, Color(1.0, 0.78, 0.3, 0.25 * a))
+	draw_circle(c, 18.0, Color(0.72, 0.16, 0.14, a))
+	draw_arc(c, 18.0, 0.0, TAU, 24, Color(0.95, 0.75, 0.35, a), 3.0)
+
+
+func _draw_gates_and_pickups() -> void:
+	for g in gates:
+		var pulse := 0.5 + 0.5 * sin(_t * 2.0)
+		draw_rect(g, Color(0.35, 0.06, 0.08, 0.9))
+		draw_rect(g, Color(0.07, 0.06, 0.11), false, 4.0)
+		var c := g.get_center()
+		draw_circle(c, 30.0 + pulse * 5.0, Color(0.95, 0.25, 0.2, 0.18))
+		# the inversion seal itself, the same sigil you will be given by the boss
+		var tex := ArtLibrary.frame_at(ArtLibrary.frames("Items", "seal_inversion"), _t, 4.0)
+		if tex != null:
+			draw_set_transform(c, 0.0, Vector2(0.45, 0.45) / ArtLibrary.K)
+			draw_texture(tex, Vector2(-80, -80) * ArtLibrary.K, Color(1, 1, 1, 0.75 + 0.25 * pulse))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_markers() -> void:
+	_draw_seal()
+	_draw_gates_and_pickups()
+	for r in spikes:
+		var x2 := r.position.x
+		while x2 < r.end.x:
+			draw_colored_polygon(PackedVector2Array([Vector2(x2, r.end.y), Vector2(x2 + 12.0, r.position.y), Vector2(x2 + 24.0, r.end.y)]), Color(0.55, 0.1, 0.1))
+			x2 += 24.0
+	for r in anchors:
+		var c := r.get_center()
+		draw_arc(c, 30.0, 0.0, TAU, 24, Color(0.15, 0.55, 0.35), 4.0)
+		draw_arc(c, 18.0 + sin(_t * 3.0) * 4.0, 0.0, TAU, 20, Color(0.15, 0.55, 0.35, 0.7), 3.0)
+	if goal.size != Vector2.ZERO:
+		var a := 0.5 + 0.3 * sin(_t * 2.0)
+		draw_rect(goal, Color(0.95, 0.85, 0.45, a * 0.4))
+		draw_rect(goal, Color(0.85, 0.6, 0.15, a), false, 4.0)

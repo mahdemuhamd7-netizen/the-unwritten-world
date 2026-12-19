@@ -1,0 +1,233 @@
+class_name PlayerController
+extends CharacterBody2D
+## مِداد: walk, one jump, quill strikes and PALIMPSEST transit. No other movement ability exists.
+
+const HALF := Vector2(30, 65)
+
+var tuning: PlayerTuning = preload("res://Resources/PlayerTuning.tres")
+var traveler := SeamTraveler2D.new()
+var health := HealthComponent.new()
+var abilities: PlayerAbilities
+var visual: PlayerVisual
+var camera: CameraController
+var hurtbox: Hurtbox2D
+
+var facing := 1
+var coyote := 0.0
+var jump_buffer := 0.0
+var jumping := false
+var attack_cooldown := 0.0
+var combo := 0
+var combo_window := 0.0
+var invuln := 0.0
+var controls_locked := 0.0
+var spawn_point := Vector2.ZERO
+var dead := false
+var was_on_floor := false
+var step_timer := 0.0
+var _fall_speed := 0.0
+
+
+func _ready() -> void:
+	traveler.is_player = true
+	traveler.gravity_restored.connect(func() -> void: AudioManager.play("anchor"))
+	collision_layer = WorldPhysics.LAYER_PLAYER
+	collision_mask = WorldPhysics.LAYER_WORLD
+	floor_max_angle = deg_to_rad(50.0)
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = HALF * 2.0
+	cs.shape = rect
+	add_child(cs)
+	hurtbox = Hurtbox2D.new()
+	hurtbox.setup(self, "player", HALF * 2.0 - Vector2(10, 10))
+	add_child(hurtbox)
+	visual = PlayerVisual.new()
+	visual.player = self
+	add_child(visual)
+	abilities = PlayerAbilities.new()
+	abilities.player = self
+	add_child(abilities)
+	camera = CameraController.new()
+	add_child(camera)
+	health.changed.connect(func(c: float, m: float) -> void: EventBus.player_health_changed.emit(int(ceil(c * 2.0)), int(m * 2.0)))
+	health.died.connect(_on_died)
+	health.setup(tuning.max_health + GameState.bonus_masks())
+	spawn_point = global_position
+	add_to_group("player")
+
+
+func _physics_process(delta: float) -> void:
+	if dead:
+		return
+	traveler.tick(delta)
+	invuln = maxf(invuln - delta, 0.0)
+	controls_locked = maxf(controls_locked - delta, 0.0)
+	var g := traveler.gravity_dir
+	up_direction = -g
+	var axis := move_axis(g)
+	var input_x := 0.0
+	if controls_locked <= 0.0:
+		input_x = Input.get_axis("move_left", "move_right")
+	var v_along := velocity.dot(axis)
+	var v_g := velocity.dot(g)
+	var on_floor := is_on_floor()
+
+	var target := input_x * tuning.run_speed
+	var accel := tuning.ground_accel if on_floor else tuning.air_accel
+	if on_floor and absf(target) < 1.0:
+		accel = tuning.ground_friction
+	v_along = move_toward(v_along, target, accel * delta)
+	if absf(input_x) > 0.2:
+		facing = 1 if input_x > 0.0 else -1
+
+	coyote = tuning.coyote_time if on_floor else maxf(coyote - delta, 0.0)
+	if Input.is_action_just_pressed("jump") and controls_locked <= 0.0:
+		jump_buffer = tuning.jump_buffer
+	else:
+		jump_buffer = maxf(jump_buffer - delta, 0.0)
+	if jump_buffer > 0.0 and coyote > 0.0:
+		v_g = -tuning.jump_velocity()
+		jumping = true
+		jump_buffer = 0.0
+		coyote = 0.0
+		AudioManager.play("jump")
+	var held := Input.is_action_pressed("jump")
+	if jumping and not held and v_g < 0.0:
+		v_g *= tuning.jump_cut
+		jumping = false
+	if v_g >= 0.0:
+		jumping = false
+	var grav := tuning.gravity_rise if (jumping and held and v_g < 0.0) else tuning.gravity_fall
+	v_g = minf(v_g + grav * delta, traveler.terminal_speed())
+	velocity = axis * v_along + g * v_g
+
+	# PALIMPSEST transit happens before collision, using the motion of this frame
+	var frac := 1.0
+	var t := traveler.step(self, global_position, velocity, HALF, delta)
+	if not t.is_empty():
+		global_position = t["pos"]
+		velocity = t["vel"]
+		frac = 1.0 - float(t["tau"])
+		jumping = false
+	var pre_velocity := velocity
+	if frac > 0.01:
+		velocity = pre_velocity * frac
+		move_and_slide()
+		velocity = velocity / frac
+	else:
+		velocity = pre_velocity
+	_check_brittle(pre_velocity)
+	_fall_speed = maxf(_fall_speed, pre_velocity.dot(traveler.gravity_dir))
+
+	var now_floor := is_on_floor()
+	if now_floor and not was_on_floor:
+		EventBus.player_landed.emit(global_position, _fall_speed)
+		AudioManager.play("land", clampf(1.4 - _fall_speed / 3000.0, 0.6, 1.4))
+		if _fall_speed > 1600.0:
+			MobileInputManager.buzz(25)
+		_fall_speed = 0.0
+	if not now_floor:
+		step_timer = 0.0
+	elif absf(v_along) > 60.0:
+		step_timer -= delta
+		if step_timer <= 0.0:
+			step_timer = 0.34
+			AudioManager.play("step", 1.0, -4.0)
+			EventBus.player_footstep.emit(global_position)
+	was_on_floor = now_floor
+	_handle_attack(delta)
+
+
+static func move_axis(g: Vector2) -> Vector2:
+	if absf(g.y) > 0.5:
+		return Vector2.RIGHT
+	return Vector2(0.0, -g.x)
+
+
+func down_held() -> bool:
+	var g := traveler.gravity_dir
+	var axis_down := Input.get_axis("move_up", "move_down")
+	return axis_down * signf(g.y) > 0.5 if absf(g.y) > 0.5 else false
+
+
+func _handle_attack(delta: float) -> void:
+	attack_cooldown -= delta
+	combo_window -= delta
+	if abilities.reading or controls_locked > 0.0:
+		return
+	if not Input.is_action_just_pressed("attack") or attack_cooldown > 0.0:
+		return
+	var g := traveler.gravity_dir
+	var pogo := down_held() and not is_on_floor()
+	combo = (combo + 1) % 3 if combo_window > 0.0 else 0
+	combo_window = 0.6
+	attack_cooldown = tuning.attack_cooldown
+	var center: Vector2
+	var size := Vector2(120, 100)
+	if pogo:
+		center = global_position + g * (HALF.y + 50.0)
+		size = Vector2(110, 110)
+	else:
+		center = global_position + move_axis(g) * float(facing) * (HALF.x + 60.0)
+	var hits := CombatSystem.strike(self, center, size, "player", tuning.attack_damage * GameState.damage_multiplier(), global_position)
+	visual.show_slash(center - global_position, size, pogo)
+	AudioManager.play("attack", 1.0 + combo * 0.08)
+	if pogo and hits > 0:
+		var v_g := velocity.dot(g)
+		velocity -= g * (v_g + tuning.pogo_velocity)
+		jumping = false
+
+
+func _check_brittle(pre_velocity: Vector2) -> void:
+	for i in range(get_slide_collision_count()):
+		var c := get_slide_collision(i)
+		var col := c.get_collider()
+		if col is Brittle:
+			var into := pre_velocity.dot(-c.get_normal())
+			if (col as Brittle).try_break(into):
+				velocity = pre_velocity
+
+
+func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "melee") -> bool:
+	if invuln > 0.0 or dead:
+		return false
+	health.damage(damage)
+	invuln = tuning.invulnerability
+	controls_locked = 0.18
+	var side := 1.0 if global_position.x >= from_pos.x else -1.0
+	velocity = Vector2(side * 520.0, 0.0) - traveler.gravity_dir * 620.0
+	AudioManager.play("hurt")
+	MobileInputManager.buzz(70)
+	if camera:
+		camera.shake(14.0, 0.25)
+	return true
+
+
+## Hazards: lose one mask and return to the room entrance with normal gravity.
+func hazard_hit() -> void:
+	if dead:
+		return
+	invuln = 0.0
+	take_hit(1.0, global_position)
+	if not dead:
+		respawn()
+
+
+## Called when an item is picked up: new masks fill in at once.
+func apply_upgrades() -> void:
+	health.raise_max(tuning.max_health + GameState.bonus_masks())
+
+
+func respawn() -> void:
+	global_position = spawn_point
+	velocity = Vector2.ZERO
+	traveler.reset_gravity()
+	invuln = 0.6
+
+
+func _on_died() -> void:
+	dead = true
+	velocity = Vector2.ZERO
+	abilities.force_stop()
+	EventBus.player_died.emit()

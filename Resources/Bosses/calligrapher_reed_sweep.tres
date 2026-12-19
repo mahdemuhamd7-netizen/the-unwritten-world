@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossAttack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/BossAttack.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = "reed_sweep"
+display_name = "خط القصب"
+telegraph = 0.7
+active = 0.25
+recover = 0.6
+damage = 1.0
+min_phase = 1
+weight = 3.0
+min_range = 0.0
+max_range = 5.5

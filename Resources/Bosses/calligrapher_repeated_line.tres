@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossAttack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/BossAttack.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = "repeated_line"
+display_name = "السطر المكرر"
+telegraph = 0.8
+active = 0.9
+recover = 0.6
+damage = 1.0
+min_phase = 2
+weight = 1.6
+min_range = 3.0
+max_range = 99.0

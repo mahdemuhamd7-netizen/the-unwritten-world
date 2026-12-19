@@ -1,0 +1,331 @@
+class_name Room
+extends Node2D
+## Builds a playable room from RoomData (generated from tools/make_rooms.py). All units in tiles.
+
+const T := WorldPhysics.TILE
+
+var data: Dictionary = {}
+var room_size := Vector2.ZERO
+var seams_by_id := {}
+var brittles: Array[Brittle] = []
+var puzzle := PuzzleManager.new()
+var art: RoomArt
+var link_layer: LinkLayer
+var dark_overlay: Polygon2D
+var boss: BossController
+var seal_body: StaticBody2D   ## blocks the right opening until the room's puzzle is solved
+
+
+func build(p_data: Dictionary) -> void:
+	data = p_data
+	room_size = Vector2(float(data["size"][0]), float(data["size"][1])) * T
+	var kinds: Array[int] = []
+	for k in data.get("types", []):
+		var id := WorldPhysics.kind_from_name(String(k))
+		if id >= 0:
+			kinds.append(id)
+	var ink := int(data.get("ink", 1))
+	if not data.has("goal"):
+		ink += GameState.ink_vessels   # extra ink only where it cannot short-cut a puzzle
+	SeamManager.reset_room(ink, kinds)
+	puzzle.room_id = String(data["id"])
+	puzzle.goal_requires_clear = bool(data.get("goal_requires_clear", false))
+	add_child(puzzle)
+
+	_background()
+	art = RoomArt.new()
+	add_child(art)
+	var solids_body := StaticBody2D.new()
+	solids_body.collision_layer = WorldPhysics.LAYER_WORLD
+	solids_body.collision_mask = 0
+	add_child(solids_body)
+	for r in data["solids"]:
+		var rect := _rect(r)
+		solids_body.add_child(WorldObjects.rect_shape_node(rect))
+		art.solids.append(rect)
+	for b in data.get("brittle", []):
+		var br := Brittle.new()
+		br.setup(_rect(b["rect"]), float(b["threshold"]))
+		add_child(br)
+		brittles.append(br)
+	for d in data.get("doors", []):
+		var door := Door.new()
+		door.setup(String(d["id"]), _rect(d["rect"]))
+		add_child(door)
+		puzzle.register_door(door)
+	for s in data["seams"]:
+		var seam := SeamNode2D.new()
+		seam.setup(String(s["id"]), String(s["face"]), float(s["x"]), float(s["y"]), float(s["len"]), String(s.get("owner", "any")))
+		add_child(seam)
+		seams_by_id[seam.seam_id] = seam
+		if s.has("on_brittle"):
+			brittles[int(s["on_brittle"])].attach_seam(seam)
+	for sp in data.get("spikes", []):
+		_spikes(_rect(sp))
+	for an in data.get("anchors", []):
+		_anchor(_rect(an))
+	for sw in data.get("switches", []):
+		var swn := Switch.new()
+		swn.setup(_rect(sw["rect"]), String(sw["opens"]))
+		add_child(swn)
+		puzzle.register_switch(swn)
+	for tu in data.get("turrets", []):
+		var tn := Turret.new()
+		tn.position = Vector2(float(tu["x"]), float(tu["y"])) * T
+		tn.direction = Vector2(float(tu["dir"][0]), float(tu["dir"][1]))
+		tn.period = float(tu["period"])
+		tn.speed = float(tu["speed"])
+		add_child(tn)
+	if data.has("goal"):
+		_goal(_rect(data["goal"]))
+	for e in data.get("enemies", []):
+		if String(e["type"]) == "moth":
+			var m := MarginMoth.new()
+			m.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - MarginMoth.HALF.y - 2.0)
+			add_child(m)
+			puzzle.register_enemy(m)
+	link_layer = LinkLayer.new()
+	add_child(link_layer)
+	dark_overlay = Polygon2D.new()
+	dark_overlay.polygon = PackedVector2Array([Vector2.ZERO, Vector2(room_size.x, 0), room_size, Vector2(0, room_size.y)])
+	dark_overlay.color = Color(0.02, 0.02, 0.04, 0.9)
+	dark_overlay.z_index = 50
+	dark_overlay.visible = false
+	add_child(dark_overlay)
+	if data.has("boss"):
+		_boss(data["boss"])
+	_seal_exit()
+	_pickups()
+
+
+## The openings of this room: Array of {side, at, len, to, sealed?, requires?} (tools/make_rooms.py).
+func links() -> Array:
+	return data.get("links", [])
+
+
+## Pixel rectangle of an opening, one tile deep, inside the room.
+func opening_rect(l: Dictionary) -> Rect2:
+	var at := float(l["at"]) * T
+	var n := float(l["len"]) * T
+	match String(l["side"]):
+		"left":
+			return Rect2(0.0, at, T, n)
+		"right":
+			return Rect2(room_size.x - T, at, T, n)
+		"top":
+			return Rect2(at, 0.0, n, T)
+		_:
+			return Rect2(at, room_size.y - T, n, T)
+
+
+## The link the player leaves through when crossing [param side] at [param pos], or {}.
+func link_at(side: String, pos: Vector2) -> Dictionary:
+	for l in links():
+		if String(l["side"]) != side:
+			continue
+		var r := opening_rect(l).grow(T * 0.5)
+		if side == "left" or side == "right":
+			if pos.y >= r.position.y and pos.y <= r.end.y:
+				return l
+		elif pos.x >= r.position.x and pos.x <= r.end.x:
+			return l
+	return {}
+
+
+func world_origin() -> Vector2:
+	var wp: Array = data.get("world_pos", [0, 0])
+	return Vector2(float(wp[0]), float(wp[1])) * T
+
+
+func _seal_exit() -> void:
+	for l in links():
+		var rect := opening_rect(l)
+		var why := ""
+		if bool(l.get("sealed", false)) and not GameState.is_room_completed(String(data["id"])):
+			why = "goal"
+		elif l.has("requires") and not GameState.is_unlocked(WorldPhysics.kind_from_name(String(l["requires"]))):
+			why = String(l["requires"])
+		if why == "":
+			continue
+		var body := StaticBody2D.new()
+		body.collision_layer = WorldPhysics.LAYER_WORLD
+		body.collision_mask = 0
+		body.add_child(WorldObjects.rect_shape_node(rect))
+		add_child(body)
+		if why == "goal":
+			seal_body = body
+			art.seal = rect
+			EventBus.room_completed.connect(_on_completed)
+		else:
+			art.gates.append(rect)
+			var hint_area := WorldObjects.area_for(rect.grow(T * 1.5), WorldPhysics.LAYER_PLAYER)
+			var shown := [false]
+			hint_area.body_entered.connect(func(b: Node) -> void:
+				if b is PlayerController and not shown[0]:
+					shown[0] = true
+					EventBus.message.emit("ختمٌ لا يفكّه إلا الانعكاس. ارجع حين تملكه", 2.5))
+			add_child(hint_area)
+
+
+func _pickups() -> void:
+	for pk in data.get("pickups", []):
+		var pid := String(pk["id"])
+		if GameState.collected.has(pid):
+			continue
+		var item := ItemPickup.new()
+		item.setup(pid, String(pk.get("type", "line")), Vector2(float(pk["x"]) * T + T * 0.5, float(pk["y"]) * T - T * 0.75))
+		add_child(item)
+	for lc in data.get("lecterns", []):
+		var l := Lectern.new()
+		l.setup(Vector2(float(lc["x"]) * T + T * 0.5, float(lc["y"]) * T))
+		add_child(l)
+
+
+func _on_completed(room_id: String) -> void:
+	if room_id != String(data["id"]) or seal_body == null:
+		return
+	seal_body.queue_free()
+	seal_body = null
+	art.open_seal()
+
+
+func spawn_position() -> Vector2:
+	return Vector2(float(data["spawn"][0]) * T, float(data["spawn"][1]) * T - PlayerController.HALF.y - 2.0)
+
+
+func teardown() -> void:
+	puzzle.completed = true
+
+
+func _rect(r: Array) -> Rect2:
+	return Rect2(float(r[0]) * T, float(r[1]) * T, float(r[2]) * T, float(r[3]) * T)
+
+
+## Three painted layers of the City of Margins: far sky, page cliffs with houses, and hanging
+## paper tags in front of the play layer. Falls back to drawn faint pages if the art is missing.
+func _background() -> void:
+	var pb := ParallaxBackground.new()
+	pb.scroll_ignore_camera_zoom = true   # painted layers keep their size when the arena camera zooms out
+	add_child(pb)
+	var far_tex := ArtLibrary.texture("Environment/CityOfMargins/bg_far.png")
+	if far_tex == null:
+		var far := ParallaxLayer.new()
+		far.motion_scale = Vector2(0.35, 0.35)
+		pb.add_child(far)
+		var pages := BackgroundPages.new()
+		pages.area = room_size
+		far.add_child(pages)
+		return
+	var view_h := 1080.0
+	_layer(pb, far_tex, 0.12, -60.0 + 0.12 * maxf(room_size.y - view_h, 0.0) * 0.5)
+	var mid_tex := ArtLibrary.texture("Environment/CityOfMargins/bg_mid.png")
+	if mid_tex != null:
+		_layer(pb, mid_tex, 0.4, view_h - mid_tex.get_height() + 140.0 + 0.4 * maxf(room_size.y - view_h, 0.0))
+	var fog_tex := ArtLibrary.texture("FX/fog_band.png")
+	if fog_tex != null:   # a fog band drifting slowly sideways between the towers and the play layer
+		var fog := _layer(pb, fog_tex, 0.6, view_h - 520.0 + 0.6 * maxf(room_size.y - view_h, 0.0))
+		var tw := fog.create_tween().set_loops()
+		tw.tween_property(fog, "motion_offset:x", -float(fog_tex.get_width()), 90.0).from(0.0)
+	_dust()
+	var near_tex := ArtLibrary.texture("Environment/CityOfMargins/bg_near.png")
+	if near_tex != null:
+		var front := ParallaxBackground.new()
+		front.layer = 5   # in front of the world, behind the HUD
+		front.scroll_ignore_camera_zoom = true
+		add_child(front)
+		var l := _layer(front, near_tex, 1.25, -60.0)
+		l.modulate = Color(1, 1, 1, 0.85)
+
+
+## Floating motes across the whole room: warm lamp sparks and cool fog dust, drifting upward.
+func _dust() -> void:
+	var tex := ArtLibrary.texture("FX/dust_mote.png")
+	if tex == null:
+		return
+	for warm in [false, true]:
+		var p := CPUParticles2D.new()
+		p.texture = tex
+		p.amount = 26 if not warm else 12
+		p.lifetime = 9.0
+		p.preprocess = 9.0
+		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		p.emission_rect_extents = room_size * 0.5
+		p.position = room_size * 0.5
+		p.direction = Vector2(0.3, -1.0)
+		p.spread = 50.0
+		p.gravity = Vector2(0.0, -6.0)
+		p.initial_velocity_min = 6.0
+		p.initial_velocity_max = 22.0
+		p.scale_amount_min = 0.25
+		p.scale_amount_max = 0.9
+		var ramp := Gradient.new()
+		var c := Color(1.0, 0.86, 0.55) if warm else Color(0.75, 0.92, 1.0)
+		ramp.set_color(0, Color(c, 0.0))
+		ramp.set_color(1, Color(c, 0.0))
+		ramp.add_point(0.25, Color(c, 0.55))
+		ramp.add_point(0.75, Color(c, 0.4))
+		p.color_ramp = ramp
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		p.material = mat
+		p.z_index = 40
+		add_child(p)
+
+
+func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> ParallaxLayer:
+	var layer := ParallaxLayer.new()
+	layer.motion_scale = Vector2(motion, motion)
+	layer.motion_mirroring = Vector2(tex.get_width(), 0)
+	pb.add_child(layer)
+	var spr := Sprite2D.new()
+	spr.texture = tex
+	spr.centered = false
+	spr.position = Vector2(0, y)
+	layer.add_child(spr)
+	return layer
+
+
+func _spikes(rect: Rect2) -> void:
+	var a := WorldObjects.area_for(rect, WorldPhysics.LAYER_PLAYER)
+	a.body_entered.connect(func(b: Node) -> void:
+		if b is PlayerController:
+			(b as PlayerController).hazard_hit())
+	add_child(a)
+	art.spikes.append(rect)
+
+
+func _anchor(rect: Rect2) -> void:
+	var a := WorldObjects.area_for(rect.grow(40.0), WorldPhysics.LAYER_PLAYER | WorldPhysics.LAYER_ENEMIES)
+	a.body_entered.connect(func(b: Node) -> void:
+		var tr: Variant = b.get("traveler")
+		if tr is SeamTraveler2D:
+			(tr as SeamTraveler2D).reset_gravity())
+	add_child(a)
+	art.anchors.append(rect)
+
+
+func _goal(rect: Rect2) -> void:
+	var a := WorldObjects.area_for(rect, WorldPhysics.LAYER_PLAYER)
+	a.body_entered.connect(func(b: Node) -> void:
+		if b is PlayerController:
+			puzzle.reach_goal())
+	add_child(a)
+	art.goal = rect
+
+
+func _boss(spec: Dictionary) -> void:
+	var arena := BossArenaController.new()
+	arena.room = self
+	arena.inkwell_rect = _rect(spec["inkwell"])
+	for s in spec.get("shelves", []):
+		arena.shelf_rects.append(_rect(s))
+	for sid in spec.get("shelf_seals", []):
+		arena.shelf_seals.append(String(sid))
+	add_child(arena)
+	boss = BossController.new()
+	boss.position = Vector2(float(spec["x"]) * T, float(spec["y"]) * T - BossController.HALF.y - 2.0)
+	boss.arena = arena
+	arena.boss = boss
+	add_child(boss)
+	puzzle.goal_requires_clear = true
+	puzzle.register_enemy(boss)

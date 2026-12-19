@@ -1,0 +1,293 @@
+"""Generates Resources/Rooms/*.json — the single source of truth for test-room geometry.
+All coordinates are in tiles (1 tile = 96 px). Run: python3 tools/make_rooms.py
+Seam faces: "top"/"bottom"/"left"/"right" of the solid tiles (x, y .. len tiles).
+"""
+import json, os
+
+OUT = os.path.join(os.path.dirname(__file__), "..", "Resources", "Rooms")
+
+def box(W, H):
+    return [[0, 0, W, 1], [0, 0, 1, H], [W - 1, 0, 1, H]]
+
+rooms = []
+
+rooms.append({
+    "id": "movement", "order": 0, "title": "ساحة الحركة",
+    "hint": "امشِ واقفز. الجدار العالي عليه درزان: اقرأ ثم اسحب من درز إلى درز لتكتب اتصالاً.",
+    "size": [32, 12], "spawn": [2, 10], "ink": 1, "types": ["continuity"],
+    "solids": box(32, 12) + [[0, 10, 32, 2], [5, 8, 2, 1], [9, 7, 2, 1], [13, 6, 3, 1], [18, 8, 3, 2], [24, 7, 1, 3]],
+    "seams": [
+        {"id": "A", "face": "left", "x": 24, "y": 7, "len": 3},
+        {"id": "B", "face": "right", "x": 24, "y": 7, "len": 3},
+    ],
+    "goal": [29, 8, 1, 2],
+})
+
+rooms.append({
+    "id": "puzzle_1", "order": 1, "title": "اللغز 1: الجسر الذي لم يُكتب",
+    "hint": "الجدار الذي عليه درز ليس جداراً بالضرورة.",
+    "size": [26, 10], "spawn": [2, 8], "ink": 1, "types": ["continuity"],
+    "solids": box(26, 10) + [[0, 8, 10, 2], [19, 8, 7, 2], [10, 9, 9, 1], [8, 5, 2, 3], [19, 5, 2, 3]],
+    "spikes": [[10, 8.5, 9, 0.5]],
+    "seams": [
+        {"id": "A", "face": "left", "x": 8, "y": 5, "len": 3},
+        {"id": "B", "face": "right", "x": 20, "y": 5, "len": 3},
+    ],
+    "goal": [23, 6, 2, 2],
+})
+
+rooms.append({
+    "id": "puzzle_2", "order": 2, "title": "اللغز 2: السقوط الذي يرفع",
+    "hint": "الارتفاع الذي تسقط منه هو الارتفاع الذي تصله.",
+    "size": [24, 18], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
+    "solids": box(24, 18) + [[0, 15, 24, 3], [0, 11, 4, 4], [7, 11, 17, 4], [18, 6, 5, 1]],
+    "seams": [
+        {"id": "A", "face": "top", "x": 4, "y": 15, "len": 3},
+        {"id": "B", "face": "top", "x": 15, "y": 11, "len": 3},
+    ],
+    "goal": [20, 4, 2, 2],
+})
+
+rooms.append({
+    "id": "puzzle_3", "order": 3, "title": "اللغز 3: المرآة الحجرية",
+    "hint": "الانعكاس يقلب جاذبيتك. المرساة تعيدها.",
+    "size": [26, 10], "spawn": [2, 8], "ink": 1, "types": ["inversion"],
+    "solids": box(26, 10) + [[0, 8, 26, 2], [0, 0, 26, 2]],
+    "spikes": [[8, 7.6, 12, 0.4]],
+    "seams": [
+        {"id": "A", "face": "top", "x": 4, "y": 8, "len": 3},
+        {"id": "B", "face": "bottom", "x": 5, "y": 1, "len": 3},
+    ],
+    "anchors": [[21, 2, 2, 0.6]],
+    "goal": [23, 6, 1, 2],
+})
+
+rooms.append({
+    "id": "puzzle_4", "order": 4, "title": "اللغز 4: البئر التي لا تنتهي",
+    "hint": "الدوران يزيد سرعة سقوطك. الرق المختوم لا ينكسر إلا بسرعة عالية.",
+    "size": [16, 16], "spawn": [2, 4], "ink": 1, "types": ["recurrence"],
+    "solids": [[0, 0, 16, 2], [0, 2, 1, 14], [15, 2, 1, 14], [0, 4, 6, 5], [9, 4, 7, 5], [0, 14, 16, 2]],
+    "brittle": [{"rect": [6, 9, 3, 1], "threshold": 2200}],
+    "seams": [
+        {"id": "A", "face": "top", "x": 6, "y": 9, "len": 3, "on_brittle": 0},
+        {"id": "B", "face": "bottom", "x": 6, "y": 1, "len": 3},
+    ],
+    "goal": [12, 12, 2, 2],
+})
+
+rooms.append({
+    "id": "puzzle_5", "order": 5, "title": "اللغز 5: رسالة الحارس",
+    "hint": "العلاقات تؤثر في المقذوفات أيضاً. هناك أكثر من خاتم.",
+    "size": [24, 10], "spawn": [4, 8], "ink": 1, "types": ["continuity", "inversion"],
+    "solids": [[0, 0, 24, 1], [0, 0, 2, 8], [23, 0, 1, 8], [0, 8, 24, 2], [14, 1, 1, 5]],
+    "doors": [{"id": "door", "rect": [14, 6, 1, 2]}],
+    "turrets": [{"x": 2, "y": 2.5, "dir": [1, 0], "period": 1.6, "speed": 600}],
+    "switches": [{"rect": [20, 2, 1, 1], "opens": "door"}, {"rect": [10, 1, 1, 0.5], "opens": "door"}],
+    "seams": [
+        {"id": "S1", "face": "left", "x": 14, "y": 2, "len": 1},
+        {"id": "S2", "face": "right", "x": 14, "y": 2, "len": 1},
+        {"id": "S3", "face": "top", "x": 10, "y": 8, "len": 1},
+    ],
+    "goal": [21, 6, 1, 2],
+})
+
+rooms.append({
+    "id": "enemies", "order": 6, "title": "غرفة عُثّ الهامش",
+    "hint": "العث يأكل العلاقات. اقلبه بالانعكاس ليكشف كيس الحبر.",
+    "size": [30, 10], "spawn": [2, 8], "ink": 2, "types": ["continuity", "inversion"],
+    "solids": box(30, 10) + [[0, 8, 30, 2], [8, 5, 3, 1], [19, 5, 3, 1]],
+    "seams": [
+        {"id": "F1", "face": "top", "x": 4, "y": 8, "len": 3},
+        {"id": "C1", "face": "bottom", "x": 4, "y": 0, "len": 3},
+        {"id": "F2", "face": "top", "x": 22, "y": 8, "len": 3},
+        {"id": "W1", "face": "left", "x": 29, "y": 2, "len": 3},
+        {"id": "W2", "face": "right", "x": 0, "y": 2, "len": 3},
+    ],
+    "enemies": [{"type": "moth", "x": 12, "y": 8}, {"type": "moth", "x": 17, "y": 8}],
+    "goal": [27, 6, 1, 2], "goal_requires_clear": True,
+})
+
+rooms.append({
+    "id": "boss_calligrapher", "order": 7, "title": "قاعة الهامش الكبرى: الخطّاط الأعمى",
+    "hint": "رأسه نقطة ضعفه، ولا يُصاب إلا من الأعلى. هو أعمى: يتبع صوت خطواتك.",
+    "size": [30, 14], "spawn": [7, 12], "ink": 1, "types": ["continuity"],
+    "solids": box(30, 14) + [[0, 12, 30, 2], [1, 7, 4, 1], [25, 7, 4, 1]],
+    "seams": [
+        {"id": "F1", "face": "top", "x": 3, "y": 12, "len": 3, "owner": "any"},
+        {"id": "F2", "face": "top", "x": 9, "y": 12, "len": 3, "owner": "any"},
+        {"id": "F3", "face": "top", "x": 18, "y": 12, "len": 3, "owner": "any"},
+        {"id": "F4", "face": "top", "x": 24, "y": 12, "len": 3, "owner": "any"},
+        {"id": "P1", "face": "top", "x": 1, "y": 7, "len": 3, "owner": "player"},
+        {"id": "P2", "face": "top", "x": 26, "y": 7, "len": 3, "owner": "player"},
+        {"id": "C1", "face": "bottom", "x": 4, "y": 0, "len": 3, "owner": "any"},
+        {"id": "C2", "face": "bottom", "x": 13, "y": 0, "len": 3, "owner": "any"},
+        {"id": "C3", "face": "bottom", "x": 22, "y": 0, "len": 3, "owner": "any"},
+        {"id": "W1", "face": "right", "x": 0, "y": 9, "len": 3, "owner": "any"},
+        {"id": "W2", "face": "left", "x": 29, "y": 9, "len": 3, "owner": "any"},
+    ],
+    "boss": {"type": "blind_calligrapher", "x": 22, "y": 12, "inkwell": [14, 11, 2, 1],
+             "shelves": [[9, 11, 3, 1], [18, 11, 3, 1]], "shelf_seals": ["F2", "F3"]},
+    "save_point": [2, 12],
+})
+
+# ---------------------------------------------------------------- vertical branches
+# Climbing shafts go up through holes in the ceiling. Each zigzag platform is 2 rows above the last
+# (jump height is 2.6 tiles), alternating sides so nothing walkable sits under another platform.
+def zigzag_shaft(rid, title, hint, holes_top_exit_rows):
+    W, H = 12, 22
+    solids = [[0, 0, W, 1], [0, 0, 1, H], [W - 1, 0, 1, H], [0, H - 1, W, 1],
+              [5, 20, 2, 1],                                   # step up from the floor beside the hole
+              [7, 18, 4, 3],                                   # first ledge is a solid block (nothing to bump under)
+              [2, 16, 4, 1], [7, 14, 4, 1], [2, 12, 4, 1],
+              [7, 10, 4, 1], [2, 8, 4, 1], [7, 6, 4, 1], [1, 4, 5, 1]]
+    return {"id": rid, "order": 0, "title": title, "hint": hint, "size": [W, H], "spawn": [8, 18],
+            "ink": 1, "types": ["continuity"], "solids": solids, "seams": []}
+
+rooms.append(zigzag_shaft("paper_chimney", "مدخنة الورق", "تسلّق. ما فوق السقف عالم آخر.", None))
+rooms.append({
+    "id": "first_line_gallery", "order": 0, "title": "شرفة السطر الأول",
+    "hint": "سطرٌ أصلي نسيه الكاتب هنا.",
+    "size": [20, 8], "spawn": [16, 5], "ink": 1, "types": ["continuity"],
+    "solids": [[0, 0, 20, 1], [0, 5, 20, 3], [0, 0, 1, 5], [19, 0, 1, 5], [7, 4, 2, 1], [10, 3, 2, 1]],
+    "seams": [], "pickups": [{"id": "line_gallery", "type": "line", "x": 3, "y": 5},
+                             {"id": "vessel_gallery", "type": "ink_vessel", "x": 10, "y": 3}],
+    "lecterns": [{"x": 16, "y": 5}],
+})
+rooms.append(dict(zigzag_shaft("echo_tower", "برج الصدى", "البرج يحفظ صدى الخطّاط. في قمته سطرٌ أصلي.", None),
+                  pickups=[{"id": "line_tower", "type": "line", "x": 3, "y": 4},
+                           {"id": "shard_tower", "type": "heart_shard", "x": 9, "y": 10},
+                           {"id": "quill_tower", "type": "quill", "x": 9, "y": 6}]))
+
+# items and save points placed in the original rooms (see Docs/ArtDirection/ITEMS_DESIGN.md)
+PLACE = {
+    "paper_chimney": {"pickups": [{"id": "shard_chimney", "type": "heart_shard", "x": 9, "y": 10}]},
+    "puzzle_2": {"pickups": [{"id": "shard_p2", "type": "heart_shard", "x": 18, "y": 6}]},
+    "puzzle_4": {"pickups": [{"id": "seal_recurrence", "type": "seal_recurrence", "x": 7, "y": 14}]},
+    "puzzle_5": {"pickups": [{"id": "shard_p5", "type": "heart_shard", "x": 18, "y": 8}]},
+    "movement": {"lecterns": [{"x": 3, "y": 10}]},
+    "enemies": {"lecterns": [{"x": 3, "y": 8}]},
+}
+for r in rooms:
+    for key, items in PLACE.get(r["id"], {}).items():
+        r.setdefault(key, []).extend(items)
+
+# extra footholds so the ceiling holes can be reached
+for r in rooms:
+    if r["id"] == "movement":
+        r["solids"] += [[17, 4, 2, 1], [20, 3, 3, 1]]
+    if r["id"] == "enemies":
+        r["solids"].remove([19, 5, 3, 1])   # was out of jump reach; replaced by a real staircase
+        r["solids"] += [[24, 6, 2, 2], [21, 4, 2, 1], [18, 3, 2, 1]]   # pillar, ledge, foothold under the hole
+
+# ---------------------------------------------------------------- one connected world
+# Horizontal chain: each room is opened on its left and right walls and placed so the floors of
+# neighbouring openings line up. Vertical branches are placed by hand. Every link is checked:
+# the two openings must cover the same world tiles.
+CHAIN = [  # id, entry opening top row, exit opening top row, opening height, left wall thickness
+    ("movement", 7, 7, 3, 1), ("puzzle_1", 5, 5, 3, 1), ("puzzle_2", 8, 3, 3, 1), ("puzzle_3", 5, 5, 3, 1),
+    ("puzzle_4", 2, 12, 2, 1), ("puzzle_5", 5, 5, 3, 2), ("enemies", 5, 5, 3, 1), ("boss_calligrapher", 4, None, 3, 1),
+]
+
+def subtract(rect, cut):
+    x, y, w, h = rect; cx, cy, cw, ch = cut
+    if cx >= x + w or cx + cw <= x or cy >= y + h or cy + ch <= y:
+        return [rect]
+    parts = []
+    if cy > y: parts.append([x, y, w, cy - y])
+    if cy + ch < y + h: parts.append([x, cy + ch, w, y + h - cy - ch])
+    y0, y1 = max(y, cy), min(y + h, cy + ch)
+    if cx > x: parts.append([x, y0, cx - x, y1 - y0])
+    if cx + cw < x + w: parts.append([cx + cw, y0, x + w - cx - cw, y1 - y0])
+    return [p for p in parts if p[2] > 0 and p[3] > 0]
+
+def carve(room, cut):
+    out = []
+    for r in room["solids"]:
+        out += subtract(r, cut)
+    room["solids"] = out
+
+by_id = {r["id"]: r for r in rooms}
+for r in rooms:
+    r["links"] = []
+
+def link(a, side, at, length, b, extra=None, thick=1):
+    """Opening on [side] of room a, starting at tile [at] along that side, [length] tiles long."""
+    ra = by_id[a]; W, H = ra["size"]
+    cut = {"left": [0, at, thick, length], "right": [W - 1, at, 1, length],
+           "top": [at, 0, length, 1], "bottom": [at, H - 1, length, 1]}[side]
+    carve(ra, cut)
+    l = {"side": side, "at": at, "len": length, "to": b}
+    if extra: l.update(extra)
+    ra["links"].append(l)
+
+wx, wy = 0, 0
+for i, (rid, entry, exit_, oh, thick) in enumerate(CHAIN):
+    r = by_id[rid]
+    if i > 0:
+        prev_id, _, p_exit, p_h, _ = CHAIN[i - 1]
+        prev = by_id[prev_id]
+        wx = prev["world_pos"][0] + prev["size"][0]
+        wy = prev["world_pos"][1] + (p_exit + p_h) - (entry + oh)   # floors line up
+        link(rid, "left", entry, oh, prev_id, thick=thick)
+        link(prev_id, "right", p_exit, p_h, rid, {"sealed": "goal" in prev})
+    r["world_pos"] = [wx, wy]
+
+# vertical branches (world positions by hand)
+by_id["paper_chimney"]["world_pos"] = [20, -22]
+by_id["first_line_gallery"]["world_pos"] = [0, -23]
+link("movement", "top", 21, 3, "paper_chimney")
+link("paper_chimney", "bottom", 1, 3, "movement")
+link("paper_chimney", "left", 1, 3, "first_line_gallery")
+link("first_line_gallery", "right", 2, 3, "paper_chimney")
+by_id["echo_tower"]["world_pos"] = [165, -15]
+link("enemies", "top", 18, 3, "echo_tower", {"requires": "inversion"})
+link("echo_tower", "bottom", 1, 3, "enemies")
+
+# check every opening lines up with its partner, tile for tile
+def world_tiles(room, l):
+    (px, py), (W, H) = room["world_pos"], room["size"]
+    s, a, n = l["side"], l["at"], l["len"]
+    if s in ("left", "right"):
+        x = px - 1 if s == "left" else px + W
+        return {(x, py + a + k) for k in range(n)}, "h"
+    y = py - 1 if s == "top" else py + H
+    return {(px + a + k, y) for k in range(n)}, "v"
+
+for r in rooms:
+    for l in r["links"]:
+        other = by_id[l["to"]]
+        back = [m for m in other["links"] if m["to"] == r["id"]]
+        assert back, f"{r['id']} -> {l['to']} has no way back"
+        tiles, _ = world_tiles(r, l)
+        inner = set()
+        for m in back:
+            (ox, oy), (OW, OH) = other["world_pos"], other["size"]
+            if m["side"] in ("left", "right"):
+                x = ox if m["side"] == "left" else ox + OW - 1
+                inner |= {(x, oy + m["at"] + k) for k in range(m["len"])}
+            else:
+                y = oy if m["side"] == "top" else oy + OH - 1
+                inner |= {(ox + m["at"] + k, y) for k in range(m["len"])}
+        need = min(l["len"], len(inner), 2)   # openings may differ in height, but must share 2+ tiles
+        assert len(tiles & inner) >= need, f"{r['id']} {l} does not meet {l['to']}: {sorted(tiles - inner)}"
+# no two rooms may overlap
+for i, r in enumerate(rooms):
+    for q in rooms[i + 1:]:
+        (ax, ay), (aw, ah) = r["world_pos"], r["size"]; (bx, by_), (bw, bh) = q["world_pos"], q["size"]
+        assert ax + aw <= bx or bx + bw <= ax or ay + ah <= by_ or by_ + bh <= ay, f"{r['id']} overlaps {q['id']}"
+for k, r in enumerate(sorted(rooms, key=lambda r: (r["world_pos"][0], r["world_pos"][1]))):
+    r["order"] = k
+print("world links OK")
+
+os.makedirs(OUT, exist_ok=True)
+# GDScript copy: exported games read rooms from code, so no extra export filters are needed.
+gd = os.path.join(os.path.dirname(__file__), "..", "Scripts", "World", "RoomData.gd")
+with open(gd, "w", encoding="utf-8") as f:
+    f.write("# GENERATED by tools/make_rooms.py — edit the generator, not this file.\n")
+    f.write("class_name RoomData\nextends RefCounted\n\nconst ROOMS := ")
+    f.write("[\n" + ",\n".join("\t" + json.dumps(r, ensure_ascii=False) for r in sorted(rooms, key=lambda r: r["order"])) + "\n]")
+    f.write("\n\n\nstatic func get_room(room_id: String) -> Dictionary:\n\tfor r in ROOMS:\n\t\tif r[\"id\"] == room_id:\n\t\t\treturn r\n\treturn {}\n")
+for r in rooms:
+    with open(os.path.join(OUT, r["id"] + ".json"), "w", encoding="utf-8") as f:
+        json.dump(r, f, ensure_ascii=False, indent=1)
+print("wrote", len(rooms), "rooms")

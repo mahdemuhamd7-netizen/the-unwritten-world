@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossAttack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/BossAttack.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = "sink"
+display_name = "الكتابة العمياء"
+telegraph = 0.9
+active = 0.4
+recover = 0.9
+damage = 0.0
+min_phase = 3
+weight = 2.0
+min_range = 0.0
+max_range = 99.0

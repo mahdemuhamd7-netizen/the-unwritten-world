@@ -1,0 +1,89 @@
+{
+ "id": "first_line_gallery",
+ "order": 0,
+ "title": "شرفة السطر الأول",
+ "hint": "سطرٌ أصلي نسيه الكاتب هنا.",
+ "size": [
+  20,
+  8
+ ],
+ "spawn": [
+  16,
+  5
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   20,
+   1
+  ],
+  [
+   0,
+   5,
+   20,
+   3
+  ],
+  [
+   0,
+   0,
+   1,
+   5
+  ],
+  [
+   19,
+   0,
+   1,
+   2
+  ],
+  [
+   7,
+   4,
+   2,
+   1
+  ],
+  [
+   10,
+   3,
+   2,
+   1
+  ]
+ ],
+ "seams": [],
+ "pickups": [
+  {
+   "id": "line_gallery",
+   "type": "line",
+   "x": 3,
+   "y": 5
+  },
+  {
+   "id": "vessel_gallery",
+   "type": "ink_vessel",
+   "x": 10,
+   "y": 3
+  }
+ ],
+ "lecterns": [
+  {
+   "x": 16,
+   "y": 5
+  }
+ ],
+ "links": [
+  {
+   "side": "right",
+   "at": 2,
+   "len": 3,
+   "to": "paper_chimney"
+  }
+ ],
+ "world_pos": [
+  0,
+  -23
+ ]
+}

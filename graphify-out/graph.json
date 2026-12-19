@@ -1,0 +1,3324 @@
+{
+ "directed": true,
+ "multigraph": false,
+ "graph": {},
+ "nodes": [
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossAnimationManager.gd",
+   "lines": 109,
+   "extends": "Node2D",
+   "summary": "Visuals for the blind calligrapher (frames from Assets/Art, drawn fallback) and all attack telegraphs.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossAnimationManager"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossArenaController.gd",
+   "lines": 147,
+   "extends": "Node2D",
+   "summary": "Owns the arena's rules: the relations the boss writes, falling shelves (phase 2),",
+   "folder": "Scripts/Bosses",
+   "community": 0,
+   "id": "BossArenaController"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossAttack.gd",
+   "lines": 15,
+   "extends": "Resource",
+   "summary": "One boss attack as data. New attacks are new .tres files, not new code paths in the controller.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossAttack"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossAttackManager.gd",
+   "lines": 108,
+   "extends": "Node",
+   "summary": "Chooses and executes attacks loaded from Resources/Bosses/*.tres.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossAttackManager"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossAudioManager.gd",
+   "lines": 38,
+   "extends": "Node",
+   "summary": "Distinct cue for every telegraph; drone pitch follows the phase; a heartbeat in the dark phase.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossAudioManager"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossController.gd",
+   "lines": 226,
+   "extends": "CharacterBody2D",
+   "summary": "الخطّاط الأعمى — the first boss (GDD section 8). This node only wires the nine boss systems",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossController"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossHealthSystem.gd",
+   "lines": 21,
+   "extends": "Node",
+   "folder": "Scripts/Bosses",
+   "community": 3,
+   "id": "BossHealthSystem"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossPhaseManager.gd",
+   "lines": 22,
+   "extends": "Node",
+   "summary": "Phases change behaviour and the arena, not only speed or damage (GDD section 7).",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossPhaseManager"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossRewardSystem.gd",
+   "lines": 22,
+   "extends": "Node",
+   "summary": "Rewards tied to the boss's identity (GDD 8): the inversion relation and an original line.",
+   "folder": "Scripts/Bosses",
+   "community": 0,
+   "id": "BossRewardSystem"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/BossStateMachine.gd",
+   "lines": 32,
+   "extends": "Node",
+   "summary": "Named states with an optional duration. The controller reacts to timeouts.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "BossStateMachine"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/FallingShelf.gd",
+   "lines": 41,
+   "extends": "Node2D",
+   "summary": "A bookshelf that falls in phase 2 and becomes solid ground, covering a seam.",
+   "folder": "Scripts/Bosses",
+   "community": 3,
+   "id": "FallingShelf"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/Inkwell.gd",
+   "lines": 46,
+   "extends": "Node2D",
+   "summary": "The great inkwell behind the boss. Three strikes spill it and stop his writing for 10 s.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "Inkwell"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Bosses/TelegraphLayer.gd",
+   "lines": 51,
+   "extends": "Node2D",
+   "summary": "Warnings for every boss attack, in world coordinates, above the darkness overlay.",
+   "folder": "Scripts/Bosses",
+   "community": 2,
+   "id": "TelegraphLayer"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Combat/CombatSystem.gd",
+   "lines": 40,
+   "extends": "RefCounted",
+   "summary": "Instant hit queries. Every attack in the game resolves through strike().",
+   "folder": "Scripts/Combat",
+   "community": 3,
+   "id": "CombatSystem"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Combat/HealthComponent.gd",
+   "lines": 48,
+   "extends": "RefCounted",
+   "summary": "Raise the maximum (an upgrade); the gained part is filled straight away.",
+   "folder": "Scripts/Combat",
+   "community": 3,
+   "id": "HealthComponent"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Combat/Hurtbox2D.gd",
+   "lines": 32,
+   "extends": "Area2D",
+   "summary": "Something that can be hit. Forwards hits to its entity's take_hit(damage, from_pos, kind, source).",
+   "folder": "Scripts/Combat",
+   "community": 3,
+   "id": "Hurtbox2D"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Enemies/MarginMoth.gd",
+   "lines": 268,
+   "extends": "CharacterBody2D",
+   "summary": "عُثّ الهامش (GDD section 9): eats relations, curls and rolls at the player,",
+   "folder": "Scripts/Enemies",
+   "community": 3,
+   "id": "MarginMoth"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Items/ItemCatalog.gd",
+   "lines": 23,
+   "extends": "RefCounted",
+   "summary": "Every collectible in the world: its art, its name and what it does (Docs/ArtDirection/ITEMS_DESIGN.md).",
+   "folder": "Scripts/Items",
+   "community": 0,
+   "id": "ItemCatalog"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Items/ItemPickup.gd",
+   "lines": 130,
+   "extends": "Area2D",
+   "summary": "A collectible waiting in the world. Idle: floats, its frames shimmer, a halo pulses and motes rise",
+   "folder": "Scripts/Items",
+   "community": 1,
+   "id": "ItemPickup"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Items/Lectern.gd",
+   "lines": 57,
+   "extends": "Area2D",
+   "summary": "The reading stand: a save point. Standing by it restores your health, saves the journey and makes",
+   "folder": "Scripts/Items",
+   "community": 1,
+   "id": "Lectern"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Main.gd",
+   "lines": 211,
+   "extends": "Node",
+   "summary": "Flow: title menu -> one connected world. Every room has openings in its side walls; walking out",
+   "folder": "Scripts",
+   "community": 6,
+   "id": "Main"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Palimpsest/SeamGraph.gd",
+   "lines": 40,
+   "extends": "RefCounted",
+   "summary": "Which seam is related to which. A seam belongs to at most one relation at a time.",
+   "folder": "Scripts/Palimpsest",
+   "community": 0,
+   "id": "SeamGraph"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Palimpsest/SeamLink.gd",
+   "lines": 33,
+   "extends": "RefCounted",
+   "summary": "A relation written between two seams. Bidirectional: travelling B -> A uses the same rule.",
+   "folder": "Scripts/Palimpsest",
+   "community": 0,
+   "id": "SeamLink"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Palimpsest/SeamNode2D.gd",
+   "lines": 102,
+   "extends": "Node2D",
+   "summary": "A seam: a straight segment on the face of a solid surface (GDD section 4).",
+   "folder": "Scripts/Palimpsest",
+   "community": 0,
+   "id": "SeamNode2D"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Palimpsest/SeamTraveler2D.gd",
+   "lines": 73,
+   "extends": "RefCounted",
+   "summary": "Per-body travel state: personal gravity, loop speed allowance, anti ping-pong cooldowns.",
+   "folder": "Scripts/Palimpsest",
+   "community": 3,
+   "id": "SeamTraveler2D"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Palimpsest/SurfaceResolver.gd",
+   "lines": 108,
+   "extends": "RefCounted",
+   "summary": "Pure math of PALIMPSEST (GDD section 5). No scene access, so it is unit-testable.",
+   "folder": "Scripts/Palimpsest",
+   "community": 0,
+   "id": "SurfaceResolver"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Palimpsest/WorldPhysics.gd",
+   "lines": 34,
+   "extends": "RefCounted",
+   "summary": "World-wide physical constants (GDD section 5). Pixels at 1080p reference, 1 tile = 96 px.",
+   "folder": "Scripts/Palimpsest",
+   "community": 3,
+   "id": "WorldPhysics"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Player/PlayerAbilities.gd",
+   "lines": 127,
+   "extends": "Node",
+   "summary": "Reading (slow time, reveal seams), writing (drag seam to seam), scraping (tap a related seam).",
+   "folder": "Scripts/Player",
+   "community": 0,
+   "id": "PlayerAbilities"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Player/PlayerController.gd",
+   "lines": 234,
+   "extends": "CharacterBody2D",
+   "summary": "مِداد: walk, one jump, quill strikes and PALIMPSEST transit. No other movement ability exists.",
+   "folder": "Scripts/Player",
+   "community": 3,
+   "id": "PlayerController"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Player/PlayerTuning.gd",
+   "lines": 24,
+   "extends": "Resource",
+   "summary": "Every movement and combat number for مِداد (GDD section 3). Tweak here, never in code.",
+   "folder": "Scripts/Player",
+   "community": 3,
+   "id": "PlayerTuning"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/Player/PlayerVisual.gd",
+   "lines": 151,
+   "extends": "Node2D",
+   "summary": "مِداد's frames come from Assets/Art/Characters/Midad (tools/make_art.py), drawn at 2x and shown at 0.5.",
+   "folder": "Scripts/Player",
+   "community": 3,
+   "id": "PlayerVisual"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/UI/HUD.gd",
+   "lines": 316,
+   "extends": "CanvasLayer",
+   "summary": "Health, ink, current relation, reading meter, boss bar, messages, hints and the pause menu.",
+   "folder": "Scripts/UI",
+   "community": 0,
+   "id": "HUD"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/UI/HudDraw.gd",
+   "lines": 70,
+   "extends": "Control",
+   "summary": "Draws the HUD gauges. Kept in the top-left corner and the top edge.",
+   "folder": "Scripts/UI",
+   "community": 5,
+   "id": "HudDraw"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/UI/RoomMenu.gd",
+   "lines": 84,
+   "extends": "Control",
+   "summary": "Title menu: continue the journey or start a new one. The world itself is one connected map.",
+   "folder": "Scripts/UI",
+   "community": 5,
+   "id": "RoomMenu"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/UI/TouchControls.gd",
+   "lines": 242,
+   "extends": "Control",
+   "summary": "Floating virtual stick (left side) and touch buttons (right side). Multi-touch.",
+   "folder": "Scripts/UI",
+   "community": 6,
+   "id": "TouchControls"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/UI/WorldMap.gd",
+   "lines": 78,
+   "extends": "Control",
+   "summary": "The world map: every room on one grid (world_pos from tools/make_rooms.py). Rooms you have",
+   "folder": "Scripts/UI",
+   "community": 6,
+   "id": "WorldMap"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/ArtLibrary.gd",
+   "lines": 65,
+   "extends": "RefCounted",
+   "summary": "Loads animation frames and textures from res://Assets/Art (made by tools/make_art.py).",
+   "folder": "Scripts/World",
+   "community": 5,
+   "id": "ArtLibrary"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/BackgroundPages.gd",
+   "lines": 20,
+   "extends": "Node2D",
+   "summary": "PLACEHOLDER distant layer: faded pages with old lines of script (the palimpsest showing through).",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "BackgroundPages"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/Brittle.gd",
+   "lines": 72,
+   "extends": "StaticBody2D",
+   "summary": "Brittle parchment / sealed wood: breaks only when hit faster than its threshold (GDD 5).",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "Brittle"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/CameraController.gd",
+   "lines": 53,
+   "extends": "Camera2D",
+   "summary": "Follows the player inside the room limits; can lock onto a whole arena (boss rooms).",
+   "folder": "Scripts/World",
+   "community": 3,
+   "id": "CameraController"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/Door.gd",
+   "lines": 28,
+   "extends": "StaticBody2D",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "Door"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/LinkLayer.gd",
+   "lines": 50,
+   "extends": "Node2D",
+   "summary": "Draws every relation as an ink thread, plus the thread being dragged while writing.",
+   "folder": "Scripts/World",
+   "community": 0,
+   "id": "LinkLayer"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/Projectile2D.gd",
+   "lines": 73,
+   "extends": "Node2D",
+   "summary": "Ink ball / ink drop. Travels through relations with the same rules as everything else.",
+   "folder": "Scripts/World",
+   "community": 3,
+   "id": "Projectile2D"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/PuzzleManager.gd",
+   "lines": 48,
+   "extends": "Node",
+   "summary": "Room rules: switches open doors, the goal needs (optionally) every enemy defeated.",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "PuzzleManager"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/Room.gd",
+   "lines": 332,
+   "extends": "Node2D",
+   "summary": "Builds a playable room from RoomData (generated from tools/make_rooms.py). All units in tiles.",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "Room"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/RoomArt.gd",
+   "lines": 125,
+   "extends": "Node2D",
+   "summary": "Room geometry drawn with the wall texture and a torn parchment edge on exposed top faces.",
+   "folder": "Scripts/World",
+   "community": 5,
+   "id": "RoomArt"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/RoomData.gd",
+   "lines": 25,
+   "extends": "RefCounted",
+   "folder": "Scripts/World",
+   "community": 1,
+   "id": "RoomData"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/Switch.gd",
+   "lines": 36,
+   "extends": "Area2D",
+   "summary": "A wax seal that opens a door when a projectile hits it.",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "Switch"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/Turret.gd",
+   "lines": 29,
+   "extends": "Node2D",
+   "summary": "A guard tower fixed in the wall. It cannot be destroyed; its ink balls are the puzzle's tool.",
+   "folder": "Scripts/World",
+   "community": 2,
+   "id": "Turret"
+  },
+  {
+   "kind": "script",
+   "file": "Scripts/World/WorldObjects.gd",
+   "lines": 21,
+   "extends": "RefCounted",
+   "summary": "Small helpers shared by the room builder.",
+   "folder": "Scripts/World",
+   "community": 4,
+   "id": "WorldObjects"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/AudioManager.gd",
+   "lines": 211,
+   "extends": "Node",
+   "summary": "Sound effects load from res://Audio/sfx/<name>.wav and music from res://Audio/music/<name>.ogg",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 2,
+   "id": "AudioManager"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/EventBus.gd",
+   "lines": 29,
+   "extends": "Node",
+   "summary": "Global signal hub. Systems announce events here instead of calling each other directly.",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 4,
+   "id": "EventBus"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/GameState.gd",
+   "lines": 147,
+   "extends": "Node",
+   "summary": "Persistent progress: unlocked relations, ink, finished rooms, defeated bosses and their rewards.",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 6,
+   "id": "GameState"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/MobileInputManager.gd",
+   "lines": 56,
+   "extends": "Node",
+   "summary": "One input vocabulary for touch, keyboard and gamepads. Touch controls press these same actions,",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 6,
+   "id": "MobileInputManager"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/SaveSystem.gd",
+   "lines": 37,
+   "extends": "Node",
+   "summary": "Reliable JSON saving for Android and iOS: write to a temp file, keep a backup, then swap.",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 6,
+   "id": "SaveSystem"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/SeamManager.gd",
+   "lines": 232,
+   "extends": "Node",
+   "summary": "PALIMPSEST runtime: registry of seams, the relation graph, ink, writing/scraping and transit queries.",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 0,
+   "id": "SeamManager"
+  },
+  {
+   "kind": "script",
+   "file": "Systems/SettingsManager.gd",
+   "lines": 41,
+   "extends": "Node",
+   "summary": "Player settings, saved separately from progress.",
+   "folder": "Systems",
+   "autoload": true,
+   "community": 6,
+   "id": "SettingsManager"
+  },
+  {
+   "kind": "script",
+   "file": "Tests/TestRunner.gd",
+   "lines": 96,
+   "extends": "Node",
+   "summary": "Automated tests for the PALIMPSEST math. Run from a terminal:",
+   "folder": "Tests",
+   "community": 0,
+   "id": "TestRunner"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/Enemies",
+   "files": 33,
+   "community": 5,
+   "id": "art:Enemies"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/Items",
+   "files": 62,
+   "community": 5,
+   "id": "art:Items"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/UI",
+   "files": 12,
+   "community": 5,
+   "id": "art:UI"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/FX",
+   "files": 4,
+   "community": 4,
+   "id": "art:FX"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/Environment",
+   "files": 5,
+   "community": 5,
+   "id": "art:Environment"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:message"
+  },
+  {
+   "kind": "signal",
+   "community": 2,
+   "id": "signal:player_footstep"
+  },
+  {
+   "kind": "signal",
+   "community": 3,
+   "id": "signal:player_landed"
+  },
+  {
+   "kind": "signal",
+   "community": 2,
+   "id": "signal:entity_transited"
+  },
+  {
+   "kind": "signal",
+   "community": 3,
+   "id": "signal:boss_health_changed"
+  },
+  {
+   "kind": "signal",
+   "community": 2,
+   "id": "signal:boss_phase_changed"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:boss_defeated"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:item_collected"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:link_removed"
+  },
+  {
+   "kind": "signal",
+   "community": 1,
+   "id": "signal:lectern_rested"
+  },
+  {
+   "kind": "signal",
+   "community": 3,
+   "id": "signal:player_died"
+  },
+  {
+   "kind": "signal",
+   "community": 4,
+   "id": "signal:room_completed"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:reading_changed"
+  },
+  {
+   "kind": "signal",
+   "community": 3,
+   "id": "signal:player_health_changed"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:ink_changed"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:relation_type_changed"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:link_rejected"
+  },
+  {
+   "kind": "signal",
+   "community": 4,
+   "id": "signal:brittle_broken"
+  },
+  {
+   "kind": "signal",
+   "community": 4,
+   "id": "signal:door_opened"
+  },
+  {
+   "kind": "signal",
+   "community": 4,
+   "id": "signal:enemies_cleared"
+  },
+  {
+   "kind": "signal",
+   "community": 0,
+   "id": "signal:link_written"
+  },
+  {
+   "kind": "room",
+   "title": "قاعة الهامش الكبرى: الخطّاط الأعمى",
+   "size": [
+    30,
+    14
+   ],
+   "world_pos": [
+    178,
+    8
+   ],
+   "items": 0,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:boss_calligrapher"
+  },
+  {
+   "kind": "room",
+   "title": "برج الصدى",
+   "size": [
+    12,
+    22
+   ],
+   "world_pos": [
+    165,
+    -15
+   ],
+   "items": 3,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:echo_tower"
+  },
+  {
+   "kind": "room",
+   "title": "غرفة عُثّ الهامش",
+   "size": [
+    30,
+    10
+   ],
+   "world_pos": [
+    148,
+    7
+   ],
+   "items": 0,
+   "lecterns": 1,
+   "community": 1,
+   "id": "room:enemies"
+  },
+  {
+   "kind": "room",
+   "title": "شرفة السطر الأول",
+   "size": [
+    20,
+    8
+   ],
+   "world_pos": [
+    0,
+    -23
+   ],
+   "items": 2,
+   "lecterns": 1,
+   "community": 1,
+   "id": "room:first_line_gallery"
+  },
+  {
+   "kind": "room",
+   "title": "ساحة الحركة",
+   "size": [
+    32,
+    12
+   ],
+   "world_pos": [
+    0,
+    0
+   ],
+   "items": 0,
+   "lecterns": 1,
+   "community": 1,
+   "id": "room:movement"
+  },
+  {
+   "kind": "room",
+   "title": "مدخنة الورق",
+   "size": [
+    12,
+    22
+   ],
+   "world_pos": [
+    20,
+    -22
+   ],
+   "items": 1,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:paper_chimney"
+  },
+  {
+   "kind": "room",
+   "title": "اللغز 1: الجسر الذي لم يُكتب",
+   "size": [
+    26,
+    10
+   ],
+   "world_pos": [
+    32,
+    2
+   ],
+   "items": 0,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:puzzle_1"
+  },
+  {
+   "kind": "room",
+   "title": "اللغز 2: السقوط الذي يرفع",
+   "size": [
+    24,
+    18
+   ],
+   "world_pos": [
+    58,
+    -1
+   ],
+   "items": 1,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:puzzle_2"
+  },
+  {
+   "kind": "room",
+   "title": "اللغز 3: المرآة الحجرية",
+   "size": [
+    26,
+    10
+   ],
+   "world_pos": [
+    82,
+    -3
+   ],
+   "items": 0,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:puzzle_3"
+  },
+  {
+   "kind": "room",
+   "title": "اللغز 4: البئر التي لا تنتهي",
+   "size": [
+    16,
+    16
+   ],
+   "world_pos": [
+    108,
+    1
+   ],
+   "items": 1,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:puzzle_4"
+  },
+  {
+   "kind": "room",
+   "title": "اللغز 5: رسالة الحارس",
+   "size": [
+    24,
+    10
+   ],
+   "world_pos": [
+    124,
+    7
+   ],
+   "items": 1,
+   "lecterns": 0,
+   "community": 1,
+   "id": "room:puzzle_5"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/Bosses",
+   "files": 29,
+   "community": 5,
+   "id": "art:Bosses"
+  },
+  {
+   "kind": "art",
+   "folder": "Assets/Art/Characters",
+   "files": 52,
+   "community": 5,
+   "id": "art:Characters"
+  },
+  {
+   "kind": "audio",
+   "folder": "Audio",
+   "files": 62,
+   "community": 2,
+   "id": "Audio"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/check_climbs.py",
+   "summary": "Checks that every climbing route can really be jumped with the player's numbers:",
+   "community": 1,
+   "id": "tool:check_climbs.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/make_art_v2.py",
+   "summary": "Art pass 2: clean smooth silhouettes, gradient shading, rim light, glow and atmospheric depth.",
+   "community": 5,
+   "id": "tool:make_art_v2.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/make_art_v3.py",
+   "summary": "Art pass 3 (art bible: Docs/ArtDirection/ART_BIBLE.md).",
+   "community": 5,
+   "id": "tool:make_art_v3.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/make_audio.py",
+   "summary": "Generates the prototype sound set: effects (WAV) and music loops (OGG).",
+   "community": 2,
+   "id": "tool:make_audio.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/make_items.py",
+   "summary": "Item, ability-seal and lectern art (see Docs/ArtDirection/ITEMS_DESIGN.md).",
+   "community": 5,
+   "id": "tool:make_items.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/make_rooms.py",
+   "summary": "Generates Resources/Rooms/*.json — the single source of truth for test-room geometry.",
+   "community": 1,
+   "id": "tool:make_rooms.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/make_sfx_v2.py",
+   "summary": "Sound-effects pass 2: layered, varied, punchy effects (48 kHz, 16-bit mono WAV).",
+   "community": 2,
+   "id": "tool:make_sfx_v2.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/palimpsest_sim.py",
+   "summary": "Reference implementation of the PALIMPSEST math (mirrors Scripts/Palimpsest/SurfaceResolver.gd).",
+   "community": 0,
+   "id": "tool:palimpsest_sim.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/preview_scene.py",
+   "summary": "Composite preview of a room built from the same room data and art files the game loads.",
+   "community": 1,
+   "id": "tool:preview_scene.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/project_graph.py",
+   "summary": "Project knowledge graph in the graphify format (graphify-out/graph.json, GRAPH_REPORT.md, graph.html).",
+   "community": 2,
+   "id": "tool:project_graph.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/render_rooms.py",
+   "summary": "Renders top-down layout previews of every test room from Resources/Rooms/*.json.",
+   "community": 1,
+   "id": "tool:render_rooms.py"
+  },
+  {
+   "kind": "tool",
+   "file": "tools/render_world.py",
+   "summary": "Overview of the whole connected world: every room rendered with the game's art and placed at its",
+   "community": 1,
+   "id": "tool:render_world.py"
+  },
+  {
+   "kind": "doc",
+   "file": "README.md",
+   "community": 6,
+   "id": "doc:README.md"
+  },
+  {
+   "kind": "doc",
+   "file": "Docs/PROJECT_MAP.md",
+   "community": 6,
+   "id": "doc:Docs/PROJECT_MAP.md"
+  }
+ ],
+ "links": [
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAnimationManager",
+   "target": "TelegraphLayer"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAnimationManager",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAnimationManager",
+   "target": "BossController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossAnimationManager",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "FallingShelf"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "Inkwell"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "BossController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossArenaController",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "Room"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossArenaController",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossArenaController",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossArenaController",
+   "target": "EventBus"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossArenaController",
+   "target": "signal:message"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAttackManager",
+   "target": "Projectile2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAttackManager",
+   "target": "BossAttack"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAttackManager",
+   "target": "BossController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAttackManager",
+   "target": "CombatSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossAttackManager",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossAttackManager",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossAudioManager",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossAnimationManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossAttack"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "SeamTraveler2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossStateMachine"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossHealthSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossAudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossRewardSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossPhaseManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "Hurtbox2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossArenaController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "CombatSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossController",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossController",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "BossAttackManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossController",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossController",
+   "target": "signal:message"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossHealthSystem",
+   "target": "HealthComponent"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossHealthSystem",
+   "target": "EventBus"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossHealthSystem",
+   "target": "signal:boss_health_changed"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossPhaseManager",
+   "target": "EventBus"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossPhaseManager",
+   "target": "signal:boss_phase_changed"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossRewardSystem",
+   "target": "ItemCatalog"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "BossRewardSystem",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossRewardSystem",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "BossRewardSystem",
+   "target": "EventBus"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossRewardSystem",
+   "target": "signal:message"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossRewardSystem",
+   "target": "signal:boss_defeated"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "BossRewardSystem",
+   "target": "signal:item_collected"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "FallingShelf",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "FallingShelf",
+   "target": "WorldObjects"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "FallingShelf",
+   "target": "CombatSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "FallingShelf",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "FallingShelf",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Inkwell",
+   "target": "Hurtbox2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Inkwell",
+   "target": "BossArenaController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Inkwell",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "TelegraphLayer",
+   "target": "BossController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "CombatSystem",
+   "target": "Hurtbox2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "CombatSystem",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Hurtbox2D",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "HealthComponent"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "Brittle"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "SeamTraveler2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "MarginMoth",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "Hurtbox2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "CombatSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "MarginMoth",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "MarginMoth",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "MarginMoth",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "MarginMoth",
+   "target": "art:Enemies"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "MarginMoth",
+   "target": "signal:message"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "ItemPickup",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "ItemPickup",
+   "target": "MobileInputManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "ItemPickup",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "ItemPickup",
+   "target": "ItemCatalog"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "ItemPickup",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "ItemPickup",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "ItemPickup",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "ItemPickup",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "ItemPickup",
+   "target": "art:Items"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "ItemPickup",
+   "target": "signal:item_collected"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Lectern",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Lectern",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Lectern",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Lectern",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Lectern",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "Lectern",
+   "target": "art:Items"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "Lectern",
+   "target": "signal:message"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "Lectern",
+   "target": "signal:lectern_rested"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "WorldMap"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "TouchControls"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "RoomMenu"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Main",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "Room"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "RoomData"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Main",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Main",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "HUD"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Main",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Main",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "Main",
+   "target": "signal:message"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamGraph",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamGraph",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamLink",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamNode2D",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "SeamNode2D",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamNode2D",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamTraveler2D",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamTraveler2D",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "SeamTraveler2D",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamTraveler2D",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SurfaceResolver",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "WorldPhysics",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerAbilities",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerAbilities",
+   "target": "MobileInputManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerAbilities",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerAbilities",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerAbilities",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerAbilities",
+   "target": "EventBus"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PlayerAbilities",
+   "target": "signal:message"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PlayerAbilities",
+   "target": "signal:reading_changed"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "HealthComponent"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "MobileInputManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "Brittle"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "CameraController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "SeamTraveler2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "PlayerVisual"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "Hurtbox2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "PlayerAbilities"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "CombatSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "PlayerTuning"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerController",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "signal:player_footstep"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "signal:player_landed"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "signal:player_died"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PlayerController",
+   "target": "signal:player_health_changed"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerTuning",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerVisual",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PlayerVisual",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PlayerVisual",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HUD",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HUD",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "HUD",
+   "target": "SettingsManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HUD",
+   "target": "TouchControls"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HUD",
+   "target": "ItemCatalog"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "HUD",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "HUD",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HUD",
+   "target": "HudDraw"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HUD",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "HUD",
+   "target": "art:UI"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "HUD",
+   "target": "art:Items"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HudDraw",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "HudDraw",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HudDraw",
+   "target": "HUD"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "HudDraw",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "HudDraw",
+   "target": "art:UI"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "RoomMenu",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "RoomMenu",
+   "target": "RoomData"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "RoomMenu",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "RoomMenu",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "RoomMenu",
+   "target": "art:UI"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "TouchControls",
+   "target": "MobileInputManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "TouchControls",
+   "target": "SettingsManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "TouchControls",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "TouchControls",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "WorldMap",
+   "target": "RoomData"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "WorldMap",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "WorldMap",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Brittle",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Brittle",
+   "target": "WorldObjects"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Brittle",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Brittle",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Brittle",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Brittle",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "Brittle",
+   "target": "art:FX"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "Brittle",
+   "target": "signal:brittle_broken"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Door",
+   "target": "WorldObjects"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Door",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Door",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Door",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "Door",
+   "target": "signal:door_opened"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "LinkLayer",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "LinkLayer",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "LinkLayer",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Projectile2D",
+   "target": "SeamTraveler2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Projectile2D",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Projectile2D",
+   "target": "CombatSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Projectile2D",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PuzzleManager",
+   "target": "Door"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PuzzleManager",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "PuzzleManager",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "PuzzleManager",
+   "target": "Switch"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PuzzleManager",
+   "target": "signal:message"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PuzzleManager",
+   "target": "signal:room_completed"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "PuzzleManager",
+   "target": "signal:enemies_cleared"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "PlayerController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "Brittle"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "SeamTraveler2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "WorldObjects"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "BackgroundPages"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "Door"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "RoomArt"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "BossController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "PuzzleManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "Turret"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "LinkLayer"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Room",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "BossArenaController"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Room",
+   "target": "GameState"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "Lectern"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Room",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "MarginMoth"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "Switch"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Room",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "Room",
+   "target": "art:Environment"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "Room",
+   "target": "art:FX"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "Room",
+   "target": "signal:message"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "RoomArt",
+   "target": "ArtLibrary"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "RoomArt",
+   "target": "art:Environment"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "RoomArt",
+   "target": "art:Items"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:boss_calligrapher"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:echo_tower"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:enemies"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:first_line_gallery"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:movement"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:paper_chimney"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:puzzle_1"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:puzzle_2"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:puzzle_3"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:puzzle_4"
+  },
+  {
+   "relation": "contains",
+   "confidence": "EXTRACTED",
+   "source": "RoomData",
+   "target": "room:puzzle_5"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Switch",
+   "target": "WorldObjects"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Switch",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Switch",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "Turret",
+   "target": "Projectile2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "Turret",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "loads",
+   "confidence": "EXTRACTED",
+   "source": "AudioManager",
+   "target": "Audio"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "GameState",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "GameState",
+   "target": "RoomData"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "GameState",
+   "target": "SaveSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "MobileInputManager",
+   "target": "SettingsManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamManager",
+   "target": "SeamTraveler2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamManager",
+   "target": "SeamLink"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamManager",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamManager",
+   "target": "SeamGraph"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamManager",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "AudioManager"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "EventBus"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "SeamManager",
+   "target": "WorldPhysics"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "signal:entity_transited"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "signal:link_removed"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "signal:ink_changed"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "signal:relation_type_changed"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "signal:link_rejected"
+  },
+  {
+   "relation": "emits",
+   "confidence": "EXTRACTED",
+   "source": "SeamManager",
+   "target": "signal:link_written"
+  },
+  {
+   "relation": "uses",
+   "confidence": "EXTRACTED",
+   "source": "SettingsManager",
+   "target": "SaveSystem"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "TestRunner",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "uses",
+   "confidence": "INFERRED",
+   "source": "TestRunner",
+   "target": "SeamNode2D"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:message",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:player_footstep",
+   "target": "BossController"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:player_landed",
+   "target": "BossController"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:player_landed",
+   "target": "PlayerVisual"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:entity_transited",
+   "target": "BossController"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:boss_health_changed",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:boss_defeated",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:boss_defeated",
+   "target": "Main"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:item_collected",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:link_removed",
+   "target": "MarginMoth"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:lectern_rested",
+   "target": "Main"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:player_died",
+   "target": "PlayerVisual"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:player_died",
+   "target": "Main"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:room_completed",
+   "target": "Room"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:room_completed",
+   "target": "Main"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:reading_changed",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:player_health_changed",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:ink_changed",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:relation_type_changed",
+   "target": "HUD"
+  },
+  {
+   "relation": "notifies",
+   "confidence": "EXTRACTED",
+   "source": "signal:link_rejected",
+   "target": "HUD"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:boss_calligrapher",
+   "target": "room:enemies"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:boss_calligrapher",
+   "target": "BossController"
+  },
+  {
+   "relation": "links_bottom",
+   "confidence": "EXTRACTED",
+   "source": "room:echo_tower",
+   "target": "room:enemies"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:echo_tower",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:enemies",
+   "target": "room:puzzle_5"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:enemies",
+   "target": "room:boss_calligrapher"
+  },
+  {
+   "relation": "links_top",
+   "confidence": "EXTRACTED",
+   "source": "room:enemies",
+   "target": "room:echo_tower"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:enemies",
+   "target": "MarginMoth"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:enemies",
+   "target": "Lectern"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:first_line_gallery",
+   "target": "room:paper_chimney"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:first_line_gallery",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:first_line_gallery",
+   "target": "Lectern"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:movement",
+   "target": "room:puzzle_1"
+  },
+  {
+   "relation": "links_top",
+   "confidence": "EXTRACTED",
+   "source": "room:movement",
+   "target": "room:paper_chimney"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:movement",
+   "target": "Lectern"
+  },
+  {
+   "relation": "links_bottom",
+   "confidence": "EXTRACTED",
+   "source": "room:paper_chimney",
+   "target": "room:movement"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:paper_chimney",
+   "target": "room:first_line_gallery"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:paper_chimney",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_1",
+   "target": "room:movement"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_1",
+   "target": "room:puzzle_2"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_2",
+   "target": "room:puzzle_1"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_2",
+   "target": "room:puzzle_3"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_2",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_3",
+   "target": "room:puzzle_2"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_3",
+   "target": "room:puzzle_4"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_4",
+   "target": "room:puzzle_3"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_4",
+   "target": "room:puzzle_5"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_4",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "links_left",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_5",
+   "target": "room:puzzle_4"
+  },
+  {
+   "relation": "links_right",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_5",
+   "target": "room:enemies"
+  },
+  {
+   "relation": "spawns",
+   "confidence": "EXTRACTED",
+   "source": "room:puzzle_5",
+   "target": "ItemPickup"
+  },
+  {
+   "relation": "reads",
+   "confidence": "EXTRACTED",
+   "source": "tool:check_climbs.py",
+   "target": "RoomData"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v2.py",
+   "target": "art:Bosses"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v2.py",
+   "target": "art:Characters"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v2.py",
+   "target": "art:UI"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v2.py",
+   "target": "art:Environment"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v2.py",
+   "target": "art:Enemies"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v3.py",
+   "target": "art:Bosses"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v3.py",
+   "target": "art:Characters"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v3.py",
+   "target": "art:FX"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v3.py",
+   "target": "art:Environment"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v3.py",
+   "target": "art:Enemies"
+  },
+  {
+   "relation": "imports",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_art_v3.py",
+   "target": "tool:make_art_v2.py"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_audio.py",
+   "target": "Audio"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_items.py",
+   "target": "art:Items"
+  },
+  {
+   "relation": "imports",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_items.py",
+   "target": "tool:make_art_v2.py"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_rooms.py",
+   "target": "RoomData"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:make_sfx_v2.py",
+   "target": "Audio"
+  },
+  {
+   "relation": "mirrors",
+   "confidence": "INFERRED",
+   "source": "tool:palimpsest_sim.py",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "reads",
+   "confidence": "EXTRACTED",
+   "source": "tool:preview_scene.py",
+   "target": "RoomData"
+  },
+  {
+   "relation": "reads",
+   "confidence": "EXTRACTED",
+   "source": "tool:project_graph.py",
+   "target": "RoomData"
+  },
+  {
+   "relation": "generates",
+   "confidence": "EXTRACTED",
+   "source": "tool:project_graph.py",
+   "target": "Audio"
+  },
+  {
+   "relation": "mirrors",
+   "confidence": "INFERRED",
+   "source": "tool:project_graph.py",
+   "target": "SurfaceResolver"
+  },
+  {
+   "relation": "reads",
+   "confidence": "EXTRACTED",
+   "source": "tool:render_rooms.py",
+   "target": "RoomData"
+  },
+  {
+   "relation": "reads",
+   "confidence": "EXTRACTED",
+   "source": "tool:render_world.py",
+   "target": "RoomData"
+  },
+  {
+   "relation": "imports",
+   "confidence": "EXTRACTED",
+   "source": "tool:render_world.py",
+   "target": "tool:preview_scene.py"
+  },
+  {
+   "relation": "documents",
+   "confidence": "INFERRED",
+   "source": "doc:README.md",
+   "target": "Main"
+  },
+  {
+   "relation": "documents",
+   "confidence": "INFERRED",
+   "source": "doc:README.md",
+   "target": "SeamManager"
+  },
+  {
+   "relation": "documents",
+   "confidence": "INFERRED",
+   "source": "doc:README.md",
+   "target": "RoomData"
+  },
+  {
+   "relation": "documents",
+   "confidence": "INFERRED",
+   "source": "doc:Docs/PROJECT_MAP.md",
+   "target": "Main"
+  }
+ ],
+ "communities": [
+  {
+   "id": 0,
+   "label": "PALIMPSEST surface relations",
+   "nodes": [
+    "BossArenaController",
+    "BossRewardSystem",
+    "HUD",
+    "ItemCatalog",
+    "LinkLayer",
+    "PlayerAbilities",
+    "SeamGraph",
+    "SeamLink",
+    "SeamManager",
+    "SeamNode2D",
+    "SurfaceResolver",
+    "TestRunner",
+    "signal:boss_defeated",
+    "signal:ink_changed",
+    "signal:item_collected",
+    "signal:link_rejected",
+    "signal:link_removed",
+    "signal:link_written",
+    "signal:message",
+    "signal:reading_changed",
+    "signal:relation_type_changed",
+    "tool:palimpsest_sim.py"
+   ]
+  },
+  {
+   "id": 1,
+   "label": "World map (rooms and their openings)",
+   "nodes": [
+    "ItemPickup",
+    "Lectern",
+    "RoomData",
+    "room:boss_calligrapher",
+    "room:echo_tower",
+    "room:enemies",
+    "room:first_line_gallery",
+    "room:movement",
+    "room:paper_chimney",
+    "room:puzzle_1",
+    "room:puzzle_2",
+    "room:puzzle_3",
+    "room:puzzle_4",
+    "room:puzzle_5",
+    "signal:lectern_rested",
+    "tool:check_climbs.py",
+    "tool:make_rooms.py",
+    "tool:preview_scene.py",
+    "tool:render_rooms.py",
+    "tool:render_world.py"
+   ]
+  },
+  {
+   "id": 2,
+   "label": "Boss fight",
+   "nodes": [
+    "Audio",
+    "AudioManager",
+    "BossAnimationManager",
+    "BossAttack",
+    "BossAttackManager",
+    "BossAudioManager",
+    "BossController",
+    "BossPhaseManager",
+    "BossStateMachine",
+    "Inkwell",
+    "TelegraphLayer",
+    "Turret",
+    "signal:boss_phase_changed",
+    "signal:entity_transited",
+    "signal:player_footstep",
+    "tool:make_audio.py",
+    "tool:make_sfx_v2.py",
+    "tool:project_graph.py"
+   ]
+  },
+  {
+   "id": 3,
+   "label": "Player",
+   "nodes": [
+    "BossHealthSystem",
+    "CameraController",
+    "CombatSystem",
+    "FallingShelf",
+    "HealthComponent",
+    "Hurtbox2D",
+    "MarginMoth",
+    "PlayerController",
+    "PlayerTuning",
+    "PlayerVisual",
+    "Projectile2D",
+    "SeamTraveler2D",
+    "WorldPhysics",
+    "signal:boss_health_changed",
+    "signal:player_died",
+    "signal:player_health_changed",
+    "signal:player_landed"
+   ]
+  },
+  {
+   "id": 4,
+   "label": "World building",
+   "nodes": [
+    "BackgroundPages",
+    "Brittle",
+    "Door",
+    "EventBus",
+    "PuzzleManager",
+    "Room",
+    "Switch",
+    "WorldObjects",
+    "art:FX",
+    "signal:brittle_broken",
+    "signal:door_opened",
+    "signal:enemies_cleared",
+    "signal:room_completed"
+   ]
+  },
+  {
+   "id": 5,
+   "label": "Art pipeline",
+   "nodes": [
+    "ArtLibrary",
+    "HudDraw",
+    "RoomArt",
+    "RoomMenu",
+    "art:Bosses",
+    "art:Characters",
+    "art:Enemies",
+    "art:Environment",
+    "art:Items",
+    "art:UI",
+    "tool:make_art_v2.py",
+    "tool:make_art_v3.py",
+    "tool:make_items.py"
+   ]
+  },
+  {
+   "id": 6,
+   "label": "Interface",
+   "nodes": [
+    "GameState",
+    "Main",
+    "MobileInputManager",
+    "SaveSystem",
+    "SettingsManager",
+    "TouchControls",
+    "WorldMap",
+    "doc:Docs/PROJECT_MAP.md",
+    "doc:README.md"
+   ]
+  }
+ ]
+}

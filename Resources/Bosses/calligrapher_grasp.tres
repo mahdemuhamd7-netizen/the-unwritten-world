@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BossAttack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Bosses/BossAttack.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = "grasp"
+display_name = "الإمساك بالنص"
+telegraph = 1.0
+active = 1.5
+recover = 0.5
+damage = 0.0
+min_phase = 1
+weight = 1.2
+min_range = 0.0
+max_range = 99.0

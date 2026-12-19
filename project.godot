@@ -1,0 +1,59 @@
+; Engine configuration file.
+; THE UNWRITTEN WORLD — prototype (Godot 4.3+)
+
+config_version=5
+
+[application]
+
+config/name="THE UNWRITTEN WORLD"
+config/description="Prototype of the PALIMPSEST surface-relation system."
+run/main_scene="res://Scenes/Main.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+
+[autoload]
+
+EventBus="*res://Systems/EventBus.gd"
+SaveSystem="*res://Systems/SaveSystem.gd"
+SettingsManager="*res://Systems/SettingsManager.gd"
+GameState="*res://Systems/GameState.gd"
+AudioManager="*res://Systems/AudioManager.gd"
+MobileInputManager="*res://Systems/MobileInputManager.gd"
+SeamManager="*res://Systems/SeamManager.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[gui]
+
+theme/custom_font="res://Assets/Fonts/DejaVuSans.ttf"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="enemies"
+2d_physics/layer_4="hurtboxes"
+
+[physics]
+
+common/physics_ticks_per_second=60
+2d/default_gravity=0.0
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=false
+environment/defaults/default_clear_color=Color(0.04, 0.07, 0.15, 1)
