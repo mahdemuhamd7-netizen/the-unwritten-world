@@ -8,7 +8,7 @@ extends Node2D
 
 signal defeated
 
-const HALF := Vector2(40, 28)
+const HALF := Vector2(54, 38)
 const SIGHT := 7.0 * WorldPhysics.TILE
 const SPEED := 230.0
 const PARCHMENT := Color(0.93, 0.88, 0.76)
@@ -104,7 +104,7 @@ func _draw() -> void:
 	var flap := sin(_t * (14.0 if state == S.SWOOP else 7.0))
 	var face := 1.0 if vel.x >= 0.0 else -1.0
 	var fill := PARCHMENT if _flash <= 0.0 else Color(1, 1, 1)
-	draw_set_transform(Vector2.ZERO, clampf(vel.x / 900.0, -0.35, 0.35), Vector2(face, 1.0))
+	draw_set_transform(Vector2.ZERO, clampf(vel.x / 900.0, -0.35, 0.35), Vector2(face, 1.0) * 1.4)
 	# soft shadow of ink under the page
 	draw_circle(Vector2(0, 6), 30.0, Color(INK, 0.18))
 	for side: float in [-1.0, 1.0]:

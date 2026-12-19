@@ -210,7 +210,7 @@ func _rect(r: Array) -> Rect2:
 ## Each region re-lights the painted city layers: the Drowned Ink Archive is the same city seen
 ## through deep ink water, cold teal and darker, so the regions read apart at a glance.
 const REGION_TINT := {"city": Color.WHITE, "archive": Color(0.55, 0.78, 0.82)}
-const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.7, 0.86, 0.9)}
+const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.52, 0.78, 0.84)}
 var _tint := Color.WHITE
 
 
