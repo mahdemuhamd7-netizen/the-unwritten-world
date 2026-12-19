@@ -266,9 +266,11 @@ def midad(pose, seed):
     p.shaded(mh, INK_L, ink, 50, INK_RIM, 2.0, 12)
     # glossy wet highlight and the white dot face
     p.put(p.stroke_mask([(hc[0] - 24, hc[1] - 14), (hc[0] - 16, hc[1] - 26), (hc[0] - 4, hc[1] - 30)], 4, 1.2), C("c9d2ff"), 0.85)
-    p.glow(p.circle_mask((hc[0] + 10, hc[1] - 2), 7.5 * max(eye, 0.3)), C("fff4d6"), 6, 0.55)   # the eye glows softly
-    p.put(p.circle_mask((hc[0] + 10, hc[1] - 2), 7.5 * eye), WHITE)
-    p.put(p.circle_mask((hc[0] + 12, hc[1] - 5), 2.2 * eye), C("ffffff"))
+    # "look": 1 = eye toward the front (facing), 0 = straight out of the page, -1 = glancing back
+    ex = 10 * pose.get("look", 1.0) + (1 - abs(pose.get("look", 1.0))) * 0.0
+    p.glow(p.circle_mask((hc[0] + ex, hc[1] - 2), 7.5 * max(eye, 0.3)), C("fff4d6"), 6, 0.55)   # the eye glows softly
+    p.put(p.circle_mask((hc[0] + ex, hc[1] - 2), 7.5 * eye), WHITE)
+    p.put(p.circle_mask((hc[0] + ex + 2, hc[1] - 5), 2.2 * eye), C("ffffff"))
     p.shaded(blade, C("eef1fa"), C("7d86a6"), 60, C("ffffff"), 1.4, 5)
     p.put(p.stroke_mask([along(t / 8, -4.4) for t in range(1, 9)], 1.3, 0.5) * blade, C("ffffff"), 0.95)          # bright cutting edge
     p.put(p.stroke_mask([along(t / 10, 1.6) for t in range(1, 8)], 1.6, 0.6) * blade, C("e8b64a"), 0.95)       # gold ink groove

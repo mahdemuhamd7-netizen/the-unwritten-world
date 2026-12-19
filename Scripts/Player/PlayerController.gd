@@ -17,6 +17,8 @@ var coyote := 0.0
 var jump_buffer := 0.0
 var jumping := false
 var attack_cooldown := 0.0
+var parry_window := 0.0   ## a blow from the front landing inside this window after a swing is parried
+const PARRY_TIME := 0.18
 var combo := 0
 var combo_window := 0.0
 var invuln := 0.0
@@ -153,6 +155,7 @@ func down_held() -> bool:
 
 func _handle_attack(delta: float) -> void:
 	attack_cooldown -= delta
+	parry_window = maxf(parry_window - delta, 0.0)
 	combo_window -= delta
 	if abilities.reading or controls_locked > 0.0:
 		return
@@ -163,6 +166,7 @@ func _handle_attack(delta: float) -> void:
 	combo = (combo + 1) % 3 if combo_window > 0.0 else 0
 	combo_window = 0.6
 	attack_cooldown = tuning.attack_cooldown
+	parry_window = PARRY_TIME
 	var center: Vector2
 	var size := Vector2(120, 100)
 	if pogo:
@@ -192,6 +196,9 @@ func _check_brittle(pre_velocity: Vector2) -> void:
 func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "melee") -> bool:
 	if invuln > 0.0 or dead:
 		return false
+	if parry_window > 0.0 and (from_pos.x - global_position.x) * float(facing) > 4.0:
+		_parry(from_pos)
+		return false
 	health.damage(damage)
 	invuln = tuning.invulnerability
 	controls_locked = 0.18
@@ -202,6 +209,25 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	if camera:
 		camera.shake(14.0, 0.25)
 	return true
+
+
+## A clean parry: no damage, the attacker is thrown back and left open, a gold spark at the blades'
+## meeting point and a split-second freeze so it lands with weight.
+func _parry(from_pos: Vector2) -> void:
+	parry_window = 0.0
+	invuln = 0.35
+	attack_cooldown = 0.0   # a counter-cut is ready at once
+	velocity.x = -float(facing) * 260.0
+	AudioManager.play("clang", 1.1)
+	MobileInputManager.buzz(35)
+	if camera:
+		camera.shake(8.0, 0.15)
+	visual.show_parry((from_pos + global_position) * 0.5 - global_position)
+	for n in get_parent().get_children():
+		if n != self and n is Node2D and n.has_method("on_parried") and (n as Node2D).global_position.distance_to(from_pos) < 260.0:
+			n.call("on_parried", global_position)
+	Engine.time_scale = 0.08
+	get_tree().create_timer(0.07, true, false, true).timeout.connect(func() -> void: Engine.time_scale = 1.0)
 
 
 ## Hazards: lose one mask and return to the room entrance with normal gravity.

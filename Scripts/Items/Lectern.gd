@@ -1,7 +1,7 @@
 class_name Lectern
 extends Area2D
-## The reading stand: a save point. Standing by it restores your health, saves the journey and makes
-## it the place you return to. The candle flickers and a page lifts now and then.
+## The reading stand: a save point. Standing by it shows the rest button; resting restores your
+## health, saves the journey and makes it the place you return to. The candle flickers and a page lifts now and then.
 
 var _t := 0.0
 var _frames: Array[Texture2D] = []
@@ -20,7 +20,16 @@ func setup(pos: Vector2) -> void:
 	add_child(cs)
 	z_index = 5
 	_frames = ArtLibrary.frames("Items", "lectern")
-	body_entered.connect(_on_body)
+	body_entered.connect(func(b: Node) -> void:
+		if b is PlayerController:
+			EventBus.lectern_near.emit(self))
+	body_exited.connect(func(b: Node) -> void:
+		if b is PlayerController:
+			EventBus.lectern_near.emit(null))
+
+
+func _exit_tree() -> void:
+	EventBus.lectern_near.emit(null)
 
 
 func _process(delta: float) -> void:
@@ -29,16 +38,16 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func _on_body(b: Node) -> void:
-	if not (b is PlayerController) or _used > 0.0:
+## Called by the rest button (HUD).
+func rest(p: PlayerController) -> void:
+	if _used > 0.0:
 		return
 	_used = 3.0
-	var p := b as PlayerController
 	p.health.heal(999.0)
 	p.spawn_point = p.global_position
 	EventBus.lectern_rested.emit(p.position)
 	AudioManager.play("goal", 0.8)
-	pass   # no words on screen: the world shows it
+	GameState.save_game()
 
 
 func _draw() -> void:

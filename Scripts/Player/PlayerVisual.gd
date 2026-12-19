@@ -5,7 +5,7 @@ extends Node2D
 
 const FOLDER := "Characters/Midad"
 const SCALE := 0.5 / ArtLibrary.K
-const FPS := {"idle": 10.0, "run": 19.0, "jump": 18.0, "fall": 12.0, "land": 28.0, "attack": 31.0, "attack_down": 20.0, "read": 10.0, "hurt": 20.0, "death": 12.0}
+const FPS := {"idle": 10.0, "run": 19.0, "jump": 18.0, "fall": 12.0, "land": 28.0, "attack": 31.0, "attack_down": 20.0, "read": 10.0, "look": 10.0, "hurt": 20.0, "death": 12.0}
 const ONE_SHOT := ["jump", "land", "attack", "attack_down", "hurt", "death"]
 
 var player: PlayerController
@@ -14,6 +14,9 @@ var _slash_off := Vector2.ZERO
 var _slash_size := Vector2.ZERO
 var _slash_down := false
 var _slash_seed := 0
+var _idle_time := 0.0
+var _parry_t := 0.0
+var _parry_at := Vector2.ZERO   ## how long he has stood still; after a while he looks around
 var _time := 0.0
 var _anim := "idle"
 var _anim_time := 0.0
@@ -46,8 +49,14 @@ func show_slash(offset: Vector2, size: Vector2, down: bool) -> void:
 	_slash_down = down
 
 
+func show_parry(at: Vector2) -> void:
+	_parry_t = 0.3
+	_parry_at = at
+
+
 func _process(delta: float) -> void:
 	_time += delta
+	_parry_t = maxf(_parry_t - delta / maxf(Engine.time_scale, 0.05), 0.0)
 	_slash_t = maxf(_slash_t - delta, 0.0)
 	_land_t = maxf(_land_t - delta, 0.0)
 	# stretch while moving fast along gravity, ease back to rest otherwise
@@ -58,6 +67,15 @@ func _process(delta: float) -> void:
 		target = Vector2(1.0 - k, 1.0 + k)
 	_squash = _squash.lerp(target, clampf(delta * 14.0, 0.0, 1.0))
 	var next := _pick_anim()
+	if next == "idle" or next == "look":
+		_idle_time += delta
+	else:
+		_idle_time = 0.0
+	if next == "idle" and _idle_time > 3.5:
+		next = "look"
+	if _anim == "look" and next == "look" and _anim_time > 1.55:   # 16 frames at 10 fps, then idle again
+		_idle_time = -2.5
+		next = "idle"
 	if next != _anim:
 		_anim = next
 		_anim_time = 0.0
@@ -123,6 +141,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _draw_frames(blink):
 		_draw_slash(float(player.facing))
+		_draw_parry()
 		return
 	if blink:
 		return
@@ -175,9 +194,9 @@ func _draw_slash(flip: float) -> void:
 		var t := float(i) / n
 		var a := lerpf(a0, a1, t)
 		var thick := maxf(sin(t * PI) * (0.55 + 0.45 * t), 0.06)   # thin at both tips, fullest past the middle
-		var wob := 1.0 + rng.randf_range(-0.04, 0.04)
+		var wob := 1.0 + rng.randf_range(-0.03, 0.03)
 		var o := Vector2(cos(a) * rx * wob, sin(a) * ry * wob)
-		var inn := Vector2(cos(a) * (rx - 70.0 * thick), sin(a) * (ry - 34.0 * thick))
+		var inn := o * Vector2(1.0 - 0.45 * thick, 1.0 - 0.55 * thick)   # always inside the outer edge
 		outer.append(c + (o * Vector2(flip, 1.0)).rotated(rot))
 		inner.append(c + (inn * Vector2(flip, 1.0)).rotated(rot))
 	var poly := outer.duplicate()
@@ -195,6 +214,21 @@ func _draw_slash(flip: float) -> void:
 	for i in range(4):
 		var d := Vector2(rng.randf_range(10, 46) * flip, rng.randf_range(-22, 22)).rotated(rot)
 		draw_circle(tip + d * (0.6 + e), rng.randf_range(2.5, 6.0), Color(0.1, 0.09, 0.22, 0.8 * fade))
+
+
+## Parry spark: a white-gold star of strokes and a ring spreading from where the blows met.
+func _draw_parry() -> void:
+	if _parry_t <= 0.0:
+		return
+	var k := 1.0 - _parry_t / 0.3
+	var a := 1.0 - k
+	draw_arc(_parry_at, 20.0 + 90.0 * k, 0.0, TAU, 32, Color(1.0, 0.9, 0.55, a), 4.0, true)
+	for i in range(8):
+		var ang := i * TAU / 8.0 + 0.2
+		var r0 := 14.0 + 30.0 * k
+		var r1 := r0 + (46.0 if i % 2 == 0 else 26.0) * (1.0 - k * 0.5)
+		draw_line(_parry_at + Vector2(cos(ang), sin(ang)) * r0, _parry_at + Vector2(cos(ang), sin(ang)) * r1, Color(1.0, 0.97, 0.85, a), 4.0, true)
+	draw_circle(_parry_at, 12.0 * (1.0 - k), Color(1, 1, 1, a))
 
 
 ## How far below the feet the ground is, along gravity (0 when standing; -1 if nothing within reach).

@@ -40,7 +40,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var sub := Label.new()
-	sub.text = "العالم غير المكتوب"
+	sub.text = Lang.t("subtitle") if Lang.is_english() else "العالم غير المكتوب"
 	sub.add_theme_font_size_override("font_size", 44)
 	sub.add_theme_color_override("font_color", UIStyle.GOLD)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -56,14 +56,13 @@ func _ready() -> void:
 	var has_save := not GameState.visited_rooms.is_empty()
 	if has_save:
 		var cont := Button.new()
-		var last := RoomData.get_room(GameState.last_room)
-		cont.text = "أكمل الرحلة  ·  " + String(last.get("title", ""))
+		cont.text = Lang.t("continue_journey")
 		cont.custom_minimum_size = Vector2(720, 96)
 		cont.add_theme_font_size_override("font_size", 36)
 		cont.pressed.connect(func() -> void: continue_game.emit())
 		box.add_child(cont)
 	var fresh := Button.new()
-	fresh.text = "رحلة جديدة" if has_save else "ابدأ الرحلة"
+	fresh.text = Lang.t("new_journey") if has_save else Lang.t("begin")
 	fresh.custom_minimum_size = Vector2(720, 96)
 	fresh.add_theme_font_size_override("font_size", 36)
 	fresh.pressed.connect(func() -> void: new_game.emit())
@@ -75,7 +74,7 @@ func _ready() -> void:
 			UIStyle.diamond(first, Vector2(48, first.size.y * 0.5), 20.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
 			UIStyle.bead(first, Vector2(48, first.size.y * 0.5), 7.0))
 	var explored := Label.new()
-	explored.text = "المناطق المكتشفة: %d من %d" % [GameState.visited_rooms.size(), RoomData.ROOMS.size()]
+	explored.text = Lang.t("explored") % [GameState.visited_rooms.size(), RoomData.ROOMS.size()]
 	explored.add_theme_font_size_override("font_size", 26)
 	explored.add_theme_color_override("font_color", UIStyle.MUTED)
 	explored.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -83,8 +82,8 @@ func _ready() -> void:
 	var info := Label.new()
 	var unlocked := []
 	for k in GameState.unlocked_kinds:
-		unlocked.append(WorldPhysics.KIND_NAMES[int(k)])
-	info.text = "العلاقات المفتوحة: %s   ·   السطور الأصلية: %d" % ["، ".join(PackedStringArray(unlocked)), GameState.original_lines]
+		unlocked.append(Lang.kind(int(k)))
+	info.text = Lang.t("info_line") % [("، " if not Lang.is_english() else ", ").join(PackedStringArray(unlocked)), GameState.original_lines]
 	info.add_theme_font_size_override("font_size", 24)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(info)

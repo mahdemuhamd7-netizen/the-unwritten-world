@@ -65,7 +65,7 @@ func _ready() -> void:
 	attacks.load_attacks(ATTACKS)
 	rewards.boss_id = BOSS_ID
 	rewards.unlock_kind = SurfaceResolver.Kind.INVERSION
-	rewards.reward_text = "هُزم الخطّاط الأعمى. حصلت على علاقة الانعكاس والسطر الأصلي الأول."
+	rewards.reward_text = Lang.t("boss_reward")
 	health_sys.setup(MAX_HEALTH)
 	health_sys.depleted.connect(_die)
 	phases.phase_changed.connect(_on_phase)
@@ -76,7 +76,7 @@ func _ready() -> void:
 	EventBus.entity_transited.connect(_on_transit)
 	fsm.change("intro", 1.8)
 	audio.start()
-	EventBus.message.emit("الخطّاط الأعمى", 2.0)
+	EventBus.message.emit(Lang.t("boss_calligrapher"), 2.0)
 
 
 func floor_y() -> float:

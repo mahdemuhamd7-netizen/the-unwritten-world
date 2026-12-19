@@ -77,6 +77,15 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Parried by the hero: flung away and stunned, wings folded, for a moment.
+func on_parried(from: Vector2) -> void:
+	if state == S.DEAD:
+		return
+	state = S.RECOIL
+	_timer = 1.4
+	vel = (global_position - from).normalized() * 700.0
+
+
 func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "melee") -> bool:
 	if state == S.DEAD:
 		return false

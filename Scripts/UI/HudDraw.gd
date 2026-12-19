@@ -60,7 +60,7 @@ func _draw() -> void:
 			UIStyle.GOLD if open else Color(UIStyle.GOLD_DIM, 0.5), 3.0 if chosen else 2.0)
 		_kind_glyph(k, dc, kc.lightened(0.35) if open else Color(0.5, 0.48, 0.6, 0.6))
 		if chosen:
-			draw_string(get_theme_default_font(), dc + Vector2(-60, 56), WorldPhysics.KIND_NAMES[k], HORIZONTAL_ALIGNMENT_CENTER, 120, 22, UIStyle.PALE)
+			draw_string(get_theme_default_font(), dc + Vector2(-60, 56), Lang.kind(k), HORIZONTAL_ALIGNMENT_CENTER, 120, 22, UIStyle.PALE)
 	# golden ink: a gold drop and the count, under the portrait
 	var cc := Vector2(o.x + 40, o.y + 236)
 	if hud.coin_pulse > 0.0:

@@ -215,6 +215,15 @@ func _on_link_removed(link: SeamLink, _reason: String) -> void:
 		target_link = null
 
 
+## Parried by the hero: thrown back and turned over, its ink sac open to a counter-cut.
+func on_parried(from: Vector2) -> void:
+	if state == S.DEAD:
+		return
+	state = S.FLIPPED
+	timer = 1.6
+	velocity = Vector2(signf(global_position.x - from.x) * 420.0, -300.0)
+
+
 func take_hit(damage: float, _from_pos: Vector2, _kind := "body", _source := "melee") -> bool:
 	if state == S.DEAD:
 		return false

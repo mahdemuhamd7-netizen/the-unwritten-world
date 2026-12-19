@@ -18,5 +18,19 @@ const ITEMS := {
 }
 
 
+const ENGLISH := {
+	"line": ["An Original Line", "A line the writer forgot. The lines tell what was erased from the world."],
+	"heart_shard": ["Shard of the Vellum Heart", "Four shards stitch a new mask."],
+	"ink_vessel": ["Ink Vessel", "More ink: write one more relation in rooms of exploring and fighting."],
+	"quill": ["The Margin Quill", "Your pen strikes half again as hard."],
+	"seal_recurrence": ["Seal of Recurrence", "You learned Recurrence: what leaves one side returns from the same side."],
+	"seal_inversion": ["Seal of Inversion", "You learned Inversion. The red seals open for you now."],
+}
+
+
 static func info(kind: String) -> Dictionary:
-	return ITEMS.get(kind, ITEMS["line"])
+	var d: Dictionary = ITEMS.get(kind, ITEMS["line"]).duplicate()
+	if Lang.is_english() and ENGLISH.has(kind):
+		d["title"] = ENGLISH[kind][0]
+		d["text"] = ENGLISH[kind][1]
+	return d

@@ -12,13 +12,13 @@ const STICK_R := 120.0
 ## lay it out: jump biggest in the corner, sword just left of it, reading above the sword, the
 ## relation switch above jump. The map is a small diamond beside the pause diamond, top-right.
 const DEFAULTS := {
-	"jump": {"anchor": "br", "off": Vector2(-165, -160), "r": 104.0, "label": "قفز", "action": "jump"},
-	"attack": {"anchor": "br", "off": Vector2(-385, -118), "r": 88.0, "label": "سيف", "action": "attack"},
-	"read": {"anchor": "br", "off": Vector2(-345, -335), "r": 74.0, "label": "قراءة", "action": "read"},
-	"cycle": {"anchor": "br", "off": Vector2(-150, -385), "r": 60.0, "label": "نوع", "action": "cycle_type"},
+	"jump": {"anchor": "br", "off": Vector2(-150, -145), "r": 104.0, "label": "قفز", "action": "jump"},
+	"attack": {"anchor": "br", "off": Vector2(-360, -110), "r": 88.0, "label": "سيف", "action": "attack"},
+	"read": {"anchor": "br", "off": Vector2(-325, -310), "r": 74.0, "label": "قراءة", "action": "read"},
+	"cycle": {"anchor": "br", "off": Vector2(-140, -355), "r": 60.0, "label": "نوع", "action": "cycle_type"},
 	"map": {"anchor": "tr", "off": Vector2(-172, 48), "r": 44.0, "label": "", "action": "map"},
 }
-const LAYOUT_KEY := "layout_v3"   # saved offsets from each button's corner (the old fraction layout is ignored)
+const LAYOUT_KEY := "layout_v4"   # saved offsets from each button's corner (the old fraction layout is ignored)
 
 var editing := false
 var stick_finger := -1
@@ -252,11 +252,9 @@ func _draw() -> void:
 				UIStyle.bead(self, c + Vector2(cos(ang), sin(ang)) * (r + 1.0), 6.0 * s, Color(rim, ra))
 			draw_arc(c, r - 16.0 * s, PI * 1.1, PI * 1.6, 12, Color(PALE, alpha * 0.35), 3.0)   # glass glint
 		_glyph(btn, c, r, Color(rim.lerp(PALE, 0.5), minf(1.0, alpha + 0.45)))
-		var label: String = DEFAULTS[btn]["label"]
-		if label != "":
-			draw_string(font, c + Vector2(-r, r + 26.0 * s), label, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, int(20.0 * s), Color(PALE, minf(1.0, alpha + 0.2)))
+		# no words under the buttons: the glyphs say what they do
 	if editing:
-		draw_string(font, Vector2(0, size.y * 0.12), "اسحب الأزرار إلى المكان الذي يريحك، ثم اضغط إنهاء", HORIZONTAL_ALIGNMENT_CENTER, size.x, 36, PALE)
+		draw_string(font, Vector2(0, size.y * 0.12), Lang.t("edit_help"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 36, PALE)
 
 
 ## A simple line glyph per button, drawn at the button's size.

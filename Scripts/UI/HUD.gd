@@ -161,6 +161,7 @@ func _on_rejected(reason: String) -> void:
 func setup(data: Dictionary, player: PlayerController, p_touch: TouchControls) -> void:
 	room_data = data
 	touch = p_touch
+	_player = player
 	# a platformer tells nothing in words: no room names, no puzzle numbers, no hints on screen
 	_title.visible = false
 	_hint.visible = false
@@ -169,7 +170,7 @@ func setup(data: Dictionary, player: PlayerController, p_touch: TouchControls) -
 	ink_used = SeamManager.player_ink_used()
 	ink_max = SeamManager.ink_total()
 	if data.has("boss"):
-		boss_name = "الخطّاط الأعمى"
+		boss_name = Lang.t("boss_calligrapher")
 	_on_kind(SeamManager.current_kind)
 
 
@@ -209,6 +210,7 @@ func show_message(text: String, seconds: float) -> void:
 func _process(delta: float) -> void:
 	var real_dt := delta / maxf(Engine.time_scale, 0.01)
 	coin_pulse = maxf(coin_pulse - real_dt, 0.0)
+	_tick_say(real_dt)
 	hurt_shake = maxf(hurt_shake - real_dt, 0.0)
 	if _msg_time > 0.0:
 		_msg_time -= real_dt
@@ -242,7 +244,7 @@ func _build_pause_menu() -> void:
 	outer.add_theme_constant_override("separation", 14)
 	_pause_panel.add_child(outer)
 	var head := Label.new()
-	head.text = "متوقف"
+	head.text = Lang.t("paused")
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	head.add_theme_font_size_override("font_size", 44)
 	head.add_theme_color_override("font_color", UIStyle.GOLD)
@@ -261,23 +263,24 @@ func _build_pause_menu() -> void:
 	_main_page = VBoxContainer.new()
 	_main_page.add_theme_constant_override("separation", 12)
 	pages.add_child(_main_page)
-	for it in [["متابعة", toggle_pause], ["الخريطة", _menu_map], ["العودة لآخر مدخل", _menu_restart],
-			["الإعدادات", _show_settings.bind(true)], ["القائمة الرئيسية", _menu_rooms]]:
+	for it in [[Lang.t("continue"), toggle_pause], [Lang.t("map"), _menu_map], [Lang.t("restart"), _menu_restart],
+			[Lang.t("settings"), _show_settings.bind(true)], [Lang.t("main_menu"), _menu_rooms]]:
 		_main_page.add_child(_menu_button(String(it[0]), it[1] as Callable, 64))
 	_settings_page = VBoxContainer.new()
 	_settings_page.add_theme_constant_override("separation", 10)
 	_settings_page.visible = false
 	pages.add_child(_settings_page)
-	_settings_page.add_child(_value_row("حجم الأزرار", "button_scale", 0.1, 0.6, 1.6, 1.0))
-	_settings_page.add_child(_value_row("وضوح الأزرار", "button_opacity", 0.1, 0.15, 1.0, 0.55))
-	_settings_page.add_child(_value_row("الصوت", "master_volume", 0.1, 0.0, 1.0, 1.0))
-	_settings_page.add_child(_toggle_row("الاهتزاز", "vibration", true))
-	_settings_page.add_child(_toggle_row("أزرار اللمس", "show_touch_controls", true))
-	_settings_page.add_child(_menu_button("تعديل مواضع الأزرار", _start_edit, 58))
-	_settings_page.add_child(_menu_button("إعادة المواضع الافتراضية", _reset_layout, 58))
-	_settings_page.add_child(_menu_button("رجوع", _show_settings.bind(false), 58))
+	_settings_page.add_child(_value_row(Lang.t("button_size"), "button_scale", 0.1, 0.6, 1.6, 1.0))
+	_settings_page.add_child(_value_row(Lang.t("button_opacity"), "button_opacity", 0.1, 0.15, 1.0, 0.55))
+	_settings_page.add_child(_value_row(Lang.t("volume"), "master_volume", 0.1, 0.0, 1.0, 1.0))
+	_settings_page.add_child(_toggle_row(Lang.t("vibration"), "vibration", true))
+	_settings_page.add_child(_toggle_row(Lang.t("touch_buttons"), "show_touch_controls", true))
+	_settings_page.add_child(_menu_button(Lang.t("edit_layout"), _start_edit, 58))
+	_settings_page.add_child(_menu_button(Lang.t("reset_layout"), _reset_layout, 58))
+	_settings_page.add_child(_menu_button(Lang.t("language"), _switch_language, 58))
+	_settings_page.add_child(_menu_button(Lang.t("back"), _show_settings.bind(false), 58))
 	_edit_done = Button.new()
-	_edit_done.text = "إنهاء التعديل"
+	_edit_done.text = Lang.t("edit_done")
 	_edit_done.add_theme_font_size_override("font_size", 34)
 	_place(_edit_done, Control.PRESET_CENTER_TOP, Vector2(-170, safe.y + 120), Vector2(340, 84))
 	_edit_done.visible = false
@@ -326,10 +329,8 @@ func _toggle_row(title: String, key: String, dflt: bool) -> Button:
 	var b := _menu_button("", Callable(), 58)
 	b.pressed.connect(func() -> void:
 		SettingsManager.set_value(key, not bool(SettingsManager.get_value(key, dflt)))
-		if key == "show_hints":
-			_hint.visible = bool(SettingsManager.get_value(key, dflt))
-		b.text = "%s: %s" % [title, "تشغيل" if bool(SettingsManager.get_value(key, dflt)) else "إيقاف"])
-	b.text = "%s: %s" % [title, "تشغيل" if bool(SettingsManager.get_value(key, dflt)) else "إيقاف"]
+		b.text = "%s: %s" % [title, Lang.t("on") if bool(SettingsManager.get_value(key, dflt)) else Lang.t("off")])
+	b.text = "%s: %s" % [title, Lang.t("on") if bool(SettingsManager.get_value(key, dflt)) else Lang.t("off")]
 	return b
 
 
@@ -353,6 +354,17 @@ func _menu_restart() -> void:
 	main.restart_room()
 
 
+func _switch_language() -> void:
+	Lang.toggle()
+	_pause_panel.queue_free()
+	_edit_done.queue_free()
+	_build_pause_menu()
+	_pause_panel.visible = true
+	_show_settings(true)
+	_shop_btn.text = Lang.t("shop")
+	_rest_btn.text = Lang.t("rest")
+
+
 func _menu_map() -> void:
 	toggle_pause()
 	main.show_map()
@@ -363,11 +375,38 @@ var _shop_btn: Button
 var _shop_panel: PanelContainer
 var _shop_status: Label
 var _shop_buy: Button
+var _shop_say: Label
+var _say_lines := PackedStringArray()
+var _say_i := 0
+var _say_t := 0.0
+var _met_cartographer := false
+var _rest_btn: Button
+var _lectern: Node = null
+var _player: PlayerController
+
+
+## The cartographer speaks: lines appear letter by letter; tapping the line shows the next one.
+func _say(key: String) -> void:
+	_say_lines = Lang.lines(key)
+	_say_i = 0
+	_say_t = 0.0
+
+
+func _tick_say(dt: float) -> void:
+	if _shop_say == null or not _shop_panel.visible or _say_i >= _say_lines.size():
+		return
+	_say_t += dt
+	var line := _say_lines[_say_i]
+	var n := mini(line.length(), int(_say_t * 40.0))
+	_shop_say.text = line.substr(0, n)
+	if n >= line.length() and _say_t > line.length() / 40.0 + 2.2 and _say_i < _say_lines.size() - 1:
+		_say_i += 1
+		_say_t = 0.0
 
 
 func _build_shop() -> void:
 	_shop_btn = Button.new()
-	_shop_btn.text = "تسوّق"
+	_shop_btn.text = Lang.t("shop")
 	_shop_btn.add_theme_font_size_override("font_size", 34)
 	_place(_shop_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-130, -150 - safe.w), Vector2(260, 88))
 	_shop_btn.visible = false
@@ -376,42 +415,63 @@ func _build_shop() -> void:
 	_shop_panel = PanelContainer.new()
 	_place(_shop_panel, Control.PRESET_CENTER, Vector2(-380, -260), Vector2(760, 520))
 	_shop_panel.visible = false
+	_shop_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(0.04, 0.035, 0.1, 1.0), UIStyle.GOLD, 2, 12, Vector2(44, 34)))
 	_shop_panel.draw.connect(func() -> void: UIStyle.ornate_frame(_shop_panel, Rect2(Vector2.ZERO, _shop_panel.size)))
 	add_child(_shop_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	_shop_panel.add_child(box)
 	var head := Label.new()
-	head.text = "رسّامة الخرائط"
+	head.text = Lang.t("cartographer")
 	head.add_theme_font_size_override("font_size", 44)
 	head.add_theme_color_override("font_color", UIStyle.GOLD)
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(head)
 	var item := Label.new()
-	item.text = "خريطة العالم: ترسم كل مكان مشيته\nالسعر: %d حبر ذهبي" % GameState.MAP_PRICE
+	item.text = Lang.t("map_item") % GameState.MAP_PRICE
 	item.add_theme_font_size_override("font_size", 32)
 	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shop_say = Label.new()
+	_shop_say.add_theme_font_size_override("font_size", 30)
+	_shop_say.add_theme_color_override("font_color", UIStyle.PALE)
+	_shop_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shop_say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_shop_say.custom_minimum_size = Vector2(0, 90)
+	box.add_child(_shop_say)
 	box.add_child(item)
 	_shop_status = Label.new()
 	_shop_status.add_theme_font_size_override("font_size", 28)
 	_shop_status.add_theme_color_override("font_color", UIStyle.MUTED)
 	_shop_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_shop_status)
-	_shop_buy = _menu_button("اشترِ الخريطة", _buy_map, 92.0)
+	_shop_buy = _menu_button(Lang.t("buy_map"), _buy_map, 92.0)
 	box.add_child(_shop_buy)
-	box.add_child(_menu_button("رجوع", _close_shop, 84.0))
+	box.add_child(_menu_button(Lang.t("back"), _close_shop, 84.0))
 	EventBus.vendor_near.connect(func(near: bool) -> void: _shop_btn.visible = near and not _shop_panel.visible)
+	_rest_btn = Button.new()
+	_rest_btn.text = Lang.t("rest")
+	_rest_btn.add_theme_font_size_override("font_size", 34)
+	_place(_rest_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-130, -150 - safe.w), Vector2(260, 88))
+	_rest_btn.visible = false
+	_rest_btn.pressed.connect(func() -> void:
+		if _lectern != null and is_instance_valid(_lectern) and _player != null:
+			_lectern.call("rest", _player)
+			_rest_btn.visible = false)
+	add_child(_rest_btn)
+	EventBus.lectern_near.connect(func(l: Node) -> void:
+		_lectern = l
+		_rest_btn.visible = l != null)
 
 
 func _refresh_shop() -> void:
 	if GameState.has_map:
-		_shop_status.text = "الخريطة صارت عندك"
+		_shop_status.text = Lang.t("have_map")
 		_shop_buy.disabled = true
 	elif GameState.coins < GameState.MAP_PRICE:
-		_shop_status.text = "عندك %d. تحتاج %d" % [GameState.coins, GameState.MAP_PRICE]
+		_shop_status.text = Lang.t("need") % [GameState.coins, GameState.MAP_PRICE]
 		_shop_buy.disabled = true
 	else:
-		_shop_status.text = "عندك %d" % GameState.coins
+		_shop_status.text = Lang.t("have") % GameState.coins
 		_shop_buy.disabled = false
 
 
@@ -419,6 +479,15 @@ func _open_shop() -> void:
 	get_tree().paused = true
 	_shop_btn.visible = false
 	_refresh_shop()
+	if GameState.has_map:
+		_say("cartographer_after")
+	elif not _met_cartographer:
+		_say("cartographer_greet")
+	elif GameState.coins < GameState.MAP_PRICE:
+		_say("cartographer_poor")
+	else:
+		_say("cartographer_greet")
+	_met_cartographer = true
 	_shop_panel.visible = true
 
 
@@ -431,6 +500,7 @@ func _close_shop() -> void:
 func _buy_map() -> void:
 	if GameState.buy_map():
 		AudioManager.play("item_get")
+		_say("cartographer_thanks")
 	_refresh_shop()
 
 

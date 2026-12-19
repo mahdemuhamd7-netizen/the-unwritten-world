@@ -109,7 +109,7 @@ func show_map() -> void:
 	if map_layer != null or room == null:
 		return
 	if not GameState.has_map:   # sold by the cartographer
-		EventBus.message.emit("ما عندك خريطة", 1.5)
+		EventBus.message.emit(Lang.t("no_map"), 1.5)
 		return
 	get_tree().paused = true
 	map_layer = CanvasLayer.new()

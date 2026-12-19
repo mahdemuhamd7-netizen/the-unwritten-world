@@ -345,6 +345,10 @@ def make_midad_v3():
     A["idle"] = [dict(bob=-2.5 * (1 - math.cos(i / 12 * T)) / 2, head_dy=-1.2 * (1 - math.cos(i / 12 * T - 0.8)) / 2,
                       arm=-0.55 + 0.04 * math.sin(i / 12 * T), swing=0.08 * math.sin(i / 12 * T), wave=i / 12 * T, wave_amp=0.6,
                       eye=0.15 if i == 9 else (0.6 if i in (8, 10) else 1.0)) for i in range(12)]
+    # standing still a while: he looks back over his shoulder, then the other way, then ahead again
+    LOOK = [1, 1, 0.7, 0.2, -0.4, -0.85, -0.95, -0.95, -0.95, -0.7, -0.1, 0.5, 0.9, 1, 1, 1]
+    A["look"] = [dict(look=l, head_dx=2.5 * l - 2.5, head_dy=-0.6 * (1 - abs(l)), arm=-0.55, swing=0.05 * l,
+                      wave=i / 16 * T, wave_amp=0.5, eye=0.2 if i == 13 else 1.0) for i, l in enumerate(LOOK)]
     A["run"] = [dict(lean=0.12, bob=-abs(math.sin(i / 12 * T)) * 8, head_dy=-abs(math.sin(i / 12 * T - 0.6)) * 4, head_dx=-2,
                      swing=-1.0 + 0.45 * math.sin(i / 12 * T), arm=-0.25 + 0.3 * math.sin(i / 12 * T + 1), flow=1.0,
                      wave=i / 12 * T * 2, wave_amp=1.4, stride=math.sin(i / 12 * T)) for i in range(12)]

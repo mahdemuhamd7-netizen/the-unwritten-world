@@ -58,7 +58,7 @@ func _draw() -> void:
 	draw_style_box(UIStyle.box(Color(0.05, 0.04, 0.12), UIStyle.GOLD, 2, 30), cart)
 	UIStyle.bead(self, Vector2(cart.position.x - 14, cart.get_center().y), 10.0)
 	UIStyle.bead(self, Vector2(cart.end.x + 14, cart.get_center().y), 10.0)
-	draw_string(font, Vector2(cart.position.x, cart.position.y + 50), "خريطة مدينة الهوامش", HORIZONTAL_ALIGNMENT_CENTER, cart.size.x, 40, UIStyle.PALE)
+	draw_string(font, Vector2(cart.position.x, cart.position.y + 50), Lang.t("map_title"), HORIZONTAL_ALIGNMENT_CENTER, cart.size.x, 40, UIStyle.PALE)
 	for r in RoomData.ROOMS:
 		var rid := String(r["id"])
 		var visited := GameState.visited_rooms.has(rid) or rid == current_room
@@ -84,4 +84,4 @@ func _draw() -> void:
 			var pp := rect.position + player_pos / WorldPhysics.TILE * scale_f
 			draw_circle(pp, 20.0 + 4.0 * a, Color(0.35, 0.6, 1.0, 0.25))
 			UIStyle.diamond(self, pp, 13.0, Color(0.45, 0.7, 1.0), Color(0.9, 0.95, 1.0), 2.0)
-	draw_string(font, Vector2(0, view.y - safe.w - 40), "اضغط بأي مكان للإغلاق", HORIZONTAL_ALIGNMENT_CENTER, view.x, 28, UIStyle.MUTED)
+	draw_string(font, Vector2(0, view.y - safe.w - 40), Lang.t("map_close"), HORIZONTAL_ALIGNMENT_CENTER, view.x, 28, UIStyle.MUTED)
