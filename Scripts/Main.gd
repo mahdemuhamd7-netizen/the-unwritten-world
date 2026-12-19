@@ -213,7 +213,9 @@ func _on_player_died() -> void:
 		return
 	_busy = true
 	if player != null:
-		GameState.drop_coins_at(current_id, player.position)
+		# where he last stood safely, not inside the spikes or the pit that killed him
+		var at := player.last_ground_pos if player.last_ground_pos != Vector2.INF else entry_pos
+		GameState.drop_coins_at(current_id, at)
 	await get_tree().create_timer(1.5, true, false, true).timeout
 	_busy = false
 	restart_room()

@@ -190,6 +190,8 @@ func _draw_slash(flip: float) -> void:
 	var ry := 58.0 if not _slash_down else 70.0
 	var a0 := -1.35
 	var a1 := a0 + 2.7 * p
+	if a1 - a0 < 0.12:   # the stroke has barely begun (or a hit-stop froze it): too thin to fill
+		return
 	var n := 22
 	var outer := PackedVector2Array()
 	var inner := PackedVector2Array()

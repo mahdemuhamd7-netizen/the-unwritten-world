@@ -45,7 +45,11 @@ jobs:
       - name: Play every room (smoke test)
         run: |
           timeout 1200 godot --headless --path . res://Tests/SmokeTest.tscn > smoke.log 2>&1 || true
-          grep -E "SMOKE|SCRIPT ERROR|ERROR:|at: " smoke.log | head -120
+          echo "areas entered: $(grep -c 'SMOKE: entering' smoke.log)"
+          echo "--- every error, counted:"
+          grep -E "SCRIPT ERROR|ERROR:" smoke.log | sort | uniq -c | sort -rn | head -40 || true
+          echo "--- the area each error appeared in:"
+          awk '/SMOKE: entering/{room=$3} /ERROR/{print room}' smoke.log | sort | uniq -c | head -60 || true
           grep -q "SMOKE RESULT: DONE" smoke.log
 
       - name: Screenshots on several phone shapes (virtual display)
@@ -98,6 +102,10 @@ jobs:
         run: |
           if grep -E "SCRIPT ERROR|Parse Error" import.log tests.log smoke.log; then
             echo "Script errors found: see the lines above"; exit 1
+          fi
+          # drawing errors are bugs too (a shape that cannot be drawn shows as a flicker or nothing)
+          if grep -E "triangulation failed|Invalid polygon" smoke.log; then
+            echo "Drawing errors found during play: see the lines above"; exit 1
           fi
 
       - name: Export debug APK

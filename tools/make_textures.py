@@ -137,7 +137,10 @@ def planks(seed, base, dark, width=4, painted=None):
         cv2.circle(col, (x, y), 4, tuple(float(v) for v in C(dark) * 0.6), -1, cv2.LINE_AA)
         cv2.circle(col, (x - 1, y - 1), 1, (0.8, 0.75, 0.7), -1, cv2.LINE_AA)
     if painted is not None:   # flaking paint over the wood
-        pm = np.clip((fbm(rng, 12, 5) - 0.42) * 5.0, 0, 1) * (1 - np.clip((fbm(rng, 40, 3) - 0.6) * 4, 0, 1))
+        # paint worn off along the edges of each board and in small flakes, not in big blotches
+        flakes = np.clip((fbm(rng, 48, 3) - 0.62) * 6.0, 0, 1)
+        wear = np.clip(1.0 - np.abs((xx % w) / w - 0.5) * 2.2, 0, 1)
+        pm = np.clip(wear * 1.6, 0, 1) * (1 - flakes)
         col = col * (1 - pm[..., None]) + C(painted)[None, None, :] * (0.8 + 0.3 * n[..., None]) * pm[..., None]
     return col
 
@@ -234,13 +237,13 @@ WALLS = {
     "WindScriptorium":  lambda: stone(48, "d8d2c4", 0.2, "9a948a", rows=4, cols=3, crack_n=8),
     "PalimpsestSea":    lambda: stone(49, "4a6a8a", 0.35, "1a2a3a", rows=4, cols=3, moss="2a5a5a"),
     "ClockworkCalendar": lambda: plates(50, "9a7a3a", "e0c070", sheen=0.3),
-    "EdgeOfPage":       lambda: paper(51, "e8e6e0"),
+    "EdgeOfPage":       lambda: paper(51, "b8b2a6"),   # darker than the white sky so floors read
     "WritersDesk":      lambda: planks(52, "6a4428", "2a1a10"),
     "LostConcordance":  lambda: stone(53, "a88a4a", 0.3, "4a3a1a", rows=4, cols=2, crack_n=12, polish=0.12),
     "GutterOfInk":      lambda: stone(54, "2a2c3a", 0.4, "0a0a10", rows=8, cols=4, crack_n=16, moss="1a3a2a"),
     "GardenCalligraphy": lambda: stone(55, "3a7a6a", 0.3, "14302a", rows=3, cols=2, crack_n=6, polish=0.2),
     "TheatreStories":   lambda: planks(56, "5a3a24", "1a0e08", width=6, painted="8a1e22"),
-    "FirstDraft":       lambda: paper(57, "f2f0ea", ink="3a3a3e"),
+    "FirstDraft":       lambda: paper(57, "a8a49c", ink="3a3a3e"),
     "LeadPress":        lambda: plates(58, "5a5458", "b07a4a", rows=2, cols=3, sheen=0.15),
     "DrownedArchive":   lambda: stone(59, "3a5a64", 0.35, "0e2028", rows=4, cols=3, moss="1e4a4a"),
 }

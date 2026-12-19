@@ -6,6 +6,7 @@ const HALF := Vector2(30, 65)
 
 var tuning: PlayerTuning = preload("res://Resources/PlayerTuning.tres")
 var traveler := SeamTraveler2D.new()
+var last_ground_pos := Vector2.INF   ## last place he stood on normal ground: the golden ink pool goes here
 var health := HealthComponent.new()
 var abilities: PlayerAbilities
 var visual: PlayerVisual
@@ -65,6 +66,8 @@ func _physics_process(delta: float) -> void:
 		return
 	traveler.tick(delta)
 	invuln = maxf(invuln - delta, 0.0)
+	if is_on_floor() and invuln <= 0.0 and traveler.gravity_dir.y > 0.5:
+		last_ground_pos = position
 	controls_locked = maxf(controls_locked - delta, 0.0)
 	var g := traveler.gravity_dir
 	up_direction = -g
