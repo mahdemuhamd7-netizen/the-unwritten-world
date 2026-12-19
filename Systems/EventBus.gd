@@ -27,5 +27,6 @@ signal message(text: String, seconds: float)
 signal item_collected(kind: String, title: String, text: String)
 signal lectern_rested(position: Vector2)
 signal coins_changed(total: int)
+signal tools_changed                  ## a tool was found, equipped, used or refilled
 signal vendor_near(near: bool)
 signal lectern_near(lectern: Node)   ## the lectern the hero stands by, or null        ## the hero stands by the cartographer

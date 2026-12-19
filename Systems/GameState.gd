@@ -21,6 +21,66 @@ var has_map := false              ## bought from the cartographer; until then th
 
 const MAP_PRICE := 20
 
+# --- tools: the player's own loadout (Docs/Reference/items-abilities.md) ---
+var tools_owned: Array = []          ## tool ids found so far, e.g. "nib", "bomb", "snare"
+var belt: Array = ["", ""]           ## the two slots the player chose; "" is empty
+var belt_active := 0                 ## which slot the tool button uses
+var tool_charges := {}               ## tool id -> charges left (refilled when resting)
+
+
+func give_tool(tool: String) -> void:
+	if not tools_owned.has(tool):
+		tools_owned.append(tool)
+	tool_charges[tool] = int(ToolArt.MAX_CHARGES.get(tool, 3))
+	if not belt.has(tool):
+		var free := belt.find("")
+		if free >= 0:
+			belt[free] = tool
+	EventBus.tools_changed.emit()
+
+
+func equip(tool: String, slot: int) -> void:
+	if not tools_owned.has(tool) or slot < 0 or slot >= belt.size():
+		return
+	var other := belt.find(tool)
+	if other >= 0:
+		belt[other] = belt[slot]   # swap places
+	belt[slot] = tool
+	save_game()
+	EventBus.tools_changed.emit()
+
+
+func active_tool() -> String:
+	var t: String = String(belt[belt_active])
+	if t == "":   # fall back to the other slot when the active one is empty
+		for s in belt:
+			if String(s) != "":
+				return String(s)
+	return t
+
+
+func next_tool() -> void:
+	for i in range(1, belt.size() + 1):
+		var j := (belt_active + i) % belt.size()
+		if String(belt[j]) != "":
+			belt_active = j
+			break
+	EventBus.tools_changed.emit()
+
+
+func spend_tool(tool: String) -> bool:
+	if int(tool_charges.get(tool, 0)) <= 0:
+		return false
+	tool_charges[tool] = int(tool_charges[tool]) - 1
+	EventBus.tools_changed.emit()
+	return true
+
+
+func refill_tools() -> void:
+	for t in tools_owned:
+		tool_charges[t] = int(ToolArt.MAX_CHARGES.get(String(t), 3))
+	EventBus.tools_changed.emit()
+
 
 func add_coins(n: int) -> void:
 	coins += n
@@ -86,6 +146,10 @@ func save_game() -> void:
 		"ink_vessels": ink_vessels,
 		"has_quill": has_quill,
 		"coins": coins,
+		"tools_owned": tools_owned,
+		"belt": belt,
+		"belt_active": belt_active,
+		"tool_charges": tool_charges,
 		"has_map": has_map,
 		"last_room": last_room,
 		"last_pos": [last_pos.x, last_pos.y] if last_pos != Vector2.INF else [],
@@ -105,6 +169,8 @@ func collect(pickup_id: String, kind := "line") -> void:
 			ink_vessels += 1
 		"quill":
 			has_quill = true
+		"tool_nib", "tool_bomb", "tool_snare":
+			give_tool(kind.substr(5))
 		"seal_recurrence":
 			if not unlocked_kinds.has(SurfaceResolver.Kind.RECURRENCE):
 				unlocked_kinds.append(SurfaceResolver.Kind.RECURRENCE)
@@ -144,6 +210,10 @@ func load_game() -> void:
 	ink_vessels = int(d.get("ink_vessels", 0))
 	has_quill = bool(d.get("has_quill", false))
 	coins = int(d.get("coins", 0))
+	tools_owned = d.get("tools_owned", [])
+	belt = d.get("belt", ["", ""])
+	belt_active = int(d.get("belt_active", 0))
+	tool_charges = d.get("tool_charges", {})
 	has_map = bool(d.get("has_map", false))
 	last_room = String(d.get("last_room", "movement"))
 	var lp: Array = d.get("last_pos", [])
@@ -166,6 +236,10 @@ func reset_progress() -> void:
 	has_quill = false
 	coins = 0
 	has_map = false
+	tools_owned = []
+	belt = ["", ""]
+	belt_active = 0
+	tool_charges = {}
 	last_room = "movement"
 	last_pos = Vector2.INF
 	save_game()

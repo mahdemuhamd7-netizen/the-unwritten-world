@@ -31,3 +31,23 @@ button is hidden and the map can't open.
 - Damage upgrades stack multiplicatively at most ×2 total before the last region.
 - A room that needs an ability has a visible gate in that ability's colour.
 - Prices: each region's shop item costs roughly the gold of that region's enemies plus its caches.
+
+## Tools (الأدوات): the player's own loadout
+The owner wants the player to build his own way of playing, so tools are a **custom loadout**:
+every tool found joins the satchel, and the player chooses which go into the **2 belt slots**
+(a third slot is a later upgrade). Charges refill when resting at a lectern.
+
+| Question | Answer |
+|---|---|
+| Verb | Use the active belt tool; hold the tool button to switch to the other slot |
+| Read | The tool button shows the active tool's glyph and its charges as gold pips |
+| Gate | Ink bomb breaks cracked floors/walls (secrets and shortcuts); nib dart trips far switches |
+| Combat | Nib for range (wisps), bomb for groups, snare to open an enemy (moth turns over) |
+| Touch | One extra button left of the sword; tap = use, hold 0.4 s = next slot |
+| Words | None in play; the belt is set in the pause menu "Tools" page (Arabic + English) |
+
+| Tool | Arabic | Effect | Charges | Found |
+|---|---|---|---|---|
+| Nib dart | سن القلم | straight throw 1100 px/s, 1 damage, pierces nothing | 5 | City of Margins, start |
+| Ink bomb | قنبلة الحبر | lobbed, bursts on impact or after 1.1 s, radius 170 px, 2 damage, breaks brittle | 3 | Drowned Ink Archive gate |
+| Thread snare | شَرَك الخيط | short throw, binds the first enemy hit: it reacts as if parried (moth turns over, wisp stunned) | 3 | First Line Gallery |

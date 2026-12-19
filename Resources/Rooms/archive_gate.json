@@ -72,6 +72,12 @@
    "type": "line",
    "x": 16,
    "y": 5
+  },
+  {
+   "id": "tool_bomb_archive",
+   "type": "tool_bomb",
+   "x": 7,
+   "y": 9
   }
  ],
  "lecterns": [

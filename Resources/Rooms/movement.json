@@ -123,6 +123,14 @@
    "y": 10
   }
  ],
+ "pickups": [
+  {
+   "id": "tool_nib_start",
+   "type": "tool_nib",
+   "x": 7,
+   "y": 10
+  }
+ ],
  "coins": [
   {
    "id": "gold_movement",

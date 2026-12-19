@@ -120,7 +120,10 @@ func _draw() -> void:
 
 func _draw_item(at: Vector2, rot: float, sx: float, alpha: float) -> void:
 	if _frames.is_empty():
-		draw_circle(at, 24.0, Color(_color, alpha))
+		if kind.begins_with("tool_"):
+			ToolArt.draw(self, kind.substr(5), at, 1.4 * maxf(absf(sx), 0.2), alpha)
+		else:
+			draw_circle(at, 24.0, Color(_color, alpha))
 		return
 	var tex := ArtLibrary.frame_at(_frames, _t, 4.0)
 	var sc := 0.5 / ArtLibrary.K

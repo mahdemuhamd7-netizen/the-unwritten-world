@@ -17,14 +17,16 @@ const DEFAULTS := {
 	"read": {"anchor": "br", "off": Vector2(-325, -310), "r": 74.0, "label": "قراءة", "action": "read"},
 	"cycle": {"anchor": "br", "off": Vector2(-140, -355), "r": 60.0, "label": "نوع", "action": "cycle_type"},
 	"map": {"anchor": "tr", "off": Vector2(-172, 48), "r": 44.0, "label": "", "action": "map"},
+	"tool": {"anchor": "br", "off": Vector2(-540, -108), "r": 64.0, "label": "", "action": "tool"},
 }
-const LAYOUT_KEY := "layout_v4"   # saved offsets from each button's corner (the old fraction layout is ignored)
+const LAYOUT_KEY := "layout_v5"   # saved offsets from each button's corner (the old fraction layout is ignored)
 
 var editing := false
 var stick_finger := -1
 var stick_origin := Vector2.ZERO
 var stick_pos := Vector2.ZERO
 var _finger_button := {}   # touch index -> button btn
+var _tool_hold := {}       # touch index -> [seconds held, already switched]
 var _edit_drag := {}       # touch index -> button btn
 var _press_time := {}      # btn -> seconds since it was last pressed (for the press pulse)
 
@@ -43,6 +45,13 @@ func _process(delta: float) -> void:
 			_release_all()
 	for k in _press_time.keys():
 		_press_time[k] = float(_press_time[k]) + delta
+	for idx in _tool_hold.keys():
+		var h: Array = _tool_hold[idx]
+		h[0] = float(h[0]) + delta
+		if not bool(h[1]) and float(h[0]) > 0.4:
+			h[1] = true
+			GameState.next_tool()
+			MobileInputManager.buzz(20)
 	queue_redraw()
 
 
@@ -80,7 +89,7 @@ func _button_at(pos: Vector2) -> String:
 	var best := ""
 	var best_d := INF
 	for btn in DEFAULTS.keys():
-		if btn == "map" and not GameState.has_map:
+		if (btn == "map" and not GameState.has_map) or (btn == "tool" and GameState.tools_owned.is_empty()):
 			continue
 		var d := pos.distance_to(button_center(btn))
 		if d <= button_radius(btn) * 1.2 and d < best_d:   # the nearest button wins where two touch areas overlap
@@ -118,6 +127,11 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if get_tree().paused:
 		return
+	if btn == "tool":   # tap = throw on release, hold = switch belt slot (handled in _process)
+		_tool_hold[index] = [0.0, false]
+		_press_time[btn] = 0.0
+		get_viewport().set_input_as_handled()
+		return
 	if btn == "read":   # a toggle, so one finger is free to draw the link
 		MobileInputManager.read_latched = not MobileInputManager.read_latched
 		_press_time[btn] = 0.0
@@ -143,6 +157,15 @@ func _release(index: int) -> void:
 		var off := button_center(btn) - _corner(String(DEFAULTS[btn]["anchor"]))
 		layout[btn] = [off.x, off.y]
 		SettingsManager.set_value(LAYOUT_KEY, layout)
+		get_viewport().set_input_as_handled()
+		return
+	if _tool_hold.has(index):
+		var h: Array = _tool_hold[index]
+		_tool_hold.erase(index)
+		if not bool(h[1]):
+			var hero := get_tree().get_first_node_in_group("player")
+			if hero != null:
+				hero.call("use_tool")
 		get_viewport().set_input_as_handled()
 		return
 	if _finger_button.has(index):
@@ -233,7 +256,7 @@ func _draw() -> void:
 	if hero != null:
 		hero_screen = hero.get_global_transform_with_canvas().origin
 	for btn in DEFAULTS.keys():
-		if btn == "map" and not GameState.has_map:
+		if (btn == "map" and not GameState.has_map) or (btn == "tool" and GameState.tools_owned.is_empty()):
 			continue
 		var c := button_center(btn)
 		# the hero (or what he is looking at) must never hide behind a button: fade it right down
@@ -299,6 +322,17 @@ func _glyph(btn: String, c: Vector2, r: float, col: Color) -> void:
 			for i in range(3):
 				var ang := -PI / 2.0 + i * TAU / 3.0
 				draw_arc(c + Vector2(cos(ang), sin(ang)) * 16 * k, 14 * k, 0.0, TAU, 16, col, w * 0.7, true)
+		"tool":   # the active belt tool and its charges as gold pips round the lower rim
+			var tool := GameState.active_tool()
+			ToolArt.draw(self, tool, c + Vector2(0, -4) * k, 1.25 * k, col.a, -PI * 0.25 if tool == "nib" else 0.0)
+			var left := int(GameState.tool_charges.get(tool, 0))
+			var most := int(ToolArt.MAX_CHARGES.get(tool, 3))
+			for i in range(most):
+				var a := PI * 0.5 + (i - (most - 1) * 0.5) * 0.32
+				var p := c + Vector2(cos(a), sin(a)) * r * 0.78
+				draw_circle(p, 6.0 * k, Color(0.96, 0.77, 0.34, col.a) if i < left else Color(0.3, 0.28, 0.4, col.a * 0.8))
+			if GameState.belt.count("") == 0:   # a small second diamond: there is another tool to hold for
+				UIStyle.bead(self, c + Vector2(r * 0.72, -r * 0.72), 9.0 * k, Color(0.96, 0.77, 0.34, col.a))
 		"map":   # a folded map
 			var pts := PackedVector2Array([Vector2(c.x - 30 * k, c.y - 20 * k), Vector2(c.x - 10 * k, c.y - 28 * k), Vector2(c.x + 10 * k, c.y - 20 * k),
 				Vector2(c.x + 30 * k, c.y - 28 * k), Vector2(c.x + 30 * k, c.y + 22 * k), Vector2(c.x + 10 * k, c.y + 30 * k),

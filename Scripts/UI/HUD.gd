@@ -25,6 +25,7 @@ var _msg_time := 0.0
 var _pause_panel: PanelContainer
 var _main_page: VBoxContainer
 var _settings_page: VBoxContainer
+var _tools_page: VBoxContainer
 var _value_labels := {}   # setting key -> Label showing its value
 var _edit_done: Button
 var safe := Vector4(24, 18, 24, 18)   ## left, top, right, bottom margins kept clear (notches, corners)
@@ -263,9 +264,13 @@ func _build_pause_menu() -> void:
 	_main_page = VBoxContainer.new()
 	_main_page.add_theme_constant_override("separation", 12)
 	pages.add_child(_main_page)
-	for it in [[Lang.t("continue"), toggle_pause], [Lang.t("map"), _menu_map], [Lang.t("restart"), _menu_restart],
+	for it in [[Lang.t("continue"), toggle_pause], [Lang.t("tools"), _show_tools], [Lang.t("map"), _menu_map], [Lang.t("restart"), _menu_restart],
 			[Lang.t("settings"), _show_settings.bind(true)], [Lang.t("main_menu"), _menu_rooms]]:
 		_main_page.add_child(_menu_button(String(it[0]), it[1] as Callable, 64))
+	_tools_page = VBoxContainer.new()
+	_tools_page.add_theme_constant_override("separation", 10)
+	_tools_page.visible = false
+	pages.add_child(_tools_page)
 	_settings_page = VBoxContainer.new()
 	_settings_page.add_theme_constant_override("separation", 10)
 	_settings_page.visible = false
@@ -347,6 +352,51 @@ func _refresh_value(key: String) -> void:
 func _show_settings(on: bool) -> void:
 	_main_page.visible = not on
 	_settings_page.visible = on
+	_tools_page.visible = false
+
+
+## The Tools page: every tool found, with its charges, and two buttons that put it in belt slot
+## 1 or 2. The player builds his own loadout; the slot a tool already sits in is lit gold.
+func _show_tools() -> void:
+	_main_page.visible = false
+	_settings_page.visible = false
+	_tools_page.visible = true
+	for c in _tools_page.get_children():
+		c.queue_free()
+	var help := Label.new()
+	help.text = Lang.t("tools_help") if not GameState.tools_owned.is_empty() else Lang.t("tools_none")
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help.add_theme_font_size_override("font_size", 26)
+	help.add_theme_color_override("font_color", UIStyle.MUTED)
+	_tools_page.add_child(help)
+	for t in GameState.tools_owned:
+		var tool := String(t)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		var icon := Control.new()
+		icon.custom_minimum_size = Vector2(70, 70)
+		icon.draw.connect(func() -> void:
+			UIStyle.diamond(icon, Vector2(35, 35), 32.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.0)
+			ToolArt.draw(icon, tool, Vector2(35, 35), 0.9, 1.0, -PI * 0.25 if tool == "nib" else 0.0))
+		row.add_child(icon)
+		var name_l := Label.new()
+		name_l.text = "%s  %d/%d" % [ToolArt.tool_name(tool), int(GameState.tool_charges.get(tool, 0)), int(ToolArt.MAX_CHARGES.get(tool, 3))]
+		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_l.add_theme_font_size_override("font_size", 28)
+		row.add_child(name_l)
+		for slot in range(2):
+			var b := _menu_button(Lang.t("slot_%d" % (slot + 1)), Callable(), 64)
+			b.custom_minimum_size.x = 80
+			b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			if String(GameState.belt[slot]) == tool:
+				b.add_theme_stylebox_override("normal", UIStyle.box(Color(0.3, 0.22, 0.08, 0.95), UIStyle.GOLD, 3, 10))
+			b.pressed.connect(func() -> void:
+				GameState.equip(tool, slot)
+				_show_tools())
+			row.add_child(b)
+		_tools_page.add_child(row)
+	_tools_page.add_child(_menu_button(Lang.t("back"), _show_settings.bind(false), 58))
 
 
 func _menu_restart() -> void:

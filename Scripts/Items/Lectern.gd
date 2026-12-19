@@ -47,6 +47,7 @@ func rest(p: PlayerController) -> void:
 	p.spawn_point = p.global_position
 	EventBus.lectern_rested.emit(p.position)
 	AudioManager.play("goal", 0.8)
+	GameState.refill_tools()
 	GameState.save_game()
 
 

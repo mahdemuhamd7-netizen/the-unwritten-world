@@ -70,7 +70,7 @@ func _new_game(skip_intro := false) -> void:
 ## Builds [param room_id] and puts the player at [param pos] (room pixels; INF = the room's spawn
 ## point) moving at [param vel]. Rooms share one world grid, so a position just outside one room
 ## converts exactly into the neighbouring room.
-func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO) -> void:
+func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamless := false) -> void:
 	_clear()
 	var data := RoomData.get_room(room_id)
 	if data.is_empty():
@@ -108,8 +108,9 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO) -> voi
 	add_child(hud)
 	hud.setup(data, player, touch)
 	_transit_lock = 0.25
-	fade.color.a = 1.0
-	create_tween().tween_property(fade, "color:a", 0.0, 0.3)
+	if not seamless:   # walking from one place to the next is one connected world: no black flash
+		fade.color.a = 1.0
+		create_tween().tween_property(fade, "color:a", 0.0, 0.3)
 
 
 ## Kept for the pause menu: back to the opening you last came through.
@@ -175,7 +176,7 @@ func _physics_process(delta: float) -> void:
 	var vel := player.velocity
 	if side == "top":
 		vel.y = minf(vel.y, -820.0)   # a little lift so you clear the hole and land beside it
-	enter_room(String(l["to"]), new_pos, vel)
+	enter_room(String(l["to"]), new_pos, vel, true)
 
 
 func _clear() -> void:

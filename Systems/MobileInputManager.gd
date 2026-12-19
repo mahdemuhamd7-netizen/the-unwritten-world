@@ -17,6 +17,8 @@ func _ready() -> void:
 	_add("cycle_type", [KEY_L, KEY_TAB], [JOY_BUTTON_Y], [])
 	_add("pause", [KEY_ESCAPE, KEY_P], [JOY_BUTTON_START], [])
 	_add("map", [KEY_M], [JOY_BUTTON_BACK], [])
+	_add("tool", [KEY_Q, KEY_C], [JOY_BUTTON_LEFT_SHOULDER], [])
+	_add("tool_next", [KEY_E, KEY_V], [JOY_BUTTON_RIGHT_STICK], [])
 	_add("aim_left", [], [], [[JOY_AXIS_RIGHT_X, -1.0]])
 	_add("aim_right", [], [], [[JOY_AXIS_RIGHT_X, 1.0]])
 	_add("aim_up", [], [], [[JOY_AXIS_RIGHT_Y, -1.0]])

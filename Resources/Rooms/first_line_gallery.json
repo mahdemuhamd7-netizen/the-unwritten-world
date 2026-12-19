@@ -66,6 +66,12 @@
    "type": "ink_vessel",
    "x": 10,
    "y": 3
+  },
+  {
+   "id": "tool_snare_gallery",
+   "type": "tool_snare",
+   "x": 7,
+   "y": 4
   }
  ],
  "lecterns": [

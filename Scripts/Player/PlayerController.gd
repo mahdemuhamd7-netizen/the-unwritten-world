@@ -162,6 +162,10 @@ func _handle_attack(delta: float) -> void:
 	combo_window -= delta
 	if abilities.reading or controls_locked > 0.0:
 		return
+	if Input.is_action_just_pressed("tool"):
+		use_tool()
+	if Input.is_action_just_pressed("tool_next"):
+		GameState.next_tool()
 	if not Input.is_action_just_pressed("attack") or attack_cooldown > 0.0:
 		return
 	var g := traveler.gravity_dir
@@ -212,6 +216,33 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	MobileInputManager.buzz(70)
 	if camera:
 		camera.shake(14.0, 0.25)
+	return true
+
+
+## Throws the active belt tool (Docs/Reference/items-abilities.md). Returns false when there is
+## nothing to throw or no charges left. Touch calls this directly from the tool button.
+var _tool_cooldown_until := 0
+func use_tool() -> bool:
+	if dead or abilities.reading or Time.get_ticks_msec() < _tool_cooldown_until:
+		return false
+	var tool := GameState.active_tool()
+	if tool == "" or not GameState.spend_tool(tool):
+		AudioManager.play("reject", 1.0, -6.0)
+		return false
+	_tool_cooldown_until = Time.get_ticks_msec() + 350
+	var g := traveler.gravity_dir
+	var forward := move_axis(g) * float(facing)
+	var up := -g
+	var t := ToolThrow.new()
+	t.tool = tool
+	t.position = position + forward * 40.0 + up * 30.0
+	match tool:
+		"nib": t.velocity = forward * 1100.0
+		"bomb": t.velocity = forward * 620.0 + up * 760.0
+		_: t.velocity = forward * 900.0
+	get_parent().add_child(t)
+	swing_lock = 0.2
+	AudioManager.play("attack", 1.3, -3.0)
 	return true
 
 
