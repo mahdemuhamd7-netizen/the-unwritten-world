@@ -1,0 +1,33 @@
+# Items, abilities and economy
+
+## Hero numbers (Scripts/Player/PlayerTuning.gd)
+Run 330 px/s · jump height 250 px (2.6 tiles) · 5 masks (10 half-points) · sword 1 damage,
+0.28 s cooldown · pogo 1050 · 1 s invulnerability after a hit · parry window 0.18 s after a swing.
+One tile = 96 px. A gap is comfortable at ≤3 tiles, a step at ≤2 tiles.
+
+## Collectibles in the world (Scripts/Items/ItemCatalog.gd, Arabic and English names)
+| Kind | Effect | Placed so far |
+|---|---|---|
+| line (سطر أصلي) | Lore; counts toward the ending | 4 |
+| heart_shard (شظية قلب الرَّق) | 4 shards = one more mask | 6 |
+| ink_vessel (قارورة الحبر) | +1 ink outside puzzle rooms | 2 |
+| quill (ريشة الهامش) | ×1.5 sword damage | 1 |
+| seal_recurrence / seal_inversion | Unlock a relation | 1 / boss reward |
+
+## Golden ink (currency)
+Moth drops 3, wisp 2, boss 40, caches 5–10 (`"coins"` in room data, saved once taken).
+Shop: the Cartographer in the First Line Gallery sells the map for 20. Without the map, the map
+button is hidden and the map can't open.
+
+## Enemies
+| Enemy | HP | Damage | Behaviour | Parry reaction |
+|---|---|---|---|---|
+| Margin moth | 3 | 0.5 | patrols, eats links, curls and rolls; flipped = takes double | turned over, open for 1.6 s |
+| Page wisp | 2 | 0.5 | hovers, swoops within 7 tiles, recoils after a touch | flung away, stunned 1.4 s |
+| Blind Calligrapher (boss) | 30 | — | three phases, follows footsteps, weak point on the head | — |
+
+## Balance rules
+- A new ability must open at least one old locked route (backtracking) and one new route.
+- Damage upgrades stack multiplicatively at most ×2 total before the last region.
+- A room that needs an ability has a visible gate in that ability's colour.
+- Prices: each region's shop item costs roughly the gold of that region's enemies plus its caches.

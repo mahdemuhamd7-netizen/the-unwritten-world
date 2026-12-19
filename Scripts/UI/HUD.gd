@@ -197,7 +197,7 @@ func _on_kind(kind: int) -> void:
 	if SeamManager.allowed_kinds.is_empty():
 		_kind_label.text = ""
 		return
-	_kind_label.text = "العلاقة: " + WorldPhysics.KIND_NAMES[kind]
+	_kind_label.text = Lang.kind(kind)   # hidden label; the relation diamonds show it
 	_kind_label.add_theme_color_override("font_color", WorldPhysics.KIND_COLORS[kind].lightened(0.35))
 
 

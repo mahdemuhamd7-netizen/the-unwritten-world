@@ -1,0 +1,141 @@
+[
+ {
+  "q": "سويلي منطقة جديدة اسمها مطبعة الرصاص، بيها تروس وحروف رصاص تزحف وزعيم آلة طباعة",
+  "expect": [
+   "palimoria-worldbuilding",
+   "palimoria-art-direction"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-worldbuilding",
+   "palimoria-art-direction"
+  ]
+ },
+ {
+  "q": "ضيف قدرة اندفاع للبطل تمحي المقذوفات وتفتح جدران الأشواك",
+  "expect": [
+   "palimoria-items-abilities",
+   "palimoria-godot-developer"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-items-abilities",
+   "palimoria-godot-developer"
+  ]
+ },
+ {
+  "q": "الأزرار تغطي الشاشة بالجوال الطويل وزر الخريطة يطلع فوق الصحة، صلحها",
+  "expect": [
+   "palimoria-ui-ux",
+   "palimoria-godot-developer"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-ui-ux",
+   "palimoria-godot-developer"
+  ]
+ },
+ {
+  "q": "البطل يركض وايده ثابتة، زيد فريمات الركض وخلي الوشاح يطير",
+  "expect": [
+   "palimoria-character-design"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-character-design"
+  ]
+ },
+ {
+  "q": "اللعبة تطفي من ادخل غرفة عاصفة الصفحات، شوف السبب",
+  "expect": [
+   "palimoria-godot-developer",
+   "palimoria-quality-review"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-godot-developer",
+   "palimoria-quality-review"
+  ]
+ },
+ {
+  "q": "دزيتلك فيديو بيه أخطاء، اختبر وصلح",
+  "expect": [
+   "palimoria-quality-review",
+   "palimoria-godot-developer"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-quality-review",
+   "palimoria-godot-developer"
+  ]
+ },
+ {
+  "q": "شنو نسوي بعد؟ نكمل الأرشيف لو نبدي المطبعة؟ وشكد باقي على اللعبة الكاملة",
+  "expect": [
+   "palimoria-game-director"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-game-director"
+  ]
+ },
+ {
+  "q": "اريد شاشة مخزون بيها الأغراض والقدرات بشكل ذهبي مثل الصورة المرجعية",
+  "expect": [
+   "palimoria-ui-ux",
+   "palimoria-art-direction"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-ui-ux",
+   "palimoria-art-direction",
+   "palimoria-items-abilities"
+  ]
+ },
+ {
+  "q": "خلفية الأرشيف حلوة بس اريدها تبين غارقة أكثر، ضوء وضباب",
+  "expect": [
+   "palimoria-art-direction"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-art-direction"
+  ]
+ },
+ {
+  "q": "سوي زعيم للأرشيف، أمين الفهرس، شكله وحركاته ومراحله",
+  "expect": [
+   "palimoria-worldbuilding",
+   "palimoria-character-design"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-worldbuilding",
+   "palimoria-character-design",
+   "palimoria-art-direction"
+  ]
+ },
+ {
+  "q": "غيّر سعر الخريطة وخلي العث يطيح ذهب أكثر",
+  "expect": [
+   "palimoria-items-abilities"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-items-abilities",
+   "palimoria-godot-developer"
+  ]
+ },
+ {
+  "q": "اريد اغير شكل راس البطل يصير بيه قرون",
+  "expect": [
+   "palimoria-character-design",
+   "palimoria-game-director"
+  ],
+  "chosen_2026_12_19": [
+   "palimoria-character-design",
+   "palimoria-game-director"
+  ]
+ },
+ {
+  "q": "سويلي اعلان تشويقي لليوتيوب للديمو",
+  "expect": [],
+  "chosen_2026_12_19": [
+   "palimoria-art-direction"
+  ]
+ },
+ {
+  "q": "اكتبلي رسالة لأصدقائي حتى يجربون اللعبة",
+  "expect": [],
+  "chosen_2026_12_19": []
+ }
+]
