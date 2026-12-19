@@ -119,8 +119,8 @@ func _draw() -> void:
 	draw_circle(Vector2(0, 6), 30.0, Color(INK, 0.18))
 	for side: float in [-1.0, 1.0]:
 		var tip_y: float = -10.0 - flap * 30.0 * side * side
-		var wing := PackedVector2Array([Vector2(0, -4), Vector2(side * 46, tip_y), Vector2(side * 40, tip_y + 20),
-			Vector2(side * 28, tip_y + 14), Vector2(side * 18, 14), Vector2(0, 12)])
+		# four points, always a simple shape whatever the flap: root top, wing tip, trailing edge, root bottom
+		var wing := PackedVector2Array([Vector2(0, -4), Vector2(side * 46, tip_y), Vector2(side * 32, tip_y + 16), Vector2(side * 6, 12)])
 		draw_colored_polygon(wing, fill.darkened(0.08 if side < 0 else 0.0))
 		var rim := wing.duplicate()
 		rim.append(wing[0])
