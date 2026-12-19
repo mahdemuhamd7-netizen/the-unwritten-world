@@ -64,6 +64,16 @@ jobs:
           path: shots/
           if-no-files-found: ignore
 
+      - name: Publish screenshots to the screenshots branch
+        continue-on-error: true
+        run: |
+          [ -d shots ] || exit 0
+          cd shots
+          git init -q -b screenshots
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "Screenshots for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
+
       - name: Fail on script errors
         run: |
           if grep -E "SCRIPT ERROR|Parse Error" import.log tests.log smoke.log; then
