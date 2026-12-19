@@ -1,11 +1,11 @@
 ; Engine configuration file.
-; THE UNWRITTEN WORLD — prototype (Godot 4.3+)
+; PALIMORIA — prototype (Godot 4.3+)
 
 config_version=5
 
 [application]
 
-config/name="THE UNWRITTEN WORLD"
+config/name="PALIMORIA"
 config/description="Prototype of the PALIMPSEST surface-relation system."
 run/main_scene="res://Scenes/Main.tscn"
 config/icon="res://icon.png"

@@ -5,7 +5,7 @@ extends Node2D
 
 const FOLDER := "Characters/Midad"
 const SCALE := 0.5 / ArtLibrary.K
-const FPS := {"idle": 10.0, "run": 19.0, "jump": 18.0, "fall": 12.0, "land": 28.0, "attack": 31.0, "attack_down": 20.0, "read": 10.0, "look": 10.0, "hurt": 20.0, "death": 12.0}
+const FPS := {"idle": 10.0, "run": 19.0, "jump": 18.0, "fall": 12.0, "land": 28.0, "attack": 35.0, "attack_down": 23.0, "read": 10.0, "look": 10.0, "hurt": 20.0, "death": 12.0}
 const ONE_SHOT := ["jump", "land", "attack", "attack_down", "hurt", "death"]
 
 var player: PlayerController
@@ -14,6 +14,7 @@ var _slash_off := Vector2.ZERO
 var _slash_size := Vector2.ZERO
 var _slash_down := false
 var _slash_seed := 0
+var _slash_flip := 1.0
 var _idle_time := 0.0
 var _parry_t := 0.0
 var _parry_at := Vector2.ZERO   ## how long he has stood still; after a while he looks around
@@ -44,6 +45,7 @@ const SLASH_TIME := 0.26   ## the whole swing: wind-up, cut, follow-through (mat
 func show_slash(offset: Vector2, size: Vector2, down: bool) -> void:
 	_slash_t = SLASH_TIME
 	_slash_seed = randi()
+	_slash_flip = float(player.facing)   # the arc stays on the side the cut began
 	_slash_off = offset
 	_slash_size = size
 	_slash_down = down
@@ -140,7 +142,7 @@ func _draw() -> void:
 				draw_circle(Vector2.ZERO, rr, Color(0.02, 0.02, 0.07, 0.16 * k))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _draw_frames(blink):
-		_draw_slash(float(player.facing))
+		_draw_slash(_slash_flip)
 		_draw_parry()
 		return
 	if blink:

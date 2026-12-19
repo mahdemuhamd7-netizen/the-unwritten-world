@@ -18,6 +18,7 @@ var jump_buffer := 0.0
 var jumping := false
 var attack_cooldown := 0.0
 var parry_window := 0.0   ## a blow from the front landing inside this window after a swing is parried
+var swing_lock := 0.0     ## while > 0 the hero keeps facing the side he is cutting
 const PARRY_TIME := 0.18
 var combo := 0
 var combo_window := 0.0
@@ -81,7 +82,8 @@ func _physics_process(delta: float) -> void:
 		accel = tuning.ground_friction
 	v_along = move_toward(v_along, target, accel * delta)
 	if absf(input_x) > 0.2:
-		facing = 1 if input_x > 0.0 else -1
+		if swing_lock <= 0.0:   # a swing keeps its side until it ends (no mirrored arc when turning mid-cut)
+			facing = 1 if input_x > 0.0 else -1
 
 	coyote = tuning.coyote_time if on_floor else maxf(coyote - delta, 0.0)
 	if Input.is_action_just_pressed("jump") and controls_locked <= 0.0:
@@ -156,6 +158,7 @@ func down_held() -> bool:
 func _handle_attack(delta: float) -> void:
 	attack_cooldown -= delta
 	parry_window = maxf(parry_window - delta, 0.0)
+	swing_lock = maxf(swing_lock - delta, 0.0)
 	combo_window -= delta
 	if abilities.reading or controls_locked > 0.0:
 		return
@@ -167,6 +170,7 @@ func _handle_attack(delta: float) -> void:
 	combo_window = 0.6
 	attack_cooldown = tuning.attack_cooldown
 	parry_window = PARRY_TIME
+	swing_lock = PlayerVisual.SLASH_TIME
 	var center: Vector2
 	var size := Vector2(120, 100)
 	if pogo:

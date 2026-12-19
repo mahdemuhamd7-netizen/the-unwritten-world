@@ -240,9 +240,9 @@ func _scene_title(v: Vector2, k: float) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), Color(0.02, 0.02, 0.06, 0.35))
 	var font := get_theme_default_font()
 	var a := clampf((k - 0.15) / 0.3, 0.0, 1.0)
-	draw_string_outline(font, Vector2(0, v.y * 0.3), "THE UNWRITTEN WORLD", HORIZONTAL_ALIGNMENT_CENTER, v.x, 88, 12, Color(0.02, 0.02, 0.06, a))
-	draw_string(font, Vector2(0, v.y * 0.3), "THE UNWRITTEN WORLD", HORIZONTAL_ALIGNMENT_CENTER, v.x, 88, Color(UIStyle.PALE, a))
-	draw_string(font, Vector2(0, v.y * 0.3 + 70), "العالم غير المكتوب", HORIZONTAL_ALIGNMENT_CENTER, v.x, 46, Color(UIStyle.GOLD, a))
+	draw_string_outline(font, Vector2(0, v.y * 0.3), "PALIMORIA", HORIZONTAL_ALIGNMENT_CENTER, v.x, 96, 12, Color(0.02, 0.02, 0.06, a))
+	draw_string(font, Vector2(0, v.y * 0.3), "PALIMORIA", HORIZONTAL_ALIGNMENT_CENTER, v.x, 96, Color(UIStyle.PALE, a))
+	draw_string(font, Vector2(0, v.y * 0.3 + 70), "باليموريا", HORIZONTAL_ALIGNMENT_CENTER, v.x, 46, Color(UIStyle.GOLD, a))
 
 
 ## The narration line at the bottom, typed out, on a soft dark band with a gold rule.

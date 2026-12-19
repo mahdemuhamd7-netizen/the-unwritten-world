@@ -33,14 +33,14 @@ func _ready() -> void:
 	center.add_child(box)
 	box.draw.connect(func() -> void: UIStyle.ornate_frame(box, Rect2(Vector2(-56, -40), box.size + Vector2(112, 80))))
 	var title := Label.new()
-	title.text = "THE UNWRITTEN WORLD"
+	title.text = "PALIMORIA"
 	title.add_theme_font_size_override("font_size", 86)
 	title.add_theme_color_override("font_color", UIStyle.PALE)
 	title.add_theme_constant_override("outline_size", 14)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var sub := Label.new()
-	sub.text = Lang.t("subtitle") if Lang.is_english() else "العالم غير المكتوب"
+	sub.text = Lang.t("subtitle")
 	sub.add_theme_font_size_override("font_size", 44)
 	sub.add_theme_color_override("font_color", UIStyle.GOLD)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

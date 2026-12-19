@@ -135,14 +135,14 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: demo
-          name: العالم غير المكتوب · نسخة تجريبية
+          name: PALIMORIA · باليموريا · نسخة تجريبية
           prerelease: false
           make_latest: true
           overwrite_files: true
           files: build/android/*.apk
           body: |
-            نسخة أندرويد تجريبية من العالم غير المكتوب، تتحدث تلقائياً بكل تعديل (البناء رقم ${{ github.run_number }}).
+            نسخة أندرويد تجريبية من باليموريا، تتحدث تلقائياً بكل تعديل (البناء رقم ${{ github.run_number }}).
             حمّل الملف على جوالك وثبّته (فعّل التثبيت من مصادر غير معروفة).
 
-            The Unwritten World, Android demo, updated with every change (build ${{ github.run_number }}).
+            PALIMORIA, Android demo, updated with every change (build ${{ github.run_number }}).
             Download the APK on your phone and install it (allow installs from unknown sources).

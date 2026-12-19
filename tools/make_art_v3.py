@@ -370,7 +370,8 @@ def make_midad_v3():
                  dict(squash=1.0, swing=0.05, arm=-0.52, wave=2.8, wave_amp=0.6)]
     # sword (8 frames): anticipation, deep wind-up behind the head, the cut level forward with a
     # step, follow-through low, recover to guard
-    A["attack"] = [dict(arm=-1.6, blade=-1.4, lean=-0.02, flow=0.2, wave=0.0),
+    A["attack"] = [dict(grip=True, lean=-0.03, flow=0.15, wave=0.0),                       # hand on the hilt: the draw
+                   dict(arm=-1.6, blade=-1.4, lean=-0.02, flow=0.2, wave=0.0),
                    dict(arm=-2.2, blade=-2.0, lean=-0.08, flow=0.3, wave=0.3, squash=0.98),
                    dict(arm=-2.55, blade=-2.45, lean=-0.12, flow=0.4, wave=0.6, squash=0.96),
                    dict(arm=-1.1, blade=-1.05, lean=0.08, swing=0.3, flow=0.8, wave=0.9, wave_amp=1.4, stride=0.35),
@@ -378,7 +379,8 @@ def make_midad_v3():
                    dict(arm=0.55, blade=0.6, lean=0.15, swing=0.45, flow=0.8, wave=1.8, wave_amp=1.4, stride=0.55),
                    dict(arm=0.5, blade=0.95, lean=0.08, swing=0.25, flow=0.5, wave=2.4, wave_amp=1.0, stride=0.3),
                    dict(arm=-0.1, blade=0.6, lean=0.02, swing=0.1, flow=0.3, wave=3.0)]
-    A["attack_down"] = [dict(arm=0.6, blade=0.9, squash=1.02, swing=0.2, flow=0.4, tuck=0.4),
+    A["attack_down"] = [dict(grip=True, squash=1.02, swing=0.15, flow=0.3, tuck=0.3),
+                        dict(arm=0.6, blade=0.9, squash=1.02, swing=0.2, flow=0.4, tuck=0.4),
                         dict(arm=1.2, blade=1.45, squash=1.0, swing=0.3, flow=0.5, tuck=0.6),
                         dict(arm=1.65, blade=1.57, squash=0.97, swing=0.45, flow=0.7, tuck=0.8),
                         dict(arm=1.75, blade=1.6, squash=0.96, swing=0.5, flow=0.8, tuck=0.8),

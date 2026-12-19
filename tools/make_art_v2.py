@@ -216,39 +216,91 @@ def midad(pose, seed):
             (hc[0] - 4, hc[1] + 38), (hc[0] - 30, hc[1] + 24), (hc[0] - 36, hc[1] - 4), (hc[0] - 30, hc[1] - 28)]
     mh = p.mask(head)
     neck = p.stroke_mask([R((96, sy + 6)), (hc[0], hc[1] + 30)], 16, 18, smooth=False)
-    # sword: held in the front hand; the blade's own angle comes from the pose (low and forward at rest)
+    # sword: drawn only when the pose names a blade angle (attacks). Otherwise it rests in its
+    # scabbard at the back hip, hilt forward, so it never pokes into walls; "grip" puts the hand on
+    # the hilt (the first frame of the draw).
+    sheathed = "blade" not in pose
+    if sheathed:
+        arm = pose.get("sheath_arm", 0.95 + 0.1 * math.sin(pose.get("wave", 0.0) or 0.0) - 0.55 * pose.get("stride", 0.0))
     sh = R((112, sy + 20))
     hand = (sh[0] + math.cos(arm) * 34, sh[1] + math.sin(arm) * 34)
-    ba = pose.get("blade", arm + 1.2)
-    d = (math.cos(ba), math.sin(ba)); nx, ny = -d[1], d[0]
-    marm = p.stroke_mask([sh, ((sh[0] + hand[0]) / 2, (sh[1] + hand[1]) / 2 + 4), hand], 7, 5)
+    # scabbard: from the back hip, slanting down and back; the hilt rises forward from its mouth
+    sc_mouth = R((92, sy + 62))
+    sd = (math.cos(2.25), math.sin(2.25))                 # down and back
+    sc_tip = (sc_mouth[0] + sd[0] * 92, sc_mouth[1] + sd[1] * 92)
+    scabbard = np.zeros_like(mc); sc_band = np.zeros_like(mc)
+    if sheathed:
+        scabbard = p.stroke_mask([sc_mouth, ((sc_mouth[0] + sc_tip[0]) / 2 + 3, (sc_mouth[1] + sc_tip[1]) / 2), sc_tip], 6.5, 4.0)
+        for t in (0.08, 0.55, 0.97):   # gold mouth, band and chape
+            c = (sc_mouth[0] + sd[0] * 92 * t, sc_mouth[1] + sd[1] * 92 * t)
+            sc_band = np.maximum(sc_band, p.circle_mask(c, 5.2 if t != 0.55 else 4.4))
+        d = (-sd[0], -sd[1])                              # the hilt points out of the mouth, up and forward
+        hand_hilt = (sc_mouth[0] + d[0] * 12, sc_mouth[1] + d[1] * 12)
+        if pose.get("grip", False):
+            hand = hand_hilt
+        ba = math.atan2(d[1], d[0])
+    else:
+        ba = pose.get("blade", arm + 1.2)
+        d = (math.cos(ba), math.sin(ba))
+    nx, ny = -d[1], d[0]
+    # arms with real shape: an ivory sleeve from the shoulder to the elbow (the cloak's own cloth),
+    # an ink forearm, and a round ink hand. The back arm hangs behind the cloak and swings against
+    # the stride; with the blade out it lifts back for balance.
+    def arm_parts(shoulder, hand_pt, bend):
+        elbow = ((shoulder[0] + hand_pt[0]) / 2 + bend[0], (shoulder[1] + hand_pt[1]) / 2 + bend[1])
+        sleeve = p.stroke_mask([shoulder, elbow], 11, 9)
+        fore = p.stroke_mask([elbow, hand_pt], 7.5, 6)
+        fist = p.circle_mask(hand_pt, 7.6)
+        return sleeve, np.clip(fore + fist, 0, 1)
+    f_sleeve, f_arm = arm_parts(sh, hand, (0, 4))
+    bsh = R((86, sy + 18))
+    stride_ = pose.get("stride", 0.0)
+    b_ang = pose.get("back_arm", (2.55 if not sheathed else 2.0 + 0.6 * stride_))
+    b_hand = (bsh[0] + math.cos(b_ang) * 34, bsh[1] + math.sin(b_ang) * 34)
+    b_sleeve, b_arm = arm_parts(bsh, b_hand, (-3, 3))
+    marm = np.clip(f_sleeve + f_arm, 0, 1)
+    barm = np.clip(b_sleeve + b_arm, 0, 1)
     # the quill-blade: a long single-edged blade with a slight curve toward its edge, a gold ink groove,
     # a guard shaped like a pen nib, a gold pommel and a short saffron tassel that hangs with gravity
-    L = 90
-    base = (hand[0] + d[0] * 9, hand[1] + d[1] * 9)
+    L = 90 if not sheathed else 0.0
+    hilt_at = hand if not sheathed else (sc_mouth[0] + d[0] * 12, sc_mouth[1] + d[1] * 12)
+    base = (hilt_at[0] + d[0] * 9, hilt_at[1] + d[1] * 9)
     def along(t, off):   # point at fraction t of the blade, offset sideways; the spine bows a little
         bow = math.sin(t * math.pi) * 5.0
         return (base[0] + d[0] * L * t + nx * (off + bow), base[1] + d[1] * L * t + ny * (off + bow))
-    edge = [along(t / 10, -5.2 + 1.4 * t / 10) for t in range(0, 10)]
-    spine = [along(t / 10, 5.6 - 3.2 * t / 10) for t in range(9, -1, -1)]
-    tipb = along(1.0, -2.0)
-    blade = p.mask(edge + [tipb] + spine, smooth=False)
-    grip = p.stroke_mask([(hand[0] - d[0] * 14, hand[1] - d[1] * 14), base], 4.8, 4.8, smooth=False)
-    gc = (hand[0] + d[0] * 8, hand[1] + d[1] * 8)
+    if not sheathed:
+        edge = [along(t / 10, -5.2 + 1.4 * t / 10) for t in range(0, 10)]
+        spine = [along(t / 10, 5.6 - 3.2 * t / 10) for t in range(9, -1, -1)]
+        tipb = along(1.0, -2.0)
+        blade = p.mask(edge + [tipb] + spine, smooth=False)
+    else:
+        blade = np.zeros_like(mc)
+    grip = p.stroke_mask([(hilt_at[0] - d[0] * 14, hilt_at[1] - d[1] * 14), base], 4.8, 4.8, smooth=False) if not sheathed \
+        else p.stroke_mask([(sc_mouth[0] + d[0] * 2, sc_mouth[1] + d[1] * 2), (sc_mouth[0] + d[0] * 18, sc_mouth[1] + d[1] * 18)], 4.8, 4.8, smooth=False)
+    gc = (hilt_at[0] + d[0] * 8, hilt_at[1] + d[1] * 8) if not sheathed else (sc_mouth[0] + d[0] * 1, sc_mouth[1] + d[1] * 1)
     guard = p.mask([(gc[0] + nx * 15 - d[0] * 4, gc[1] + ny * 15 - d[1] * 4), (gc[0] + nx * 6 + d[0] * 5, gc[1] + ny * 6 + d[1] * 5),
                     (gc[0] + d[0] * 7, gc[1] + d[1] * 7), (gc[0] - nx * 6 + d[0] * 5, gc[1] - ny * 6 + d[1] * 5),
-                    (gc[0] - nx * 15 - d[0] * 4, gc[1] - ny * 15 - d[1] * 4), (gc[0] - d[0] * 3, gc[1] - d[1] * 3)], smooth=False)
-    pc_ = (hand[0] - d[0] * 17, hand[1] - d[1] * 17)
+                    (gc[0] - nx * 15 - d[0] * 4, gc[1] - ny * 15 - d[1] * 4), (gc[0] - d[0] * 3, gc[1] - d[1] * 3)], smooth=False) if not sheathed \
+        else p.mask([(gc[0] + nx * 11, gc[1] + ny * 11), (gc[0] + d[0] * 4, gc[1] + d[1] * 4), (gc[0] - nx * 11, gc[1] - ny * 11), (gc[0] - d[0] * 2, gc[1] - d[1] * 2)], smooth=False)
+    pend = (hilt_at[0] - d[0] * 17, hilt_at[1] - d[1] * 17) if not sheathed else (sc_mouth[0] + d[0] * 21, sc_mouth[1] + d[1] * 21)
+    pc_ = pend
     pommel = p.circle_mask(pc_, 4.4)
     tassel = p.stroke_mask([pc_, (pc_[0] - d[0] * 6 + 2, pc_[1] + 10), (pc_[0] - d[0] * 8 + 5 - swing * 4, pc_[1] + 22)], 3.2, 1.2)
-    mq = np.clip(blade + grip + guard + pommel + tassel, 0, 1)
+    mq = np.clip(blade + grip + guard + pommel + tassel + scabbard + sc_band, 0, 1)
     mv = np.zeros_like(mc)
     # --- silhouette outline first (one clean dark line around everything)
-    union = np.clip(mc + mh + neck + marm + mq + legs + boots + scarf, 0, 1)
+    union = np.clip(mc + mh + neck + marm + barm + mq + legs + boots + scarf, 0, 1)
     if glow:
         p.glow(mh, C("f1d27a"), 18, 1.4)
     p.outline(union, 2.2, OUTL)
     p.shaded(legs, INK_L, INK, 50); p.shaded(boots, C("2a2440"), C("120f1c"), 50)
+    # back arm first, so the cloak covers its root
+    p.shaded(b_sleeve, CLOAK_D, C("7d6646"), 50)
+    p.outline(barm, 1.6, OUTL)
+    p.shaded(b_arm, INK_L, INK, 50)
+    if sheathed:   # dark lacquered scabbard with gold fittings, mostly behind the cloak
+        p.shaded(scabbard, C("3a2f52"), C("1b1530"), 50, C("7c6fa8"), 1.0, 4)
+        p.shaded(sc_band, C("f6cd68"), C("a87418"), 40)
     ink = INK if not hurt else C("d8dcf0")
     p.shaded(neck, INK_L, ink, 50)
     p.shaded(mc, CLOAK_L if not hurt else WHITE, CLOAK_D, 55, CLOAK_RIM, 2.2, 10)
@@ -262,7 +314,9 @@ def midad(pose, seed):
         line = [R((74 + k * 12 + swing * i * 2, y + math.sin(k * 1.3 + i) * 2.5)) for k in range(5)]
         p.put(p.stroke_mask(line, 1.4, 0.6) * mc, C("8a7350"), 0.45)
     p.shaded(scarf, C("f2bd4e"), C("b8781e"), 45, C("ffe6a0"), 1.6, 8)
-    p.shaded(marm, INK_L, ink, 50)
+    p.outline(marm, 1.8, OUTL)   # an ink contour lifts the arm off the cloak behind it
+    p.shaded(f_sleeve, CLOAK_L if not hurt else WHITE, CLOAK_D, 55, CLOAK_RIM, 1.6, 6)
+    p.shaded(f_arm, INK_L, ink, 50, INK_RIM, 1.2, 5)
     p.shaded(mh, INK_L, ink, 50, INK_RIM, 2.0, 12)
     # glossy wet highlight and the white dot face
     p.put(p.stroke_mask([(hc[0] - 24, hc[1] - 14), (hc[0] - 16, hc[1] - 26), (hc[0] - 4, hc[1] - 30)], 4, 1.2), C("c9d2ff"), 0.85)
@@ -271,12 +325,13 @@ def midad(pose, seed):
     p.glow(p.circle_mask((hc[0] + ex, hc[1] - 2), 7.5 * max(eye, 0.3)), C("fff4d6"), 6, 0.55)   # the eye glows softly
     p.put(p.circle_mask((hc[0] + ex, hc[1] - 2), 7.5 * eye), WHITE)
     p.put(p.circle_mask((hc[0] + ex + 2, hc[1] - 5), 2.2 * eye), C("ffffff"))
-    p.shaded(blade, C("eef1fa"), C("7d86a6"), 60, C("ffffff"), 1.4, 5)
-    p.put(p.stroke_mask([along(t / 8, -4.4) for t in range(1, 9)], 1.3, 0.5) * blade, C("ffffff"), 0.95)          # bright cutting edge
-    p.put(p.stroke_mask([along(t / 10, 1.6) for t in range(1, 8)], 1.6, 0.6) * blade, C("e8b64a"), 0.95)       # gold ink groove
-    p.put(p.circle_mask(along(0.08, 1.6), 2.4), C("1a1530"))                                                      # ink drop where the groove starts
+    if not sheathed:
+        p.shaded(blade, C("eef1fa"), C("7d86a6"), 60, C("ffffff"), 1.4, 5)
+        p.put(p.stroke_mask([along(t / 8, -4.4) for t in range(1, 9)], 1.3, 0.5) * blade, C("ffffff"), 0.95)          # bright cutting edge
+        p.put(p.stroke_mask([along(t / 10, 1.6) for t in range(1, 8)], 1.6, 0.6) * blade, C("e8b64a"), 0.95)       # gold ink groove
+        p.put(p.circle_mask(along(0.08, 1.6), 2.4), C("1a1530"))                                                      # ink drop where the groove starts
     p.put(grip, C("2a1e3a"))
-    for k in range(3):   # gold wire binding on the grip
+    for k in range(3 if not sheathed else 0):   # gold wire binding on the grip
         c = (hand[0] - d[0] * (10 - k * 5), hand[1] - d[1] * (10 - k * 5))
         p.put(p.stroke_mask([(c[0] + nx * 4.6, c[1] + ny * 4.6), (c[0] - nx * 4.6, c[1] - ny * 4.6)], 1.2, 1.2, smooth=False), C("e8b64a"))
     p.shaded(guard, C("f6cd68"), C("a87418"), 40, C("fff0c0"), 1.0, 4); p.shaded(pommel, C("f6cd68"), C("a87418"), 40)

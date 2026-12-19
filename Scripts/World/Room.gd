@@ -102,6 +102,7 @@ func build(p_data: Dictionary) -> void:
 		_boss(data["boss"])
 	_seal_exit()
 	_pickups()
+	_surround()
 	if data.has("guide"):
 		var g := LinkGuide.new()
 		g.room = self
@@ -141,6 +142,46 @@ func link_at(side: String, pos: Vector2) -> Dictionary:
 		elif pos.x >= r.position.x and pos.x <= r.end.x:
 			return l
 	return {}
+
+
+## Stone all around the room, drawn only (no collision), so the camera never shows empty void
+## beside narrow or low rooms. The openings to neighbouring rooms stay open.
+func _surround() -> void:
+	const M := 3000.0
+	var parts: Array[Rect2] = [Rect2(-M, -M, room_size.x + 2.0 * M, M), Rect2(-M, room_size.y, room_size.x + 2.0 * M, M),
+		Rect2(-M, 0.0, M, room_size.y), Rect2(room_size.x, 0.0, M, room_size.y)]
+	for l in links():
+		var o := opening_rect(l)
+		var cut: Rect2
+		match String(l["side"]):
+			"left": cut = Rect2(-M, o.position.y, M + T, o.size.y)
+			"right": cut = Rect2(o.position.x, o.position.y, M + T, o.size.y)
+			"top": cut = Rect2(o.position.x, -M, o.size.x, M + T)
+			_: cut = Rect2(o.position.x, o.position.y, o.size.x, M + T)
+		var next: Array[Rect2] = []
+		for r in parts:
+			next.append_array(_subtract(r, cut))
+		parts = next
+	for r in parts:
+		art.solids.append(r)
+
+
+func _subtract(r: Rect2, c: Rect2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if not r.intersects(c):
+		out.append(r)
+		return out
+	if c.position.y > r.position.y:
+		out.append(Rect2(r.position.x, r.position.y, r.size.x, c.position.y - r.position.y))
+	if c.end.y < r.end.y:
+		out.append(Rect2(r.position.x, c.end.y, r.size.x, r.end.y - c.end.y))
+	var y0 := maxf(r.position.y, c.position.y)
+	var y1 := minf(r.end.y, c.end.y)
+	if c.position.x > r.position.x:
+		out.append(Rect2(r.position.x, y0, c.position.x - r.position.x, y1 - y0))
+	if c.end.x < r.end.x:
+		out.append(Rect2(c.end.x, y0, r.end.x - c.end.x, y1 - y0))
+	return out
 
 
 func world_origin() -> Vector2:

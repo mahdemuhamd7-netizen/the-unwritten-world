@@ -32,8 +32,16 @@ func setup_for_room(room_size: Vector2, lock_whole_room: bool) -> void:
 		limit_right = 100000
 		limit_bottom = 100000
 	else:
-		var z := maxf(1.0, maxf(view.x / room_size.x, view.y / room_size.y))
-		zoom = Vector2(z, z)
+		# never zoom in: a narrow shaft or a low room used to be blown up to fill the screen, which
+		# made the hero look bigger and hid the ledges above. The room is centred instead, and the
+		# room draws stone around itself (Room._surround) so the edges read as rock, not void.
+		zoom = Vector2.ONE
+		if room_size.x < view.x:
+			limit_left = int((room_size.x - view.x) * 0.5)
+			limit_right = limit_left + int(view.x)
+		if room_size.y < view.y:
+			limit_top = int((room_size.y - view.y) * 0.5)
+			limit_bottom = limit_top + int(view.y)
 	reset_smoothing()
 
 
