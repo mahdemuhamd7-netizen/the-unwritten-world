@@ -11,7 +11,7 @@ var _frame := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS   # keep counting frames while the shop pauses the game
 	SettingsManager.set_value("show_touch_controls", false)
-	SettingsManager.set_value("language", "ar")
+	SettingsManager.set_value("language", "en")
 	_run.call_deferred()
 
 
@@ -72,6 +72,8 @@ func _run() -> void:
 	_clip_end("intro_birth", s)
 	layer.queue_free()
 	main.call("_new_game", true)
+	for t in ["nib", "bomb", "snare"]:
+		GameState.give_tool(t)
 	await _wait(30)
 	# 2. running and jumping through the City of Margins
 	s = _clip_start("city_run")
@@ -96,13 +98,20 @@ func _run() -> void:
 	main.call("enter_room", "enemies", Vector2(8.0 * 96.0, 7.0 * 96.0))
 	await _wait(15)
 	s = _clip_start("moths")
-	await _run_and_jump("move_right", 160, 0, 9)
+	GameState.belt_active = 1   # ink bomb into the pair of moths
+	(main.get("player") as Node).call("use_tool")
+	await _wait(30)
+	await _run_and_jump("move_right", 130, 0, 9)
 	_clip_end("moths", s)
 	# 5. the Drowned Ink Archive: the page storm
 	main.call("enter_room", "page_storm", Vector2(9.0 * 96.0, 8.0 * 96.0))
 	await _wait(15)
 	s = _clip_start("page_storm")
-	await _run_and_jump("move_right", 80, 40, 8)
+	GameState.belt_active = 0   # nib darts at the pages
+	for k in range(3):
+		(main.get("player") as Node).call("use_tool")
+		await _wait(14)
+	await _run_and_jump("move_right", 50, 40, 8)
 	await _run_and_jump("move_left", 70, 35, 8)
 	_clip_end("page_storm", s)
 	# 6. climbing the archive's stacks
