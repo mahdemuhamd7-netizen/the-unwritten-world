@@ -28,7 +28,7 @@ func _process(_delta: float) -> void:
 		return
 	var linked := SeamManager.graph.link_for(_from) != null or SeamManager.graph.link_for(_to) != null
 	var hero := get_tree().get_first_node_in_group("player") as Node2D
-	var near := hero != null and hero.global_position.distance_to(_from.global_position + _from.midpoint()) < 7.0 * WorldPhysics.TILE
+	var near := hero != null and hero.global_position.distance_to(_from.midpoint()) < 7.0 * WorldPhysics.TILE
 	MobileInputManager.guide_read = near and not linked and not SeamManager.reading
 	visible = SeamManager.reading and not linked and SeamManager.preview_from == null
 	queue_redraw()
@@ -37,8 +37,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if not visible or _from == null or _to == null:
 		return
-	var a := to_local(_from.global_position + _from.midpoint())
-	var b := to_local(_to.global_position + _to.midpoint())
+	var a := to_local(_from.midpoint())
+	var b := to_local(_to.midpoint())
 	var lift := Vector2(0, -minf(220.0, a.distance_to(b) * 0.35))
 	var k := fmod(Time.get_ticks_msec() / 1000.0, 1.8) / 1.4   # real time: the world is slowed while reading
 	k = clampf(k, 0.0, 1.0)
