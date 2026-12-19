@@ -194,7 +194,7 @@ func _draw() -> void:
 		var rim := GOLD
 		if btn == "cycle":
 			rim = WorldPhysics.KIND_COLORS[SeamManager.current_kind].lightened(0.25)
-		var lit := pressed or (btn == "read" and SeamManager.reading)
+		var lit: bool = pressed or (btn == "read" and bool(SeamManager.reading))
 		if lit:
 			draw_circle(c, r + 14.0, Color(rim, 0.22))
 		draw_circle(c, r, Color(GLASS, minf(1.0, alpha + (0.25 if lit else 0.1))))

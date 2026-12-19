@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 			boss_links.erase(l)
 			_expiry.erase(l.get_instance_id())
 			continue
-		var key := l.get_instance_id()
+		var key: int = l.get_instance_id()
 		if _expiry.has(key):
 			_expiry[key] -= delta
 			if _expiry[key] <= 0.0:
