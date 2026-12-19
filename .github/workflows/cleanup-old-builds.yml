@@ -1,0 +1,31 @@
+# Run by hand from the repository's Actions tab ("Run workflow").
+# Deletes every old numbered build (releases and tags named build-N) and keeps the single
+# "demo" release that always holds the newest APK.
+name: Delete old builds
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const releases = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+            for (const r of releases) {
+              if (!r.tag_name.startsWith("build-")) continue;
+              await github.rest.repos.deleteRelease({ owner, repo, release_id: r.id });
+              core.info(`deleted release ${r.tag_name}`);
+            }
+            const tags = await github.paginate(github.rest.repos.listTags, { owner, repo, per_page: 100 });
+            for (const t of tags) {
+              if (!t.name.startsWith("build-")) continue;
+              await github.rest.git.deleteRef({ owner, repo, ref: `tags/${t.name}` });
+              core.info(`deleted tag ${t.name}`);
+            }
