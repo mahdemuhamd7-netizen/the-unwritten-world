@@ -260,9 +260,17 @@ func _rect(r: Array) -> Rect2:
 	return Rect2(float(r[0]) * T, float(r[1]) * T, float(r[2]) * T, float(r[3]) * T)
 
 
+## Layers painted at double resolution (taller than 1500 px) are drawn at half scale: same size on
+## screen, sharper on high-density phones.
+func _art_scale(tex: Texture2D) -> float:
+	return 0.5 if tex.get_height() > 1500 else 1.0
+
+
 ## Each region re-lights the painted city layers: the Drowned Ink Archive is the same city seen
 ## through deep ink water, cold teal and darker, so the regions read apart at a glance.
-const REGION_TINT := {"city": Color.WHITE, "archive": Color(0.55, 0.78, 0.82)}
+const REGION_TINT := {"city": Color.WHITE, "archive": Color.WHITE}
+## Regions with their own painted layers (Assets/Art/Environment/<folder>); others use the city's.
+const REGION_ART := {"city": "CityOfMargins", "archive": "DrownedArchive"}
 const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.52, 0.78, 0.84)}
 var _tint := Color.WHITE
 
@@ -274,7 +282,10 @@ func _background() -> void:
 	var pb := ParallaxBackground.new()
 	pb.scroll_ignore_camera_zoom = true   # painted layers keep their size when the arena camera zooms out
 	add_child(pb)
-	var far_tex := ArtLibrary.texture("Environment/CityOfMargins/bg_far.png")
+	var folder: String = REGION_ART.get(String(data.get("region", "city")), "CityOfMargins")
+	if ArtLibrary.texture("Environment/%s/bg_far.png" % folder) == null:
+		folder = "CityOfMargins"
+	var far_tex := ArtLibrary.texture("Environment/%s/bg_far.png" % folder)
 	if far_tex == null:
 		var far := ParallaxLayer.new()
 		far.motion_scale = Vector2(0.35, 0.35)
@@ -285,16 +296,16 @@ func _background() -> void:
 		return
 	var view_h := 1080.0
 	_layer(pb, far_tex, 0.12, -60.0 + 0.12 * maxf(room_size.y - view_h, 0.0) * 0.5)
-	var mid_tex := ArtLibrary.texture("Environment/CityOfMargins/bg_mid.png")
+	var mid_tex := ArtLibrary.texture("Environment/%s/bg_mid.png" % folder)
 	if mid_tex != null:
-		_layer(pb, mid_tex, 0.4, view_h - mid_tex.get_height() + 140.0 + 0.4 * maxf(room_size.y - view_h, 0.0))
+		_layer(pb, mid_tex, 0.4, view_h - mid_tex.get_height() * _art_scale(mid_tex) + 140.0 + 0.4 * maxf(room_size.y - view_h, 0.0))
 	var fog_tex := ArtLibrary.texture("FX/fog_band.png")
 	if fog_tex != null:   # a fog band drifting slowly sideways between the towers and the play layer
 		var fog := _layer(pb, fog_tex, 0.6, view_h - 520.0 + 0.6 * maxf(room_size.y - view_h, 0.0))
 		var tw := fog.create_tween().set_loops()
 		tw.tween_property(fog, "motion_offset:x", -float(fog_tex.get_width()), 90.0).from(0.0)
 	_dust()
-	var near_tex := ArtLibrary.texture("Environment/CityOfMargins/bg_near.png")
+	var near_tex := ArtLibrary.texture("Environment/%s/bg_near.png" % folder)
 	if near_tex != null:
 		var front := ParallaxBackground.new()
 		front.layer = 5   # in front of the world, behind the HUD
@@ -342,12 +353,14 @@ func _dust() -> void:
 func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> ParallaxLayer:
 	var layer := ParallaxLayer.new()
 	layer.motion_scale = Vector2(motion, motion)
-	layer.motion_mirroring = Vector2(tex.get_width(), 0)
+	var k := _art_scale(tex)
+	layer.motion_mirroring = Vector2(tex.get_width() * k, 0)
 	pb.add_child(layer)
 	var spr := Sprite2D.new()
 	spr.texture = tex
 	spr.centered = false
 	spr.position = Vector2(0, y)
+	spr.scale = Vector2(k, k)
 	spr.modulate = _tint
 	layer.add_child(spr)
 	return layer

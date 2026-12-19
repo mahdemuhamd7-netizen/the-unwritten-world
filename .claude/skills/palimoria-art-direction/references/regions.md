@@ -16,3 +16,9 @@ Values are starting points; screenshots decide.
 - **Fog band:** drifting additive band between mid and gameplay.
 - **Gameplay:** tiles + edge cap; seams and gates drawn on top.
 - **Near:** a few dark hanging shapes in front, 85% opacity, never over the hero's path.
+
+## Built region layers
+- Drowned Ink Archive: own layers from tools/make_art_archive.py at 2× (3776×2304), drawn at half
+  scale by Room._art_scale. Far: arched bookcases fading into teal, light shafts, faint caustics.
+  Mid: bookcases with muted spines, chains with warm lamps, ink lake with a still bright line.
+  Near: a few chains and drifting pages.
