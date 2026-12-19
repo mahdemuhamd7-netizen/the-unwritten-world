@@ -112,27 +112,18 @@ func _draw() -> void:
 	_narration(v)
 
 
-## A parchment page; the city (the painted far layer, inked dark) appears left to right behind a quill.
+## A parchment page; the quill writes the city in ink, one stroke after another, left to right.
 func _scene_writing(v: Vector2, k: float) -> void:
 	draw_rect(Rect2(Vector2.ZERO, v), PARCH)
 	_paper_grain(v)
-	var reveal := clampf(k * 1.25, 0.0, 1.0)
-	if _far != null:
-		var tw := v.x * 0.86
-		var th := tw * _far.get_height() / _far.get_width()
-		var dst := Rect2((v.x - tw) * 0.5, v.y * 0.42 - th * 0.5, tw * reveal, th)
-		var src := Rect2(0, 0, _far.get_width() * reveal, _far.get_height())
-		draw_texture_rect_region(_far, dst, src, Color(0.25, 0.22, 0.3, 0.92))
-		_quill(Vector2(dst.end.x, dst.position.y + th * 0.55 + sin(_t * 9.0) * 14.0))
+	var tip := _skyline(v, clampf(k * 1.2, 0.0, 1.0), INK)
+	_quill(tip + Vector2(0, sin(_t * 14.0) * 3.0))
 
 
-## The page darkens to night; the last line of writing stops halfway, and ink drips from its end.
+## Night falls on the page; the written city pales; the last line stops halfway and drips.
 func _scene_unfinished(v: Vector2, k: float) -> void:
-	draw_rect(Rect2(Vector2.ZERO, v), PARCH.lerp(Color(0.06, 0.06, 0.14), k * 0.85))
-	if _far != null:
-		var tw := v.x * 0.86
-		var th := tw * _far.get_height() / _far.get_width()
-		draw_texture_rect(_far, Rect2((v.x - tw) * 0.5, v.y * 0.42 - th * 0.5, tw, th), false, Color(1, 1, 1, 0.35 + 0.65 * k))
+	draw_rect(Rect2(Vector2.ZERO, v), PARCH.lerp(Color(0.06, 0.06, 0.14), clampf(k * 1.4, 0.0, 0.9)))
+	_skyline(v, 1.0, INK.lerp(PARCH, clampf(k * 1.4, 0.0, 0.8)))
 	var y := v.y * 0.72
 	var x0 := v.x * 0.18
 	var x1 := lerpf(x0, v.x * 0.56, clampf(k * 2.2, 0.0, 1.0))
@@ -146,6 +137,53 @@ func _scene_unfinished(v: Vector2, k: float) -> void:
 		var d := Vector2(x1, y + 10.0 + f * f * v.y * 0.25)
 		draw_circle(d, 9.0 + 3.0 * (1.0 - f), Color(0.15, 0.14, 0.3))
 		draw_line(Vector2(x1, y), d, Color(0.15, 0.14, 0.3, 1.0 - f), 4.0, true)
+
+
+## The written city as ink strokes: a ground line, then towers with pointed roofs and lit windows,
+## the same shapes as the city's painted towers. Draws the first [param amount] (0..1) of the
+## strokes and returns where the pen is now.
+func _skyline(v: Vector2, amount: float, col: Color) -> Vector2:
+	var strokes: Array[PackedVector2Array] = []
+	var ground := v.y * 0.66
+	strokes.append(PackedVector2Array([Vector2(v.x * 0.08, ground), Vector2(v.x * 0.92, ground)]))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var x := v.x * 0.1
+	while x < v.x * 0.86:
+		var w := rng.randf_range(50, 95)
+		var h := rng.randf_range(0.14, 0.4) * v.y
+		var roof := w * rng.randf_range(0.6, 1.1)
+		var l := x
+		var r := x + w
+		strokes.append(PackedVector2Array([Vector2(l, ground), Vector2(l, ground - h), Vector2(l - 8, ground - h),
+			Vector2((l + r) * 0.5, ground - h - roof), Vector2(r + 8, ground - h), Vector2(r, ground - h), Vector2(r, ground)]))
+		for wy in range(int(h / 70.0)):   # windows: short arched strokes
+			var cy := ground - 40.0 - wy * 70.0
+			strokes.append(PackedVector2Array([Vector2((l + r) * 0.5 - 8, cy + 12), Vector2((l + r) * 0.5 - 8, cy),
+				Vector2((l + r) * 0.5, cy - 8), Vector2((l + r) * 0.5 + 8, cy), Vector2((l + r) * 0.5 + 8, cy + 12)]))
+		x = r + rng.randf_range(14, 40)
+	var total := 0.0
+	for st in strokes:
+		for i in range(st.size() - 1):
+			total += st[i].distance_to(st[i + 1])
+	var left := total * amount
+	var pen := strokes[0][0]
+	for st in strokes:
+		if left <= 0.0:
+			break
+		var part := PackedVector2Array([st[0]])
+		for i in range(st.size() - 1):
+			var seg := st[i].distance_to(st[i + 1])
+			if left >= seg:
+				part.append(st[i + 1])
+				left -= seg
+			else:
+				part.append(st[i].lerp(st[i + 1], left / seg))
+				left = 0.0
+				break
+		draw_polyline(part, col, 5.0, true)
+		pen = part[part.size() - 1]
+	return pen
 
 
 ## Deep ink water: shapes of erased houses and letters sink slowly and fade.
