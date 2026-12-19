@@ -41,6 +41,12 @@ func _add(action: String, keys: Array, buttons: Array, axes: Array) -> void:
 		InputMap.action_add_event(action, jm)
 
 
+## Touch: the eye button toggles reading (tap once to read, drag seam to seam with one finger,
+## tap again to stop). Holding two fingers at once was too hard to discover on a phone.
+var read_latched := false
+var guide_read := false   ## LinkGuide asks the eye button to pulse
+
+
 func has_gamepad() -> bool:
 	return not Input.get_connected_joypads().is_empty()
 

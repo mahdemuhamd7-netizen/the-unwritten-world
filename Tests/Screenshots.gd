@@ -70,6 +70,14 @@ func _run() -> void:
 	main.call("enter_room", "boss_calligrapher")
 	await _wait(90)
 	await _shot("6_boss")
+	main.call("enter_room", "movement", Vector2(20.0 * 96.0, 9.0 * 96.0))
+	await _wait(30)
+	await _shot("15_guide_pulse")
+	MobileInputManager.read_latched = true
+	await _wait(40)
+	await _shot("16_guide_reading")
+	MobileInputManager.read_latched = false
+	await _wait(10)
 	main.call("enter_room", "movement")
 	await _wait(30)
 	Input.action_press("attack")

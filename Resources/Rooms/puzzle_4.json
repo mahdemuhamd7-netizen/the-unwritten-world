@@ -93,6 +93,14 @@
   2,
   2
  ],
+ "pickups": [
+  {
+   "id": "seal_recurrence",
+   "type": "seal_recurrence",
+   "x": 7,
+   "y": 14
+  }
+ ],
  "coins": [
   {
    "id": "gold_puzzle_4",

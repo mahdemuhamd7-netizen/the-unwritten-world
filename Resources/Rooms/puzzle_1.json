@@ -115,6 +115,10 @@
    "value": 5
   }
  ],
+ "guide": [
+  "A",
+  "B"
+ ],
  "links": [
   {
    "side": "left",

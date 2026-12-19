@@ -118,6 +118,11 @@ func _press(index: int, pos: Vector2) -> void:
 		return
 	if get_tree().paused:
 		return
+	if btn == "read":   # a toggle, so one finger is free to draw the link
+		MobileInputManager.read_latched = not MobileInputManager.read_latched
+		_press_time[btn] = 0.0
+		get_viewport().set_input_as_handled()
+		return
 	if btn != "":
 		_finger_button[index] = btn
 		Input.action_press(DEFAULTS[btn]["action"])
@@ -223,10 +228,18 @@ func _draw() -> void:
 	draw_circle(knob, 46.0 * s, Color(GLASS, minf(1.0, alpha + 0.25) * ka))
 	draw_arc(knob, 46.0 * s, 0.0, TAU, 40, Color(GOLD, minf(1.0, alpha + 0.3) * ka), 4.0)
 	draw_circle(knob + Vector2(-12, -12) * s, 9.0 * s, Color(PALE, alpha * 0.5 * ka))
+	var hero_screen := Vector2(-9999, -9999)
+	var hero := get_tree().get_first_node_in_group("player") as Node2D
+	if hero != null:
+		hero_screen = hero.get_global_transform_with_canvas().origin
 	for btn in DEFAULTS.keys():
 		if btn == "map" and not GameState.has_map:
 			continue
 		var c := button_center(btn)
+		# the hero (or what he is looking at) must never hide behind a button: fade it right down
+		var a_save := alpha
+		if hero_screen.distance_to(c) < button_radius(btn) + 110.0:
+			alpha = alpha * 0.3
 		var pressed := _finger_button.values().has(btn)
 		var r := button_radius(btn) * (0.92 if pressed else 1.0)
 		var since := float(_press_time.get(btn, 9.0))
@@ -236,7 +249,10 @@ func _draw() -> void:
 		var rim := GOLD
 		if btn == "cycle":
 			rim = WorldPhysics.KIND_COLORS[SeamManager.current_kind].lightened(0.25)
-		var lit: bool = pressed or (btn == "read" and bool(SeamManager.reading))
+		if btn == "read" and MobileInputManager.guide_read:   # wordless prompt: try the eye here
+			var gp := fmod(Time.get_ticks_msec() / 1000.0, 1.2) / 1.2
+			draw_arc(c, r * (1.05 + 0.5 * gp), 0.0, TAU, 40, Color(GOLD, (1.0 - gp) * 0.9), 5.0)
+		var lit: bool = pressed or (btn == "read" and (bool(SeamManager.reading) or MobileInputManager.read_latched))
 		if lit:
 			draw_circle(c, r + 14.0, Color(rim, 0.22))
 		var ra := minf(1.0, alpha + 0.35)
@@ -251,7 +267,8 @@ func _draw() -> void:
 				var ang := q * PI / 2.0 + PI / 4.0
 				UIStyle.bead(self, c + Vector2(cos(ang), sin(ang)) * (r + 1.0), 6.0 * s, Color(rim, ra))
 			draw_arc(c, r - 16.0 * s, PI * 1.1, PI * 1.6, 12, Color(PALE, alpha * 0.35), 3.0)   # glass glint
-		_glyph(btn, c, r, Color(rim.lerp(PALE, 0.5), minf(1.0, alpha + 0.45)))
+		_glyph(btn, c, r, Color(rim.lerp(PALE, 0.5), minf(1.0, alpha + 0.45) if alpha >= a_save else alpha + 0.15))
+		alpha = a_save
 		# no words under the buttons: the glyphs say what they do
 	if editing:
 		draw_string(font, Vector2(0, size.y * 0.12), Lang.t("edit_help"), HORIZONTAL_ALIGNMENT_CENTER, size.x, 36, PALE)

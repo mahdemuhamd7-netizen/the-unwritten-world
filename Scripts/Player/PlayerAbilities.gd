@@ -1,10 +1,11 @@
 class_name PlayerAbilities
 extends Node
 ## Reading (slow time, reveal seams), writing (drag seam to seam), scraping (tap a related seam).
-## Touch: hold the read button with one finger, drag with another. Mouse works the same way.
+## Touch: tap the eye to start reading, drag from seam to seam with one finger; reading ends after
+## a link is written, when the budget runs out, or on a second tap. Keyboard/mouse: hold read.
 ## Gamepad: hold the right shoulder, aim with the right stick, press attack on each seam.
 
-const MAX_BUDGET := 3.0     ## real seconds of reading
+const MAX_BUDGET := 6.0     ## real seconds of reading
 const SLOW := 0.2
 const PICK_RADIUS := 100.0
 
@@ -28,7 +29,7 @@ func _process(_delta: float) -> void:
 	_last_ms = now
 	if get_tree().paused:
 		return
-	var want := Input.is_action_pressed("read") and not player.dead
+	var want := (Input.is_action_pressed("read") or MobileInputManager.read_latched) and not player.dead
 	if want and budget > 0.05 and not reading:
 		_start()
 	elif reading and (not want or budget <= 0.0):
@@ -55,6 +56,7 @@ func _start() -> void:
 
 func _stop() -> void:
 	reading = false
+	MobileInputManager.read_latched = false
 	Engine.time_scale = 1.0
 	SeamManager.set_reading(false)
 	drag_from = null
@@ -118,6 +120,7 @@ func _finish(world_pos: Vector2) -> void:
 			pass   # no words on screen: the world shows it
 	elif target != null:
 		SeamManager.write_link(drag_from, target, SeamManager.current_kind, "player")
+		MobileInputManager.read_latched = false   # the link is written: back to playing
 	drag_from = null
 	SeamManager.preview_from = null
 

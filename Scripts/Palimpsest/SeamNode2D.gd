@@ -75,8 +75,10 @@ func _draw() -> void:
 	var b := tangent * length + normal * 3.0
 	var link: SeamLink = SeamManager.graph.link_for(self)
 	var reading := SeamManager.reading
-	var col := Color(0.25, 0.18, 0.12, 0.55)
-	var width := 4.0
+	# always readable: a pale gold stitch that breathes, so a player sees where the world can be
+	# rewritten before ever pressing the eye (it was a dark line lost on the purple stone)
+	var col := Color(0.98, 0.82, 0.45, 0.55 + 0.2 * sin(_pulse * 2.2))
+	var width := 5.0
 	if reading:
 		col = Color(0.95, 0.85, 0.45, 0.9 + 0.1 * sin(_pulse * 8.0))
 		width = 7.0
@@ -91,11 +93,12 @@ func _draw() -> void:
 		col = Color(0.6, 0.12, 0.1, 0.8)
 	if _flash > 0.0:
 		col = Color(1, 1, 1)
+	draw_line(a, b, Color(col, col.a * 0.25), width + 12.0)   # soft glow under the stitch
 	draw_line(a, b, col, width)
 	# faint script marks that show the seam is "written"
 	var marks := int(length / 24.0)
 	for i in range(marks):
 		var p := tangent * (12.0 + i * 24.0) + normal * 10.0
-		draw_line(p, p + normal * 6.0 + tangent * 4.0, Color(col, col.a * 0.5), 2.0)
+		draw_line(p, p + normal * 8.0 + tangent * 5.0, Color(col, col.a * 0.8), 3.0)
 	if sealed:
 		draw_circle(tangent * length * 0.5 + normal * 10.0, 12.0, Color(0.7, 0.1, 0.1))

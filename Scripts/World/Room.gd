@@ -102,6 +102,11 @@ func build(p_data: Dictionary) -> void:
 		_boss(data["boss"])
 	_seal_exit()
 	_pickups()
+	if data.has("guide"):
+		var g := LinkGuide.new()
+		g.room = self
+		g.pair = data["guide"]
+		add_child(g)
 
 
 ## The openings of this room: Array of {side, at, len, to, sealed?, requires?} (tools/make_rooms.py).
