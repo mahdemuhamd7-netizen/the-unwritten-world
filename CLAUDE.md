@@ -3,7 +3,8 @@
 Hand-drawn 2D Metroidvania for Android/iOS, Godot 4.5 GDScript, landscape, touch first.
 A Writer wrote a city and left it unfinished; what was erased sank and drowned. Midad, born from the
 last drop of ink in the Writer's pen, rewrites the *relations between surfaces* (the PALIMPSEST system)
-to cross a world that was never finished. Target: ~60 hours to full completion, 16 regions.
+to cross a world that was never finished. Target: ~60 hours to full completion, 20 regions in one
+connected world, 2 GB+ of high-resolution content on the phone.
 
 The owner speaks Iraqi Arabic. Reply to him in Iraqi Arabic with no English words mixed in; code,
 comments, commit messages and these instruction files stay in English.

@@ -30,3 +30,15 @@ Owner approved: yes.
 ## 2026-12-19 — Target ~60 hours to 100%, 16 regions, huge but coherent content
 Why: owner first asked for 100 h; after the trade-offs he chose 60 h with very large content.
 Regions 6–15 in Docs/Reference/world.md are proposals until he approves them. Owner approved: yes (60 h).
+
+## 2026-12-19 — All proposed regions approved; four more added (20 regions); one connected world
+Why: owner approved every proposed region and asked for more if possible; he wants the world to be
+one connected place, not separate rooms. Owner approved: yes.
+
+## 2026-12-19 — Interface style: gilded Arabic manuscript illumination
+Why: owner asked for better UI with visual references; he approved eight-point star rosettes,
+lapis blue with gold and ivory, interlaced borders, and astrolabe rings. Owner approved: yes.
+
+## 2026-12-19 — Tools are a custom loadout; the game grows past 2 GB through high-resolution content
+Why: owner wants players to build their own play style, and a 2 GB+ game made of real high-resolution
+art, music and scenes (not filler). Owner approved: yes.

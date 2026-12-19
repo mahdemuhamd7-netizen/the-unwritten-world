@@ -1,6 +1,6 @@
 ---
 name: palimoria-worldbuilding
-description: The world of PALIMORIA — its 16 regions, their history and civilisations, side stories, characters, enemies, bosses, secrets and quests, and the room layouts that make a region. Use it whenever the owner wants a new region or area, more content, more hours of play, a boss or enemy idea, lore, an NPC, a quest, or rooms built in tools/make_rooms.py, even if he only says منطقة, قصة, عالم, زعيم, عدو, محتوى ضخم, أسرار, or "make the game bigger". Pair it with palimoria-art-direction for the look.
+description: The world of PALIMORIA — its 20 regions, their history and civilisations, side stories, characters, enemies, bosses, secrets and quests, and the room layouts that make a region. Use it whenever the owner wants a new region or area, more content, more hours of play, a boss or enemy idea, lore, an NPC, a quest, or rooms built in tools/make_rooms.py, even if he only says منطقة, قصة, عالم, زعيم, عدو, محتوى ضخم, أسرار, or "make the game bigger". Pair it with palimoria-art-direction for the look.
 ---
 
 # PALIMORIA worldbuilding

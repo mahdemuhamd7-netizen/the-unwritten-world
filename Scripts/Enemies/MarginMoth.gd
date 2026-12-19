@@ -23,6 +23,7 @@ var target_seam: SeamNode2D = null
 var roll_dir := 1
 var visual_t := 0.0
 var _hurt_flash := 0.0
+var _squash := Vector2.ONE   ## squash and stretch, springs back to one
 
 
 func _ready() -> void:
@@ -50,6 +51,9 @@ func _physics_process(delta: float) -> void:
 		return
 	visual_t += delta
 	_hurt_flash = maxf(_hurt_flash - delta, 0.0)
+	_squash = _squash.lerp(Vector2.ONE, minf(1.0, delta * 10.0))
+	if state == S.CURL:   # a trembling coil warns that it is about to roll
+		_squash = Vector2(1.0 + sin(visual_t * 60.0) * 0.06, 1.0 - sin(visual_t * 60.0) * 0.06)
 	traveler.tick(delta)
 	var g := traveler.gravity_dir
 	up_direction = -g
@@ -146,7 +150,11 @@ func _draw_frames() -> bool:
 	var face := dir if state != S.ROLL and state != S.CURL else roll_dir
 	var o := ArtLibrary.orient(traveler.gravity_dir, face)
 	var sc := 0.5 / ArtLibrary.K
-	draw_set_transform(Vector2.ZERO, o.x, Vector2(o.y, 1.0) * sc)
+	# a soft ink shadow under the body, then the frame squashed from the feet
+	var feet := traveler.gravity_dir * HALF.y
+	draw_set_transform(feet, traveler.gravity_dir.angle() - PI / 2.0, Vector2(1.0, 0.2))
+	draw_circle(Vector2.ZERO, 44.0 * _squash.x, Color(0.02, 0.02, 0.07, 0.3))
+	draw_set_transform(feet - feet * _squash.y, o.x, Vector2(o.y * _squash.x, _squash.y) * sc)
 	var mod := Color(1, 1, 1) if _hurt_flash <= 0.0 else Color(1.8, 1.8, 1.8)
 	if exposed():
 		mod = mod * Color(0.85, 0.9, 1.25)
@@ -230,6 +238,10 @@ func take_hit(damage: float, _from_pos: Vector2, _kind := "body", _source := "me
 	var amount := damage * (2.0 if exposed() else 1.0)
 	health.damage(amount)
 	_hurt_flash = 0.15
+	_squash = Vector2(1.3, 0.7)
+	velocity += (global_position - _from_pos).normalized() * 260.0
+	InkFX.splash(get_parent(), position, position - (global_position - _from_pos), 12)
+	InkFX.hit_stop(get_tree())
 	AudioManager.play("hit")
 	if state == S.EAT:
 		state = S.PATROL
@@ -243,9 +255,12 @@ func _die() -> void:
 		SeamManager.grant_bonus_ink(20.0)
 		pass   # no words on screen: the world shows it
 	InkCoin.spill(get_parent(), position, 3)
+	InkFX.splash(get_parent(), position, position, 26, Color(0.12, 0.12, 0.32), 640.0)
+	InkFX.scraps(get_parent(), position, 10)
 	defeated.emit()
 	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 0.0, 0.5)
+	tw.tween_property(self, "_squash", Vector2(1.6, 0.25), 0.25)
+	tw.parallel().tween_property(self, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(queue_free)
 
 

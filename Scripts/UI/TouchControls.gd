@@ -291,6 +291,12 @@ func _draw() -> void:
 				UIStyle.bead(self, c + Vector2(cos(ang), sin(ang)) * (r + 1.0), 6.0 * s, Color(rim, ra))
 			draw_arc(c, r - 16.0 * s, PI * 1.1, PI * 1.6, 12, Color(PALE, alpha * 0.35), 3.0)   # glass glint
 		_glyph(btn, c, r, Color(rim.lerp(PALE, 0.5), minf(1.0, alpha + 0.45) if alpha >= a_save else alpha + 0.15))
+		if btn == "read":   # the astrolabe ring: how much reading time is left
+			var hero_ab: Node = hero.get("abilities") if hero != null else null
+			var ratio := 1.0
+			if hero_ab != null:
+				ratio = float(hero_ab.get("budget")) / float(PlayerAbilities.MAX_BUDGET)
+			UIStyle.astrolabe(self, c, r + 12.0 * s, ratio, Color(rim, minf(1.0, alpha + 0.35)))
 		alpha = a_save
 		# no words under the buttons: the glyphs say what they do
 	if editing:

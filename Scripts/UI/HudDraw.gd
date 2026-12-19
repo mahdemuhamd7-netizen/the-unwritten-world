@@ -21,6 +21,7 @@ func _draw() -> void:
 	# portrait
 	var pc := o + Vector2(96, 96)
 	draw_circle(pc, 92.0, Color(0.02, 0.02, 0.07, 0.35))
+	UIStyle.star8(self, pc, 112.0, Color(0.08, 0.1, 0.3, 0.85), Color(UIStyle.GOLD, 0.8), 2.0)   # a shamsa behind the portrait
 	UIStyle.diamond(self, pc, 88.0, Color(0.05, 0.04, 0.13, 0.94), UIStyle.GOLD, 3.5)
 	UIStyle.bead(self, pc + Vector2(0, -96), 8.0)
 	UIStyle.bead(self, pc + Vector2(96, 0), 6.0)

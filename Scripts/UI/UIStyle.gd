@@ -36,7 +36,7 @@ static func theme() -> Theme:
 		return _theme
 	var t := Theme.new()
 	t.default_font_size = 30
-	t.set_stylebox("normal", "Button", box(Color(0.05, 0.04, 0.12, 0.92), Color(GOLD_DIM, 0.85), 2, 10))
+	t.set_stylebox("normal", "Button", box(Color(0.06, 0.07, 0.2, 0.92), Color(GOLD_DIM, 0.85), 2, 10))
 	t.set_stylebox("hover", "Button", box(Color(INDIGO_LIGHT, 0.95), GOLD, 2, 10))
 	t.set_stylebox("pressed", "Button", box(Color(0.22, 0.17, 0.36, 0.98), GOLD, 3, 10))
 	t.set_stylebox("focus", "Button", box(Color(0, 0, 0, 0), GOLD, 3, 10))
@@ -47,7 +47,7 @@ static func theme() -> Theme:
 	t.set_color("font_focus_color", "Button", PALE)
 	t.set_color("font_outline_color", "Button", Color(0, 0, 0, 0.6))
 	t.set_constant("outline_size", "Button", 4)
-	t.set_stylebox("panel", "PanelContainer", box(Color(0.05, 0.04, 0.12, 0.95), GOLD, 2, 12, Vector2(44, 34)))
+	t.set_stylebox("panel", "PanelContainer", box(Color(0.05, 0.06, 0.17, 0.96), GOLD, 2, 12, Vector2(44, 34)))
 	t.set_stylebox("panel", "Panel", box(Color(INDIGO, 0.94), GOLD, 3, 26, Vector2(36, 28)))
 	t.set_color("font_color", "Label", PALE)
 	t.set_color("font_outline_color", "Label", Color(0.02, 0.02, 0.08, 0.9))
@@ -124,6 +124,36 @@ static func gauge(ci: CanvasItem, pos: Vector2, length: float, h: float, ratio: 
 	ci.draw_arc(p + Vector2(54, -7), 8.0, PI * 0.5, PI * 1.9, 10, Color(GOLD, 0.8), 2.0, true)
 
 
+## An eight-pointed star rosette (shamsa), as in gilded manuscript illumination: two squares turned
+## 45 degrees, a lapis heart and a gold rim. Used at frame corners and behind medallions.
+static func star8(ci: CanvasItem, c: Vector2, r: float, fill := Color(0.12, 0.16, 0.42), rim := GOLD, w := 2.0) -> void:
+	var pts := PackedVector2Array()
+	for i in range(16):
+		var a := -PI / 2.0 + i * PI / 8.0
+		var rr := r if i % 2 == 0 else r * 0.72
+		pts.append(c + Vector2(cos(a), sin(a)) * rr)
+	ci.draw_colored_polygon(pts, fill)
+	var loop := pts.duplicate()
+	loop.append(pts[0])
+	ci.draw_polyline(loop, rim, w, true)
+	ci.draw_circle(c, r * 0.28, rim)
+	ci.draw_circle(c, r * 0.16, fill.lightened(0.3))
+
+
+## Astrolabe ring: a thin gold ring with tick marks; the first [param ratio] of it glows. Used as
+## the reading-time gauge around the eye button.
+static func astrolabe(ci: CanvasItem, c: Vector2, r: float, ratio: float, col := GOLD, ticks := 24) -> void:
+	ci.draw_arc(c, r, 0.0, TAU, 64, Color(col, 0.35), 1.5, true)
+	for i in range(ticks):
+		var a := -PI / 2.0 + i * TAU / ticks
+		var lit := float(i) / ticks < ratio
+		var tick := 9.0 if i % 6 == 0 else 5.0
+		ci.draw_line(c + Vector2(cos(a), sin(a)) * r, c + Vector2(cos(a), sin(a)) * (r + tick),
+			Color(col, 1.0 if lit else 0.3), 2.5 if lit else 1.5, true)
+	if ratio > 0.0:
+		ci.draw_arc(c, r - 3.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(ratio, 0.0, 1.0), 48, col, 3.0, true)
+
+
 ## Gold corner flourishes and a bead at the middle of the top and bottom edges of [param r].
 static func ornate_frame(ci: CanvasItem, r: Rect2, col := GOLD) -> void:
 	var L := minf(70.0, minf(r.size.x, r.size.y) * 0.25)
@@ -132,9 +162,12 @@ static func ornate_frame(ci: CanvasItem, r: Rect2, col := GOLD) -> void:
 		var p: Vector2 = corner[0] + corner[1] * 6.0
 		var d: Vector2 = corner[1]
 		ci.draw_polyline(PackedVector2Array([p + Vector2(d.x * L, 0), p, p + Vector2(0, d.y * L)]), col, 3.0, true)
-		ci.draw_arc(p + d * 16.0, 9.0, 0.0, TAU, 14, Color(col, 0.75), 2.0, true)
-		bead(ci, p - d * 2.0, 7.0, col)
+		var q: Vector2 = p + d * 7.0   # the inner line of the interlaced border
+		ci.draw_polyline(PackedVector2Array([q + Vector2(d.x * (L - 10.0), 0), q, q + Vector2(0, d.y * (L - 10.0))]), Color(col, 0.55), 1.5, true)
+		star8(ci, p, 13.0, Color(0.12, 0.16, 0.42), col, 2.0)
 	for y in [r.position.y, r.end.y]:
 		var m := Vector2(r.position.x + r.size.x * 0.5, y)
-		ci.draw_line(m - Vector2(60, 0), m + Vector2(60, 0), Color(col, 0.8), 2.0, true)
-		bead(ci, m, 9.0, col)
+		ci.draw_line(m - Vector2(80, 0), m + Vector2(80, 0), Color(col, 0.8), 2.0, true)
+		for k: float in [-56.0, 56.0]:
+			bead(ci, m + Vector2(k, 0), 4.0, col)
+		star8(ci, m, 11.0, Color(0.12, 0.16, 0.42), col, 1.8)

@@ -13,7 +13,7 @@ const SIGHT := 7.0 * WorldPhysics.TILE
 const SPEED := 230.0
 const PARCHMENT := Color(0.93, 0.88, 0.76)
 const INK := Color(0.08, 0.07, 0.15)
-enum S { HOVER, SWOOP, RECOIL, DEAD }
+enum S { HOVER, WINDUP, SWOOP, RECOIL, DEAD }
 
 var state := S.HOVER
 var home := Vector2.ZERO
@@ -23,6 +23,7 @@ var _t := 0.0
 var _timer := 0.0
 var _flash := 0.0
 var _seed := 0.0
+var _trail_t := 0.0
 
 
 func _ready() -> void:
@@ -47,6 +48,12 @@ func _physics_process(delta: float) -> void:
 	match state:
 		S.HOVER:
 			if player != null and not player.dead and global_position.distance_to(player.global_position) < SIGHT:
+				state = S.WINDUP   # rears back and flares its eye before diving: a fair warning
+				_timer = 0.45
+		S.WINDUP:
+			if player != null:
+				target = global_position + (global_position - player.global_position).normalized() * 60.0
+			if _timer <= 0.0:
 				state = S.SWOOP
 				_timer = 2.6
 				AudioManager.play("transit", 1.4, -6.0)
@@ -63,6 +70,12 @@ func _physics_process(delta: float) -> void:
 	var want := (target - global_position)
 	if state == S.SWOOP:
 		vel = vel.lerp(want.normalized() * SPEED, minf(1.0, delta * 3.0))
+		_trail_t += delta
+		if _trail_t > 0.12:   # loose letters peel off behind it
+			_trail_t = 0.0
+			InkFX.scraps(get_parent(), position, 1)
+	elif state == S.WINDUP:
+		vel = vel.lerp(want * 2.0, minf(1.0, delta * 6.0))
 	elif state == S.RECOIL:
 		vel = vel.lerp((home - position).normalized() * SPEED * 0.8, minf(1.0, delta * 2.0))
 	else:
@@ -91,6 +104,9 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 		return false
 	health.damage(damage)
 	_flash = 0.15
+	InkFX.splash(get_parent(), position, from_pos, 8, Color(0.08, 0.07, 0.18), 420.0)
+	InkFX.scraps(get_parent(), position, 3)
+	InkFX.hit_stop(get_tree())
 	AudioManager.play("hit")
 	state = S.RECOIL
 	_timer = 0.8
@@ -101,22 +117,27 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 func _die() -> void:
 	state = S.DEAD
 	InkCoin.spill(get_parent(), position, 2)
+	InkFX.scraps(get_parent(), position, 14)   # it tears apart into fluttering scraps
+	InkFX.splash(get_parent(), position, position, 16, Color(0.08, 0.07, 0.18), 480.0)
 	defeated.emit()
 	AudioManager.play("scrape", 1.3)
 	var tw := create_tween()
-	tw.tween_property(self, "modulate:a", 0.0, 0.6)
-	tw.parallel().tween_property(self, "scale", Vector2(1.4, 0.3), 0.6)
+	tw.tween_property(self, "modulate:a", 0.0, 0.35)
+	tw.parallel().tween_property(self, "scale", Vector2(1.6, 0.2), 0.35)
 	tw.tween_callback(queue_free)
 
 
 func _draw() -> void:
 	# wings flap; the facing follows the flight direction
-	var flap := sin(_t * (14.0 if state == S.SWOOP else 7.0))
+	var flap := sin(_t * (14.0 if state == S.SWOOP else (22.0 if state == S.WINDUP else 7.0)))
 	var face := 1.0 if vel.x >= 0.0 else -1.0
 	var fill := PARCHMENT if _flash <= 0.0 else Color(1, 1, 1)
 	draw_set_transform(Vector2.ZERO, clampf(vel.x / 900.0, -0.35, 0.35), Vector2(face, 1.0) * 1.4)
 	# soft shadow of ink under the page
 	draw_circle(Vector2(0, 6), 30.0, Color(INK, 0.18))
+	# lines of the erased text it still carries, across both wings
+	for k in range(4):
+		draw_line(Vector2(-30 + k * 4, -2 + k * 5), Vector2(30 - k * 6, -6 + k * 5), Color(INK, 0.25), 1.5, true)
 	for side: float in [-1.0, 1.0]:
 		var tip_y: float = -10.0 - flap * 30.0 * side * side
 		# four points, always a simple shape whatever the flap: root top, wing tip, trailing edge, root bottom
@@ -133,6 +154,7 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-6, -10), Vector2(10, -6), Vector2(8, 16), Vector2(-4, 18)]), fill)
 	draw_polyline(PackedVector2Array([Vector2(-6, -10), Vector2(10, -6), Vector2(8, 16), Vector2(-4, 18), Vector2(-6, -10)]), INK, 3.0, true)
 	draw_circle(Vector2(5, -1), 5.0, INK)
-	if state == S.SWOOP:
-		draw_circle(Vector2(5, -1), 9.0, Color(0.95, 0.35, 0.25, 0.35))
+	if state == S.SWOOP or state == S.WINDUP:
+		var flare := 9.0 if state == S.SWOOP else 9.0 + 10.0 * (1.0 - _timer / 0.45)
+		draw_circle(Vector2(5, -1), flare, Color(0.95, 0.35, 0.25, 0.45))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
