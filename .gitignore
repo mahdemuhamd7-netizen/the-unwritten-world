@@ -5,3 +5,5 @@ build/
 __pycache__/
 *.pyc
 export_credentials.cfg
+shots/
+*.log

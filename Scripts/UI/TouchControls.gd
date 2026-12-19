@@ -5,13 +5,17 @@ extends Control
 ## Presses the same Input actions as keyboard and gamepad (see MobileInputManager).
 
 const STICK_R := 120.0
+## Each button is placed from a screen corner ("br" bottom-right, "tr" top-right), in pixels at
+## a 1080-pixel-high screen, inside the safe area. So the layout holds on every phone shape:
+## 16:9, 20:9 and 21:9 phones, notches and rounded corners, and 4:3 tablets.
 const DEFAULTS := {
-	"jump": {"pos": Vector2(0.9, 0.8), "r": 105.0, "label": "قفز", "action": "jump"},
-	"attack": {"pos": Vector2(0.77, 0.87), "r": 82.0, "label": "ضرب", "action": "attack"},
-	"read": {"pos": Vector2(0.79, 0.63), "r": 82.0, "label": "قراءة", "action": "read"},
-	"cycle": {"pos": Vector2(0.93, 0.55), "r": 58.0, "label": "نوع", "action": "cycle_type"},
-	"map": {"pos": Vector2(0.93, 0.33), "r": 50.0, "label": "خريطة", "action": "map"},
+	"jump": {"anchor": "br", "off": Vector2(-175, -175), "r": 100.0, "label": "قفز", "action": "jump"},
+	"attack": {"anchor": "br", "off": Vector2(-395, -125), "r": 80.0, "label": "سيف", "action": "attack"},
+	"read": {"anchor": "br", "off": Vector2(-345, -345), "r": 74.0, "label": "قراءة", "action": "read"},
+	"cycle": {"anchor": "br", "off": Vector2(-150, -400), "r": 56.0, "label": "نوع", "action": "cycle_type"},
+	"map": {"anchor": "tr", "off": Vector2(-210, 70), "r": 46.0, "label": "خريطة", "action": "map"},
 }
+const LAYOUT_KEY := "layout_v2"   # saved offsets from each button's corner (the old fraction layout is ignored)
 
 var editing := false
 var stick_finger := -1
@@ -19,6 +23,7 @@ var stick_origin := Vector2.ZERO
 var stick_pos := Vector2.ZERO
 var _finger_button := {}   # touch index -> button btn
 var _edit_drag := {}       # touch index -> button btn
+var _press_time := {}      # btn -> seconds since it was last pressed (for the press pulse)
 
 
 func _ready() -> void:
@@ -27,26 +32,41 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var want := bool(SettingsManager.get_value("show_touch_controls", true)) and not MobileInputManager.has_gamepad()
 	if visible != want:
 		visible = want
 		if not want:
 			_release_all()
+	for k in _press_time.keys():
+		_press_time[k] = float(_press_time[k]) + delta
 	queue_redraw()
 
 
+## Size factor: the player's own setting times the screen's height against 1080, so buttons keep
+## the same physical share of the screen on tall tablets.
 func ui_scale() -> float:
-	return float(SettingsManager.get_value("button_scale", 1.0))
+	return float(SettingsManager.get_value("button_scale", 1.0)) * clampf(size.y / 1080.0, 0.85, 1.35)
+
+
+func _corner(anchor: String) -> Vector2:
+	var m := UIStyle.safe_margins(get_viewport())
+	if anchor == "tr":
+		return Vector2(size.x - m.z, m.y)
+	return Vector2(size.x - m.z, size.y - m.w)
 
 
 func button_center(btn: String) -> Vector2:
-	var layout: Dictionary = SettingsManager.get_value("layout", {})
-	var p: Vector2 = DEFAULTS[btn]["pos"]
+	var info: Dictionary = DEFAULTS[btn]
+	var layout: Dictionary = SettingsManager.get_value(LAYOUT_KEY, {})
+	var off: Vector2 = info["off"] * ui_scale()
 	if layout.has(btn):
 		var v: Array = layout[btn]
-		p = Vector2(float(v[0]), float(v[1]))
-	return p * size
+		off = Vector2(float(v[0]), float(v[1]))
+	var c := _corner(String(info["anchor"])) + off
+	var r := button_radius(btn)
+	var m := UIStyle.safe_margins(get_viewport())   # never off screen, whatever was saved
+	return Vector2(clampf(c.x, m.x + r, size.x - m.z - r), clampf(c.y, m.y + r, size.y - m.w - r))
 
 
 func button_radius(btn: String) -> float:
@@ -54,10 +74,20 @@ func button_radius(btn: String) -> float:
 
 
 func _button_at(pos: Vector2) -> String:
+	var best := ""
+	var best_d := INF
 	for btn in DEFAULTS.keys():
-		if pos.distance_to(button_center(btn)) <= button_radius(btn) * 1.15:
-			return btn
-	return ""
+		var d := pos.distance_to(button_center(btn))
+		if d <= button_radius(btn) * 1.2 and d < best_d:   # the nearest button wins where two touch areas overlap
+			best = btn
+			best_d = d
+	return best
+
+
+func _stick_rest() -> Vector2:
+	var m := UIStyle.safe_margins(get_viewport())
+	var s := ui_scale()
+	return Vector2(m.x + (STICK_R + 110.0) * s, size.y - m.w - (STICK_R + 90.0) * s)
 
 
 func _input(event: InputEvent) -> void:
@@ -99,10 +129,10 @@ func _release(index: int) -> void:
 	if _edit_drag.has(index):
 		var btn: String = _edit_drag[index]
 		_edit_drag.erase(index)
-		var layout: Dictionary = SettingsManager.get_value("layout", {}).duplicate()
-		var c := button_center(btn) / size
-		layout[btn] = [c.x, c.y]
-		SettingsManager.set_value("layout", layout)
+		var layout: Dictionary = SettingsManager.get_value(LAYOUT_KEY, {}).duplicate()
+		var off := button_center(btn) - _corner(String(DEFAULTS[btn]["anchor"]))
+		layout[btn] = [off.x, off.y]
+		SettingsManager.set_value(LAYOUT_KEY, layout)
 		get_viewport().set_input_as_handled()
 		return
 	if _finger_button.has(index):
@@ -119,10 +149,10 @@ func _release(index: int) -> void:
 func _drag(index: int, pos: Vector2) -> void:
 	if _edit_drag.has(index):
 		var btn: String = _edit_drag[index]
-		var layout: Dictionary = SettingsManager.data.get("layout", {})
-		var n := Vector2(clampf(pos.x / size.x, 0.05, 0.95), clampf(pos.y / size.y, 0.08, 0.95))
-		layout[btn] = [n.x, n.y]
-		SettingsManager.data["layout"] = layout
+		var layout: Dictionary = SettingsManager.data.get(LAYOUT_KEY, {})
+		var off := pos - _corner(String(DEFAULTS[btn]["anchor"]))
+		layout[btn] = [off.x, off.y]
+		SettingsManager.data[LAYOUT_KEY] = layout
 		get_viewport().set_input_as_handled()
 		return
 	if index == stick_finger:
@@ -159,7 +189,7 @@ func _release_all() -> void:
 
 
 func reset_layout() -> void:
-	SettingsManager.set_value("layout", {})
+	SettingsManager.set_value(LAYOUT_KEY, {})
 
 
 ## Look matches the art direction: dark indigo glass discs, a gold rim, pale gold glyphs drawn in
@@ -175,7 +205,7 @@ func _draw() -> void:
 	var s := ui_scale()
 	# stick: a faint ring where the thumb landed, a gold-rimmed knob, and a pointer toward the push
 	var active := stick_finger != -1
-	var base := stick_origin if active else Vector2(size.x * 0.13, size.y * 0.75)
+	var base := stick_origin if active else _stick_rest()
 	var R := STICK_R * s
 	draw_circle(base, R, Color(GLASS, alpha * (0.55 if active else 0.3)))
 	draw_arc(base, R, 0.0, TAU, 48, Color(GOLD, alpha * (0.9 if active else 0.45)), 3.0)
@@ -191,6 +221,10 @@ func _draw() -> void:
 		var c := button_center(btn)
 		var pressed := _finger_button.values().has(btn)
 		var r := button_radius(btn) * (0.92 if pressed else 1.0)
+		var since := float(_press_time.get(btn, 9.0))
+		if since < 0.35:   # a gold ring spreads out from a fresh press
+			var k := since / 0.35
+			draw_arc(c, r * (1.0 + 0.45 * k), 0.0, TAU, 40, Color(GOLD, (1.0 - k) * 0.7), 4.0)
 		var rim := GOLD
 		if btn == "cycle":
 			rim = WorldPhysics.KIND_COLORS[SeamManager.current_kind].lightened(0.25)

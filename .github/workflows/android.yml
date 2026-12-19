@@ -48,6 +48,22 @@ jobs:
           grep -E "SMOKE|SCRIPT ERROR|ERROR:|at: " smoke.log | head -120
           grep -q "SMOKE RESULT: DONE" smoke.log
 
+      - name: Screenshots on several phone shapes (virtual display)
+        continue-on-error: true
+        run: |
+          (apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null) || true
+          for size in 1920x1080 2400x1080 2520x1080 1600x1200 2208x1768; do
+            timeout 180 xvfb-run -a -s "-screen 0 ${size}x24" godot --rendering-method gl_compatibility --rendering-driver opengl3 \
+              --resolution $size --path . res://Tests/Screenshots.tscn -- out=$PWD/shots/$size size=$size > shots_$size.log 2>&1 || true
+            grep -E "SHOT|SCRIPT ERROR" shots_$size.log | head -20
+          done
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: ignore
+
       - name: Fail on script errors
         run: |
           if grep -E "SCRIPT ERROR|Parse Error" import.log tests.log smoke.log; then

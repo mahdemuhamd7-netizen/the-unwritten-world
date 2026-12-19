@@ -1,0 +1,60 @@
+extends Node
+## Takes real screenshots of the running game for review (run in CI under a virtual display):
+## title menu, gameplay with HUD and touch buttons, pause menu, settings page and the world map.
+## Usage: godot --path . res://Tests/Screenshots.tscn -- out=<folder> size=<W>x<H>
+
+var out_dir := "shots"
+
+
+func _ready() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("out="):
+			out_dir = a.substr(4)
+		elif a.begins_with("size="):
+			var p := a.substr(5).split("x")
+			DisplayServer.window_set_size(Vector2i(int(p[0]), int(p[1])))
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	SettingsManager.set_value("show_touch_controls", true)
+	_run.call_deferred()
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png("%s/%s.png" % [out_dir, name])
+	print("SHOT ", out_dir, "/", name, " ", img.get_size())
+
+
+func _wait(n: int) -> void:
+	for i in range(n):
+		await get_tree().process_frame
+
+
+func _run() -> void:
+	await _wait(5)
+	var main: Node = load("res://Scenes/Main.tscn").instantiate()
+	add_child(main)
+	await _wait(20)
+	await _shot("1_menu")
+	main.call("_new_game")
+	await _wait(60)
+	await _shot("2_game")
+	main.call("enter_room", "enemies")
+	await _wait(60)
+	await _shot("3_game_enemies")
+	var hud: Node = main.get("hud")
+	hud.call("toggle_pause")
+	await _wait(10)
+	await _shot("4_pause")
+	hud.call("_show_settings", true)
+	await _wait(10)
+	await _shot("5_settings")
+	hud.call("toggle_pause")
+	main.call("enter_room", "boss_calligrapher")
+	await _wait(90)
+	await _shot("6_boss")
+	main.call("show_map")
+	await _wait(10)
+	await _shot("7_map")
+	print("SHOTS DONE")
+	get_tree().quit(0)

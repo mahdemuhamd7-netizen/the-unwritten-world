@@ -20,6 +20,7 @@ var _entry_safe := false   ## becomes true once the player has stood on a floor 
 
 
 func _ready() -> void:
+	get_window().theme = UIStyle.theme()   # one indigo-and-gold look for every menu and panel
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.room_completed.connect(_on_room_completed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)

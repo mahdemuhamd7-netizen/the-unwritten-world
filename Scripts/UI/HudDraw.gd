@@ -10,60 +10,70 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## The status plate (top-left, inside the safe area): an emblem of the hero's eye, a row of
+## health drops, a row of ink drops in the current relation's colour, and the reading meter.
+## The boss bar runs along the top centre. Indigo glass, gold trim, like the rest of the interface.
 func _draw() -> void:
-	var ink := Color(0.12, 0.09, 0.08)
-	# health: masks, each split into two halves
+	var o := Vector2(hud.safe.x, hud.safe.y)
 	var masks := int(ceil(hud.health_max / 2.0))
-	var t_full := ArtLibrary.texture("UI/mask_full.png")
-	var t_half := ArtLibrary.texture("UI/mask_half.png")
-	var t_empty := ArtLibrary.texture("UI/mask_empty.png")
-	if t_full != null and t_half != null and t_empty != null:
-		for i in range(masks):
-			var halves := clampi(hud.health - i * 2, 0, 2)
-			var tex := t_full if halves == 2 else (t_half if halves == 1 else t_empty)
-			draw_texture_rect(tex, Rect2(Vector2(26 + i * 62, 28), Vector2(60, 60)), false)
-		_draw_ink_and_rest(ink)
-		return
+	var w := maxf(330.0, 150.0 + masks * 58.0)
+	var plate := Rect2(o, Vector2(w, 176))
+	draw_style_box(UIStyle.box(Color(UIStyle.INDIGO, 0.72), Color(UIStyle.GOLD, 0.85), 2, 28), plate)
+	# emblem: the hero's dark head with its single glowing eye, ringed in gold
+	var ec := o + Vector2(74, 88)
+	draw_circle(ec, 56.0, Color(0.05, 0.05, 0.13))
+	draw_arc(ec, 56.0, 0.0, TAU, 48, UIStyle.GOLD, 4.0)
+	draw_arc(ec, 46.0, PI * 0.9, PI * 1.7, 20, Color(UIStyle.GOLD, 0.45), 2.0)
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 400.0)
+	draw_circle(ec + Vector2(8, -4), 20.0 + pulse * 3.0, Color(1.0, 0.95, 0.8, 0.18))
+	draw_circle(ec + Vector2(8, -4), 14.0, Color(1.0, 0.97, 0.9))
+	# health: ink drops, each holds two halves
 	for i in range(masks):
-		var c := Vector2(54 + i * 62, 60)
+		var c := o + Vector2(160 + i * 56, 58)
 		var halves := clampi(hud.health - i * 2, 0, 2)
-		draw_circle(c, 24.0, Color(0.95, 0.92, 0.85))
-		if halves >= 1:
-			draw_circle(c, 20.0, Color(0.15, 0.13, 0.22))
-		if halves == 1:
-			draw_rect(Rect2(c + Vector2(0, -21), Vector2(21, 42)), Color(0.95, 0.92, 0.85))
-		draw_arc(c, 24.0, 0.0, TAU, 24, ink, 3.0)
-	_draw_ink_and_rest(ink)
-
-
-func _draw_ink_and_rest(ink: Color) -> void:
-	# ink drops
-	var col: Color = WorldPhysics.KIND_COLORS[SeamManager.current_kind] if not SeamManager.allowed_kinds.is_empty() else Color(0.3, 0.3, 0.3)
-	var d_full := ArtLibrary.texture("UI/ink_full.png")
-	var d_empty := ArtLibrary.texture("UI/ink_empty.png")
+		_drop(c, 22.0, halves, Color(0.95, 0.93, 1.0), UIStyle.GOLD)
+	# ink: smaller drops in the colour of the chosen relation
+	var col: Color = WorldPhysics.KIND_COLORS[SeamManager.current_kind] if not SeamManager.allowed_kinds.is_empty() else Color(0.45, 0.45, 0.55)
 	for i in range(hud.ink_max):
-		var p := Vector2(60 + i * 46, 170)
-		var full := i >= hud.ink_used
-		if d_full != null and d_empty != null:
-			draw_texture_rect(d_full if full else d_empty, Rect2(p - Vector2(22, 24), Vector2(44, 44)), false, col if full else Color(1, 1, 1))
-			continue
-		var pts := PackedVector2Array([p + Vector2(0, -22), p + Vector2(14, 4), p + Vector2(0, 18), p + Vector2(-14, 4)])
-		draw_colored_polygon(pts, col if full else Color(0.85, 0.8, 0.7))
-		draw_polyline(pts + PackedVector2Array([pts[0]]), ink, 2.0)
-	# reading meter
-	var bar := Rect2(30, 200, 240, 14)
-	draw_rect(bar, Color(0.85, 0.8, 0.7))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * hud.read_ratio, bar.size.y)), Color(0.95, 0.8, 0.35) if hud.reading else Color(0.55, 0.5, 0.4))
-	draw_rect(bar, ink, false, 2.0)
-	# boss bar along the top edge
+		var c := o + Vector2(160 + i * 40, 116)
+		_drop(c, 15.0, 2 if i >= hud.ink_used else 0, col.lightened(0.15), Color(col, 0.9))
+	# reading meter: a thin gold quill line
+	var bar := Rect2(o + Vector2(148, 146), Vector2(w - 172, 10))
+	draw_rect(bar, Color(0.02, 0.02, 0.08, 0.8))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * hud.read_ratio, bar.size.y)), UIStyle.GOLD if hud.reading else Color(UIStyle.GOLD_DIM, 0.8))
+	draw_rect(bar, Color(UIStyle.GOLD, 0.6), false, 1.5)
+	# boss bar along the top centre
 	if hud.boss_ratio >= 0.0:
-		var w := size.x * 0.5
-		var r := Rect2((size.x - w) * 0.5, 74, w, 18)
-		draw_rect(r, Color(0.2, 0.15, 0.12, 0.6))
-		draw_rect(Rect2(r.position, Vector2(w * hud.boss_ratio, r.size.y)), Color(0.55, 0.1, 0.1))
-		for t in [0.6, 0.25]:
-			draw_line(Vector2(r.position.x + w * t, r.position.y - 4), Vector2(r.position.x + w * t, r.end.y + 4), Color(0.95, 0.9, 0.8), 3.0)
-		draw_rect(r, ink, false, 2.0)
-		draw_string(get_theme_default_font(), Vector2(r.position.x, r.position.y - 8), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, w, 26, ink)
+		var bw := size.x * 0.46
+		var r := Rect2((size.x - bw) * 0.5, o.y + 70, bw, 20)
+		draw_style_box(UIStyle.box(Color(0.03, 0.02, 0.08, 0.85), UIStyle.GOLD, 2, 10), r.grow(6))
+		draw_rect(Rect2(r.position, Vector2(bw * hud.boss_ratio, r.size.y)), Color(0.62, 0.12, 0.16))
+		draw_rect(Rect2(r.position, Vector2(bw * hud.boss_ratio, r.size.y * 0.35)), Color(0.9, 0.35, 0.3, 0.6))
+		for t in [0.6, 0.25]:   # phase marks
+			draw_line(Vector2(r.position.x + bw * t, r.position.y - 6), Vector2(r.position.x + bw * t, r.end.y + 6), UIStyle.GOLD, 3.0)
+		draw_string(get_theme_default_font(), Vector2(r.position.x, r.position.y - 14), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 30, UIStyle.GOLD)
 	if hud.reading:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.08))
+		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.07))
+
+
+## A drop shape: full (2), half (1) or empty (0), with a rim and a small shine.
+func _drop(c: Vector2, r: float, halves: int, fill: Color, rim: Color) -> void:
+	# round body plus a point on top; points run clockwise from the tip, no repeats
+	var pts := PackedVector2Array([c + Vector2(0, -r * 1.6)])
+	for k in range(1, 20):
+		var a := -PI / 2.0 + 0.55 + k * (TAU - 1.1) / 20.0
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	draw_colored_polygon(pts, Color(0.03, 0.03, 0.1, 0.9))
+	if halves == 2:
+		draw_colored_polygon(pts, fill)
+	elif halves == 1:   # the left half: tip, down the left side, back up the middle
+		var half := PackedVector2Array([c + Vector2(0, -r * 1.6), c + Vector2(0, r)])
+		for k in range(11, 20):
+			var a := -PI / 2.0 + 0.55 + k * (TAU - 1.1) / 20.0
+			half.append(c + Vector2(cos(a), sin(a)) * r)
+		draw_colored_polygon(half, fill)
+	var ring := pts.duplicate()
+	ring.append(pts[0])
+	draw_polyline(ring, rim, 2.5, true)
+	if halves > 0:
+		draw_circle(c + Vector2(-r * 0.35, -r * 0.2), r * 0.22, Color(1, 1, 1, 0.55))

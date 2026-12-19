@@ -21,31 +21,39 @@ var _title: Label
 var _kind_label: Label
 var _msg_time := 0.0
 var _pause_panel: PanelContainer
+var _main_page: VBoxContainer
+var _settings_page: VBoxContainer
+var _value_labels := {}   # setting key -> Label showing its value
 var _edit_done: Button
+var safe := Vector4(24, 18, 24, 18)   ## left, top, right, bottom margins kept clear (notches, corners)
 
 
 func _ready() -> void:
 	layer = 10
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	safe = UIStyle.safe_margins(get_viewport())
 	_draw_layer = HudDraw.new()
 	_draw_layer.hud = self
 	add_child(_draw_layer)
 	_title = _label(28, Vector2(0, 0))
-	_place(_title, Control.PRESET_CENTER_TOP, Vector2(-500, 18), Vector2(1000, 40))
+	_place(_title, Control.PRESET_CENTER_TOP, Vector2(-500, safe.y + 4), Vector2(1000, 40))
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_kind_label = _label(30, Vector2(30, 120))
+	_kind_label = _label(26, Vector2(safe.x + 24, safe.y + 200))
 	_message = _label(40, Vector2.ZERO)
 	_place(_message, Control.PRESET_CENTER, Vector2(-700, -300), Vector2(1400, 120))
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint = _label(24, Vector2.ZERO)
-	_place(_hint, Control.PRESET_CENTER_BOTTOM, Vector2(-560, -70), Vector2(1120, 60))
+	_place(_hint, Control.PRESET_CENTER_BOTTOM, Vector2(-520, -70 - safe.w), Vector2(1040, 60))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pause_btn := Button.new()
-	pause_btn.text = "| |"
+	pause_btn.text = "II"
 	pause_btn.add_theme_font_size_override("font_size", 34)
-	_place(pause_btn, Control.PRESET_TOP_RIGHT, Vector2(-120, 20), Vector2(96, 80))
+	pause_btn.add_theme_stylebox_override("normal", UIStyle.box(Color(UIStyle.INDIGO, 0.75), UIStyle.GOLD, 3, 40, Vector2(8, 4)))
+	pause_btn.add_theme_stylebox_override("pressed", UIStyle.box(Color(UIStyle.INDIGO_LIGHT, 0.9), UIStyle.GOLD, 3, 40, Vector2(8, 4)))
+	pause_btn.add_theme_stylebox_override("hover", UIStyle.box(Color(UIStyle.INDIGO_LIGHT, 0.8), UIStyle.GOLD, 3, 40, Vector2(8, 4)))
+	_place(pause_btn, Control.PRESET_TOP_RIGHT, Vector2(-92 - safe.z, safe.y + 8), Vector2(80, 80))
 	pause_btn.pressed.connect(toggle_pause)
 	add_child(pause_btn)
 	_build_pause_menu()
@@ -169,9 +177,7 @@ func _place(c: Control, preset: int, offset: Vector2, box: Vector2) -> void:
 
 func _label(font_size: int, pos: Vector2) -> Label:
 	var l := Label.new()
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", Color(0.12, 0.09, 0.07))
-	l.add_theme_color_override("font_outline_color", Color(0.98, 0.95, 0.88))
+	l.add_theme_font_size_override("font_size", font_size)   # colours come from UIStyle (pale on a dark outline)
 	l.add_theme_constant_override("outline_size", 8)
 	l.position = pos
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -184,7 +190,7 @@ func _on_kind(kind: int) -> void:
 		_kind_label.text = ""
 		return
 	_kind_label.text = "العلاقة: " + WorldPhysics.KIND_NAMES[kind]
-	_kind_label.add_theme_color_override("font_color", WorldPhysics.KIND_COLORS[kind].darkened(0.2))
+	_kind_label.add_theme_color_override("font_color", WorldPhysics.KIND_COLORS[kind].lightened(0.35))
 
 
 func show_message(text: String, seconds: float) -> void:
@@ -211,59 +217,126 @@ func toggle_pause() -> void:
 	var p := not get_tree().paused
 	get_tree().paused = p
 	_pause_panel.visible = p
+	if p:
+		_show_settings(false)
 
 
 func _build_pause_menu() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var h := minf(860.0, view.y - safe.y - safe.w - 60.0)
 	_pause_panel = PanelContainer.new()
-	_place(_pause_panel, Control.PRESET_CENTER, Vector2(-380, -440), Vector2(760, 880))
+	_place(_pause_panel, Control.PRESET_CENTER, Vector2(-400, -h * 0.5), Vector2(800, h))
 	_pause_panel.visible = false
-	var frame := ArtLibrary.texture("UI/panel.png")
-	if frame != null:
-		var sb := StyleBoxTexture.new()
-		sb.texture = frame
-		sb.texture_margin_left = 48
-		sb.texture_margin_right = 48
-		sb.texture_margin_top = 48
-		sb.texture_margin_bottom = 48
-		sb.content_margin_left = 30
-		sb.content_margin_right = 30
-		sb.content_margin_top = 24
-		sb.content_margin_bottom = 24
-		_pause_panel.add_theme_stylebox_override("panel", sb)
 	add_child(_pause_panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	_pause_panel.add_child(box)
-	var items := [
-		["متابعة", toggle_pause],
-		["الخريطة", _menu_map],
-		["العودة لآخر مدخل", _menu_restart],
-		["القائمة الرئيسية", _menu_rooms],
-		["أزرار أكبر", _change.bind("button_scale", 0.1, 0.6, 1.6)],
-		["أزرار أصغر", _change.bind("button_scale", -0.1, 0.6, 1.6)],
-		["شفافية أقل", _change.bind("button_opacity", 0.1, 0.15, 1.0)],
-		["شفافية أكثر", _change.bind("button_opacity", -0.1, 0.15, 1.0)],
-		["تعديل مواضع الأزرار", _start_edit],
-		["إعادة المواضع الافتراضية", _reset_layout],
-		["إظهار أو إخفاء التلميحات", _toggle_hints],
-		["إظهار أو إخفاء أزرار اللمس", _toggle_touch],
-		["الصوت أعلى", _change.bind("master_volume", 0.1, 0.0, 1.0)],
-		["الصوت أخفض", _change.bind("master_volume", -0.1, 0.0, 1.0)],
-	]
-	for it in items:
-		var b := Button.new()
-		b.text = String(it[0])
-		b.custom_minimum_size = Vector2(700, 56)
-		b.add_theme_font_size_override("font_size", 30)
-		b.pressed.connect(it[1] as Callable)
-		box.add_child(b)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 14)
+	_pause_panel.add_child(outer)
+	var head := Label.new()
+	head.text = "متوقف"
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	head.add_theme_font_size_override("font_size", 44)
+	head.add_theme_color_override("font_color", UIStyle.GOLD)
+	outer.add_child(head)
+	var rule := ColorRect.new()
+	rule.color = Color(UIStyle.GOLD, 0.6)
+	rule.custom_minimum_size = Vector2(0, 2)
+	outer.add_child(rule)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var pages := VBoxContainer.new()
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(pages)
+	_main_page = VBoxContainer.new()
+	_main_page.add_theme_constant_override("separation", 12)
+	pages.add_child(_main_page)
+	for it in [["متابعة", toggle_pause], ["الخريطة", _menu_map], ["العودة لآخر مدخل", _menu_restart],
+			["الإعدادات", _show_settings.bind(true)], ["القائمة الرئيسية", _menu_rooms]]:
+		_main_page.add_child(_menu_button(String(it[0]), it[1] as Callable, 64))
+	_settings_page = VBoxContainer.new()
+	_settings_page.add_theme_constant_override("separation", 10)
+	_settings_page.visible = false
+	pages.add_child(_settings_page)
+	_settings_page.add_child(_value_row("حجم الأزرار", "button_scale", 0.1, 0.6, 1.6, 1.0))
+	_settings_page.add_child(_value_row("وضوح الأزرار", "button_opacity", 0.1, 0.15, 1.0, 0.55))
+	_settings_page.add_child(_value_row("الصوت", "master_volume", 0.1, 0.0, 1.0, 1.0))
+	_settings_page.add_child(_toggle_row("الاهتزاز", "vibration", true))
+	_settings_page.add_child(_toggle_row("التلميحات", "show_hints", true))
+	_settings_page.add_child(_toggle_row("أزرار اللمس", "show_touch_controls", true))
+	_settings_page.add_child(_menu_button("تعديل مواضع الأزرار", _start_edit, 58))
+	_settings_page.add_child(_menu_button("إعادة المواضع الافتراضية", _reset_layout, 58))
+	_settings_page.add_child(_menu_button("رجوع", _show_settings.bind(false), 58))
 	_edit_done = Button.new()
 	_edit_done.text = "إنهاء التعديل"
 	_edit_done.add_theme_font_size_override("font_size", 34)
-	_place(_edit_done, Control.PRESET_CENTER_TOP, Vector2(-160, 150), Vector2(320, 80))
+	_place(_edit_done, Control.PRESET_CENTER_TOP, Vector2(-170, safe.y + 120), Vector2(340, 84))
 	_edit_done.visible = false
 	_edit_done.pressed.connect(_end_edit)
 	add_child(_edit_done)
+
+
+func _menu_button(text: String, action: Callable, height: float) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, height)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 32)
+	if action.is_valid():
+		b.pressed.connect(action)
+	return b
+
+
+## One settings line: name, then [-] value [+]. Big touch targets.
+func _value_row(title: String, key: String, step: float, lo: float, hi: float, dflt: float) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var name_l := Label.new()
+	name_l.text = title
+	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_l.add_theme_font_size_override("font_size", 30)
+	var minus := _menu_button("−", _step.bind(key, -step, lo, hi, dflt), 60)
+	minus.custom_minimum_size.x = 80
+	minus.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var val := Label.new()
+	val.custom_minimum_size = Vector2(110, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	val.add_theme_font_size_override("font_size", 30)
+	val.add_theme_color_override("font_color", UIStyle.GOLD)
+	_value_labels[key] = [val, dflt]
+	var plus := _menu_button("+", _step.bind(key, step, lo, hi, dflt), 60)
+	plus.custom_minimum_size.x = 80
+	plus.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for c in [name_l, minus, val, plus]:
+		row.add_child(c)
+	_refresh_value(key)
+	return row
+
+
+func _toggle_row(title: String, key: String, dflt: bool) -> Button:
+	var b := _menu_button("", Callable(), 58)
+	b.pressed.connect(func() -> void:
+		SettingsManager.set_value(key, not bool(SettingsManager.get_value(key, dflt)))
+		if key == "show_hints":
+			_hint.visible = bool(SettingsManager.get_value(key, dflt))
+		b.text = "%s: %s" % [title, "تشغيل" if bool(SettingsManager.get_value(key, dflt)) else "إيقاف"])
+	b.text = "%s: %s" % [title, "تشغيل" if bool(SettingsManager.get_value(key, dflt)) else "إيقاف"]
+	return b
+
+
+func _step(key: String, step: float, lo: float, hi: float, dflt: float) -> void:
+	SettingsManager.set_value(key, clampf(float(SettingsManager.get_value(key, dflt)) + step, lo, hi))
+	_refresh_value(key)
+
+
+func _refresh_value(key: String) -> void:
+	var entry: Array = _value_labels[key]
+	(entry[0] as Label).text = "%d%%" % int(round(float(SettingsManager.get_value(key, entry[1])) * 100.0))
+
+
+func _show_settings(on: bool) -> void:
+	_main_page.visible = not on
+	_settings_page.visible = on
 
 
 func _menu_restart() -> void:
@@ -284,20 +357,6 @@ func _menu_rooms() -> void:
 func _reset_layout() -> void:
 	if touch != null:
 		touch.reset_layout()
-
-
-func _toggle_touch() -> void:
-	SettingsManager.set_value("show_touch_controls", not bool(SettingsManager.get_value("show_touch_controls", true)))
-
-
-func _change(key: String, step: float, lo: float, hi: float) -> void:
-	SettingsManager.set_value(key, clampf(float(SettingsManager.get_value(key, 1.0)) + step, lo, hi))
-
-
-func _toggle_hints() -> void:
-	var on := not bool(SettingsManager.get_value("show_hints", true))
-	SettingsManager.set_value("show_hints", on)
-	_hint.visible = on
 
 
 func _start_edit() -> void:
