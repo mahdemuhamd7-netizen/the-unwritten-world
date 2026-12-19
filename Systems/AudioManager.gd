@@ -77,6 +77,8 @@ func play_music(music_name: String, keep_position := false) -> void:
 		return
 	st.loop = true
 	var pos := _music.get_playback_position() if (keep_position and _music.playing) else 0.0
+	if st.get_length() > 0.0:
+		pos = fmod(pos, st.get_length())   # a different track may be shorter
 	_music_name = music_name
 	if _music_tween != null:
 		_music_tween.kill()

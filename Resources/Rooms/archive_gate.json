@@ -1,0 +1,103 @@
+{
+ "id": "archive_gate",
+ "title": "بوابة الأرشيف",
+ "region": "archive",
+ "hint": "تحت المدينة، كل ما مُحي نزل هنا وغرق بالحبر.",
+ "size": [
+  24,
+  12
+ ],
+ "spawn": [
+  3,
+  9
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   24,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   6
+  ],
+  [
+   0,
+   9,
+   1,
+   3
+  ],
+  [
+   23,
+   0,
+   1,
+   6
+  ],
+  [
+   23,
+   9,
+   1,
+   3
+  ],
+  [
+   0,
+   9,
+   24,
+   3
+  ],
+  [
+   10,
+   7,
+   3,
+   2
+  ],
+  [
+   15,
+   5,
+   3,
+   1
+  ]
+ ],
+ "seams": [],
+ "pickups": [
+  {
+   "id": "line_archive_gate",
+   "type": "line",
+   "x": 16,
+   "y": 5
+  }
+ ],
+ "lecterns": [
+  {
+   "x": 4,
+   "y": 9
+  }
+ ],
+ "order": 11,
+ "links": [
+  {
+   "side": "left",
+   "at": 6,
+   "len": 3,
+   "to": "boss_calligrapher"
+  },
+  {
+   "side": "right",
+   "at": 6,
+   "len": 3,
+   "to": "archive_stacks",
+   "sealed": false
+  }
+ ],
+ "world_pos": [
+  208,
+  6
+ ]
+}

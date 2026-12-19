@@ -243,6 +243,86 @@ by_id["echo_tower"]["world_pos"] = [165, -15]
 link("enemies", "top", 18, 3, "echo_tower", {"requires": "inversion"})
 link("echo_tower", "bottom", 1, 3, "enemies")
 
+# ---------------------------------------------------------------- region 2: the Drowned Ink Archive
+# East of the Calligrapher's hall, through the door that opens when he falls. Everything the city
+# erased sank here. Same rules: floors of neighbouring openings line up; every room is checked by
+# tools/check_reach.py (walk and jump only, plus the seam routes listed in "reach_extra").
+A = "archive"
+archive = [
+    {"id": "archive_gate", "title": "بوابة الأرشيف", "region": A,
+     "hint": "تحت المدينة، كل ما مُحي نزل هنا وغرق بالحبر.",
+     "size": [24, 12], "spawn": [3, 9], "ink": 1, "types": ["continuity"],
+     "solids": box(24, 12) + [[0, 9, 24, 3], [10, 7, 3, 2], [15, 5, 3, 1]], "seams": [],
+     "pickups": [{"id": "line_archive_gate", "type": "line", "x": 16, "y": 5}],
+     "lecterns": [{"x": 4, "y": 9}]},
+    {"id": "archive_stacks", "title": "رفوف الأرشيف", "region": A,
+     "hint": "الرفوف سلالم لمن يعرف أين يضع قدمه. الصفحات الطائرة تتبع الضوء.",
+     "size": [34, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
+     "solids": box(34, 14) + [[0, 11, 34, 3], [6, 9, 3, 2], [11, 7, 3, 1], [16, 9, 3, 2], [21, 7, 3, 1], [26, 5, 8, 1]],
+     "seams": [], "enemies": [{"type": "moth", "x": 13, "y": 11}, {"type": "wisp", "x": 24, "y": 6}],
+     "pickups": [{"id": "shard_archive_stacks", "type": "heart_shard", "x": 31, "y": 11}]},
+    {"id": "ink_pools", "title": "برك الحبر", "region": A,
+     "hint": "الحبر الراكد يأكل من يسقط فيه. الجدار الذي عليه درز ليس جداراً بالضرورة.",
+     "size": [30, 12], "spawn": [2, 9], "ink": 1, "types": ["continuity"],
+     "solids": box(30, 12) + [[0, 9, 9, 3], [7, 6, 2, 3], [21, 9, 9, 3], [21, 6, 2, 3], [9, 11, 12, 1]],
+     "spikes": [[9, 10.5, 12, 0.5]],
+     "seams": [{"id": "A", "face": "left", "x": 7, "y": 6, "len": 3}, {"id": "B", "face": "right", "x": 22, "y": 6, "len": 3}],
+     "reach_extra": [[[6, 9], [23, 9]]]},
+    {"id": "inverted_reading", "title": "قاعة القراءة المقلوبة", "region": A,
+     "hint": "هنا كان النسّاخ يقرؤون من السقف. ما فوق المنصة لا يُبلغ إلا مقلوباً.",
+     "size": [28, 12], "spawn": [2, 9], "ink": 1, "types": ["inversion"],
+     "solids": box(28, 12) + [[0, 9, 28, 3], [0, 0, 28, 2], [12, 4, 5, 1]],
+     "seams": [{"id": "A", "face": "top", "x": 7, "y": 9, "len": 3}, {"id": "B", "face": "bottom", "x": 7, "y": 1, "len": 3}],
+     "anchors": [[14, 2, 1, 0.6]], "reach_extra": [[[8, 9], [14, 4]]],
+     "enemies": [{"type": "moth", "x": 21, "y": 9}],
+     "pickups": [{"id": "vessel_archive", "type": "ink_vessel", "x": 14, "y": 4}]},
+    {"id": "page_storm", "title": "عاصفة الصفحات", "region": A,
+     "hint": "صفحات ممزقة تبحث عن كاتب. اهزمها كلها ليُفتح الختم.",
+     "size": [30, 12], "spawn": [3, 9], "ink": 2, "types": ["continuity", "inversion"],
+     "solids": box(30, 12) + [[0, 9, 30, 3], [5, 7, 2, 2], [8, 5, 4, 1], [23, 7, 2, 2], [18, 5, 4, 1]],
+     "seams": [{"id": "F1", "face": "top", "x": 13, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 13, "y": 0, "len": 3}],
+     "enemies": [{"type": "wisp", "x": 10, "y": 4}, {"type": "wisp", "x": 20, "y": 4},
+                 {"type": "moth", "x": 15, "y": 9}, {"type": "wisp", "x": 25, "y": 6}],
+     "goal": [27, 7, 1, 2], "goal_requires_clear": True,
+     "lecterns": [{"x": 2, "y": 9}]},
+    {"id": "index_hall", "title": "قاعة الفهرس", "region": A,
+     "hint": "فهرس كل ما مُحي. فوق السقف برجٌ يحرس آخر السطور.",
+     "size": [36, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
+     "solids": box(36, 14) + [[0, 11, 36, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 4, 1], [19, 3, 3, 1],
+                              [22, 7, 3, 1], [27, 9, 3, 2]],
+     "seams": [], "enemies": [{"type": "wisp", "x": 25, "y": 5}],
+     "pickups": [{"id": "shard_index_hall", "type": "heart_shard", "x": 16, "y": 5}],
+     "lecterns": [{"x": 32, "y": 11}]},
+]
+for r in archive:
+    r["order"] = 0
+    rooms.append(r)
+    by_id[r["id"]] = r
+    r["links"] = []
+spire = dict(zigzag_shaft("archive_spire", "برج الفهرس", "في قمة البرج سطرٌ لم يغرق.", None),
+             region=A, pickups=[{"id": "line_archive_spire", "type": "line", "x": 3, "y": 4},
+                                {"id": "shard_archive_spire", "type": "heart_shard", "x": 9, "y": 10}])
+spire["links"] = []
+rooms.append(spire)
+by_id["archive_spire"] = spire
+
+boss = by_id["boss_calligrapher"]
+link("boss_calligrapher", "right", 4, 3, "archive_gate", {"sealed": True})
+CHAIN2 = [("archive_gate", 6, 6), ("archive_stacks", 8, 2), ("ink_pools", 6, 6), ("inverted_reading", 6, 6),
+          ("page_storm", 6, 6), ("index_hall", 8, None)]
+prev_id, p_exit, prev = "boss_calligrapher", 4, boss
+for rid, entry, exit_ in CHAIN2:
+    r = by_id[rid]
+    r["world_pos"] = [prev["world_pos"][0] + prev["size"][0], prev["world_pos"][1] + (p_exit + 3) - (entry + 3)]
+    link(rid, "left", entry, 3, prev_id)
+    if prev_id != "boss_calligrapher":
+        link(prev_id, "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+    prev_id, p_exit, prev = rid, exit_, r
+hall = by_id["index_hall"]
+spire["world_pos"] = [hall["world_pos"][0] + 19 - 1, hall["world_pos"][1] - 22]
+link("index_hall", "top", 19, 3, "archive_spire")
+link("archive_spire", "bottom", 1, 3, "index_hall")
+
 # check every opening lines up with its partner, tile for tile
 def world_tiles(room, l):
     (px, py), (W, H) = room["world_pos"], room["size"]

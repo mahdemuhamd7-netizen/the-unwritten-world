@@ -38,7 +38,13 @@
    29,
    0,
    1,
-   14
+   4
+  ],
+  [
+   29,
+   7,
+   1,
+   7
   ],
   [
    0,
@@ -188,6 +194,13 @@
    "at": 4,
    "len": 3,
    "to": "enemies"
+  },
+  {
+   "side": "right",
+   "at": 4,
+   "len": 3,
+   "to": "archive_gate",
+   "sealed": true
   }
  ],
  "world_pos": [

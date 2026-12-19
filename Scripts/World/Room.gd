@@ -34,6 +34,7 @@ func build(p_data: Dictionary) -> void:
 
 	_background()
 	art = RoomArt.new()
+	art.modulate = REGION_WALL.get(String(data.get("region", "city")), Color.WHITE)
 	add_child(art)
 	var solids_body := StaticBody2D.new()
 	solids_body.collision_layer = WorldPhysics.LAYER_WORLD
@@ -84,6 +85,11 @@ func build(p_data: Dictionary) -> void:
 			m.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - MarginMoth.HALF.y - 2.0)
 			add_child(m)
 			puzzle.register_enemy(m)
+		elif String(e["type"]) == "wisp":
+			var w := PageWisp.new()
+			w.position = Vector2(float(e["x"]) * T, float(e["y"]) * T)
+			add_child(w)
+			puzzle.register_enemy(w)
 	link_layer = LinkLayer.new()
 	add_child(link_layer)
 	dark_overlay = Polygon2D.new()
@@ -201,9 +207,17 @@ func _rect(r: Array) -> Rect2:
 	return Rect2(float(r[0]) * T, float(r[1]) * T, float(r[2]) * T, float(r[3]) * T)
 
 
+## Each region re-lights the painted city layers: the Drowned Ink Archive is the same city seen
+## through deep ink water, cold teal and darker, so the regions read apart at a glance.
+const REGION_TINT := {"city": Color.WHITE, "archive": Color(0.55, 0.78, 0.82)}
+const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.7, 0.86, 0.9)}
+var _tint := Color.WHITE
+
+
 ## Three painted layers of the City of Margins: far sky, page cliffs with houses, and hanging
 ## paper tags in front of the play layer. Falls back to drawn faint pages if the art is missing.
 func _background() -> void:
+	_tint = REGION_TINT.get(String(data.get("region", "city")), Color.WHITE)
 	var pb := ParallaxBackground.new()
 	pb.scroll_ignore_camera_zoom = true   # painted layers keep their size when the arena camera zooms out
 	add_child(pb)
@@ -281,6 +295,7 @@ func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> 
 	spr.texture = tex
 	spr.centered = false
 	spr.position = Vector2(0, y)
+	spr.modulate = _tint
 	layer.add_child(spr)
 	return layer
 

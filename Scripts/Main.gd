@@ -67,8 +67,9 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO) -> voi
 		return
 	current_id = room_id
 	GameState.current_room_id = room_id
-	if not data.has("boss"):
-		AudioManager.play_music("city_of_margins", true)   # the boss switches to his own music
+	if not data.has("boss"):   # the boss switches to his own music
+		var theme := "drowned_archive" if String(data.get("region", "city")) == "archive" else "city_of_margins"
+		AudioManager.play_music(theme, true)
 	room = Room.new()
 	add_child(room)
 	room.build(data)
@@ -206,6 +207,6 @@ func _on_room_completed(room_id: String) -> void:
 	GameState.mark_room_completed(room_id)
 	var data := RoomData.get_room(room_id)
 	if data.has("boss"):
-		EventBus.message.emit("انفتح ختم الانعكاس. ارجع إلى غرفة العث: فوقها برجٌ كان مقفلاً", 4.0)
+		EventBus.message.emit("انفتح ختم الانعكاس، وانفتح باب الأرشيف شرق القاعة", 4.0)
 	else:
 		EventBus.message.emit("انفكّ الختم. الطريق مفتوح", 2.0)
