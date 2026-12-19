@@ -107,8 +107,8 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, clampf(vel.x / 900.0, -0.35, 0.35), Vector2(face, 1.0))
 	# soft shadow of ink under the page
 	draw_circle(Vector2(0, 6), 30.0, Color(INK, 0.18))
-	for side in [-1.0, 1.0]:
-		var tip_y := -10.0 - flap * 30.0 * side * side
+	for side: float in [-1.0, 1.0]:
+		var tip_y: float = -10.0 - flap * 30.0 * side * side
 		var wing := PackedVector2Array([Vector2(0, -4), Vector2(side * 46, tip_y), Vector2(side * 40, tip_y + 20),
 			Vector2(side * 28, tip_y + 14), Vector2(side * 18, 14), Vector2(0, 12)])
 		draw_colored_polygon(wing, fill.darkened(0.08 if side < 0 else 0.0))
