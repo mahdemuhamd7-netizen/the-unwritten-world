@@ -74,6 +74,26 @@ jobs:
           git add -A && git commit -q -m "Screenshots for ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" screenshots
 
+      - name: Record trailer footage (commits tagged [trailer])
+        if: contains(github.event.head_commit.message, '[trailer]')
+        continue-on-error: true
+        run: |
+          apt-get install -y -qq ffmpeg > /dev/null 2>&1 || echo "no ffmpeg"
+          mkdir -p /tmp/movie
+          timeout 1500 xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-method gl_compatibility --rendering-driver opengl3 \
+            --resolution 1920x1080 --fixed-fps 30 --write-movie /tmp/movie/trailer.avi --path . res://Tests/TrailerCapture.tscn > trailer.log 2>&1 || true
+          grep -E "CLIP|TRAILER|SCRIPT ERROR" trailer.log | head -40
+          ls -la /tmp/movie
+          mkdir -p footage
+          cp trailer.log footage/
+          ffmpeg -v error -y -i /tmp/movie/trailer.avi -c:v libx264 -preset veryfast -crf 19 -pix_fmt yuv420p -c:a aac -b:a 160k footage/trailer.mp4 || true
+          ls -la footage
+          cd footage
+          git init -q -b trailer-footage
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A && git commit -q -m "Trailer footage for ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" trailer-footage
+
       - name: Fail on script errors
         run: |
           if grep -E "SCRIPT ERROR|Parse Error" import.log tests.log smoke.log; then
