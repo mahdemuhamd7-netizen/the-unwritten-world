@@ -19,6 +19,8 @@ var _message: Label
 var _hint: Label
 var _title: Label
 var _kind_label: Label
+var hurt_shake := 0.0   ## the head that just lost ink shakes for a moment
+var coin_pulse := 0.0   ## a short glow on the gold ink counter after a pickup
 var _msg_time := 0.0
 var _pause_panel: PanelContainer
 var _main_page: VBoxContainer
@@ -58,6 +60,8 @@ func _ready() -> void:
 	pause_btn.pressed.connect(toggle_pause)
 	add_child(pause_btn)
 	_build_pause_menu()
+	_build_shop()
+	EventBus.coins_changed.connect(func(_t: int) -> void: coin_pulse = 0.35)
 	EventBus.player_health_changed.connect(_on_health)
 	EventBus.ink_changed.connect(_on_ink)
 	EventBus.relation_type_changed.connect(_on_kind)
@@ -127,6 +131,8 @@ func _on_item(kind: String, title: String, text: String) -> void:
 
 
 func _on_health(c: int, m: int) -> void:
+	if c < health:
+		hurt_shake = 0.35
 	health = c
 	health_max = m
 
@@ -155,9 +161,9 @@ func _on_rejected(reason: String) -> void:
 func setup(data: Dictionary, player: PlayerController, p_touch: TouchControls) -> void:
 	room_data = data
 	touch = p_touch
-	_title.text = String(data.get("title", ""))
-	_hint.text = String(data.get("hint", ""))
-	_hint.visible = bool(SettingsManager.get_value("show_hints", true))
+	# a platformer tells nothing in words: no room names, no puzzle numbers, no hints on screen
+	_title.visible = false
+	_hint.visible = false
 	health = int(player.health.current * 2.0)
 	health_max = int(player.health.maximum * 2.0)
 	ink_used = SeamManager.player_ink_used()
@@ -202,6 +208,8 @@ func show_message(text: String, seconds: float) -> void:
 
 func _process(delta: float) -> void:
 	var real_dt := delta / maxf(Engine.time_scale, 0.01)
+	coin_pulse = maxf(coin_pulse - real_dt, 0.0)
+	hurt_shake = maxf(hurt_shake - real_dt, 0.0)
 	if _msg_time > 0.0:
 		_msg_time -= real_dt
 		_message.modulate.a = clampf(_msg_time / 0.5, 0.0, 1.0)
@@ -264,7 +272,6 @@ func _build_pause_menu() -> void:
 	_settings_page.add_child(_value_row("وضوح الأزرار", "button_opacity", 0.1, 0.15, 1.0, 0.55))
 	_settings_page.add_child(_value_row("الصوت", "master_volume", 0.1, 0.0, 1.0, 1.0))
 	_settings_page.add_child(_toggle_row("الاهتزاز", "vibration", true))
-	_settings_page.add_child(_toggle_row("التلميحات", "show_hints", true))
 	_settings_page.add_child(_toggle_row("أزرار اللمس", "show_touch_controls", true))
 	_settings_page.add_child(_menu_button("تعديل مواضع الأزرار", _start_edit, 58))
 	_settings_page.add_child(_menu_button("إعادة المواضع الافتراضية", _reset_layout, 58))
@@ -349,6 +356,82 @@ func _menu_restart() -> void:
 func _menu_map() -> void:
 	toggle_pause()
 	main.show_map()
+
+
+# --- the cartographer's shop ------------------------------------------------------------------
+var _shop_btn: Button
+var _shop_panel: PanelContainer
+var _shop_status: Label
+var _shop_buy: Button
+
+
+func _build_shop() -> void:
+	_shop_btn = Button.new()
+	_shop_btn.text = "تسوّق"
+	_shop_btn.add_theme_font_size_override("font_size", 34)
+	_place(_shop_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-130, -150 - safe.w), Vector2(260, 88))
+	_shop_btn.visible = false
+	_shop_btn.pressed.connect(_open_shop)
+	add_child(_shop_btn)
+	_shop_panel = PanelContainer.new()
+	_place(_shop_panel, Control.PRESET_CENTER, Vector2(-380, -260), Vector2(760, 520))
+	_shop_panel.visible = false
+	_shop_panel.draw.connect(func() -> void: UIStyle.ornate_frame(_shop_panel, Rect2(Vector2.ZERO, _shop_panel.size)))
+	add_child(_shop_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 18)
+	_shop_panel.add_child(box)
+	var head := Label.new()
+	head.text = "رسّامة الخرائط"
+	head.add_theme_font_size_override("font_size", 44)
+	head.add_theme_color_override("font_color", UIStyle.GOLD)
+	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(head)
+	var item := Label.new()
+	item.text = "خريطة العالم: ترسم كل مكان مشيته\nالسعر: %d حبر ذهبي" % GameState.MAP_PRICE
+	item.add_theme_font_size_override("font_size", 32)
+	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(item)
+	_shop_status = Label.new()
+	_shop_status.add_theme_font_size_override("font_size", 28)
+	_shop_status.add_theme_color_override("font_color", UIStyle.MUTED)
+	_shop_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_shop_status)
+	_shop_buy = _menu_button("اشترِ الخريطة", _buy_map, 92.0)
+	box.add_child(_shop_buy)
+	box.add_child(_menu_button("رجوع", _close_shop, 84.0))
+	EventBus.vendor_near.connect(func(near: bool) -> void: _shop_btn.visible = near and not _shop_panel.visible)
+
+
+func _refresh_shop() -> void:
+	if GameState.has_map:
+		_shop_status.text = "الخريطة صارت عندك"
+		_shop_buy.disabled = true
+	elif GameState.coins < GameState.MAP_PRICE:
+		_shop_status.text = "عندك %d. تحتاج %d" % [GameState.coins, GameState.MAP_PRICE]
+		_shop_buy.disabled = true
+	else:
+		_shop_status.text = "عندك %d" % GameState.coins
+		_shop_buy.disabled = false
+
+
+func _open_shop() -> void:
+	get_tree().paused = true
+	_shop_btn.visible = false
+	_refresh_shop()
+	_shop_panel.visible = true
+
+
+func _close_shop() -> void:
+	_shop_panel.visible = false
+	get_tree().paused = false
+	_shop_btn.visible = true
+
+
+func _buy_map() -> void:
+	if GameState.buy_map():
+		AudioManager.play("item_get")
+	_refresh_shop()
 
 
 func _menu_rooms() -> void:

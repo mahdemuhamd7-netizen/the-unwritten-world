@@ -5,7 +5,7 @@ extends Node2D
 
 const FOLDER := "Characters/Midad"
 const SCALE := 0.5 / ArtLibrary.K
-const FPS := {"idle": 8.0, "run": 16.0, "jump": 14.0, "fall": 10.0, "land": 20.0, "attack": 32.0, "attack_down": 24.0, "read": 6.0, "hurt": 16.0, "death": 12.0}
+const FPS := {"idle": 10.0, "run": 19.0, "jump": 18.0, "fall": 12.0, "land": 28.0, "attack": 31.0, "attack_down": 20.0, "read": 10.0, "hurt": 20.0, "death": 12.0}
 const ONE_SHOT := ["jump", "land", "attack", "attack_down", "hurt", "death"]
 
 var player: PlayerController
@@ -13,6 +13,7 @@ var _slash_t := 0.0
 var _slash_off := Vector2.ZERO
 var _slash_size := Vector2.ZERO
 var _slash_down := false
+var _slash_seed := 0
 var _time := 0.0
 var _anim := "idle"
 var _anim_time := 0.0
@@ -34,8 +35,12 @@ func _on_landed(_pos: Vector2, speed: float) -> void:
 		_squash = Vector2(1.0 + k, 1.0 - k)
 
 
+const SLASH_TIME := 0.26   ## the whole swing: wind-up, cut, follow-through (matches the 6 attack frames)
+
+
 func show_slash(offset: Vector2, size: Vector2, down: bool) -> void:
-	_slash_t = 0.12
+	_slash_t = SLASH_TIME
+	_slash_seed = randi()
 	_slash_off = offset
 	_slash_size = size
 	_slash_down = down
@@ -144,17 +149,52 @@ func _draw() -> void:
 	_draw_slash(flip)
 
 
+## The cut: a wide, flat crescent of wet ink with a gold edge, swept sideways in front of the hero
+## (downward for the pogo cut). It is drawn, not stamped: the edges wobble a little like a brush,
+## it grows along the swing, thins at both tips, and flicks a few drops off its end.
 func _draw_slash(flip: float) -> void:
-	if _slash_t > 0.0:
-		var a := _slash_t / 0.12
-		var r := Rect2(_slash_off - _slash_size * 0.5, _slash_size)
-		if _slash_down:
-			draw_arc(_slash_off, _slash_size.x * 0.5, 0.2, PI - 0.2, 16, Color(1.0, 0.78, 0.3, a * 0.55), 16.0)
-			draw_arc(_slash_off, _slash_size.x * 0.5, 0.2, PI - 0.2, 16, Color(1.0, 0.96, 0.8, a), 6.0)
-		else:
-			var start := -PI * 0.5 if flip > 0.0 else PI * 0.5
-			draw_arc(_slash_off - Vector2(30.0 * flip, 0.0), r.size.x * 0.55, start - 1.2 * flip, start + 1.2 * flip, 16, Color(1.0, 0.78, 0.3, a * 0.55), 16.0)
-			draw_arc(_slash_off - Vector2(30.0 * flip, 0.0), r.size.x * 0.55, start - 1.2 * flip, start + 1.2 * flip, 16, Color(1.0, 0.96, 0.8, a), 6.0)
+	if _slash_t <= 0.0:
+		return
+	var e := 1.0 - _slash_t / SLASH_TIME            # 0 at the press, 1 at the end of the swing
+	var p := clampf((e - 0.22) / 0.3, 0.0, 1.0)     # how much of the arc has been drawn
+	var fade := clampf((0.95 - e) / 0.35, 0.0, 1.0)
+	if p <= 0.0 or fade <= 0.0:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _slash_seed
+	var c := _slash_off - Vector2(70.0 * flip, 0.0) if not _slash_down else _slash_off - Vector2(0, 40)
+	var rot := 0.0 if not _slash_down else PI * 0.5 * flip
+	var rx := 150.0
+	var ry := 58.0 if not _slash_down else 70.0
+	var a0 := -1.35
+	var a1 := a0 + 2.7 * p
+	var n := 22
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for i in range(n + 1):
+		var t := float(i) / n
+		var a := lerpf(a0, a1, t)
+		var thick := maxf(sin(t * PI) * (0.55 + 0.45 * t), 0.06)   # thin at both tips, fullest past the middle
+		var wob := 1.0 + rng.randf_range(-0.04, 0.04)
+		var o := Vector2(cos(a) * rx * wob, sin(a) * ry * wob)
+		var inn := Vector2(cos(a) * (rx - 70.0 * thick), sin(a) * (ry - 34.0 * thick))
+		outer.append(c + (o * Vector2(flip, 1.0)).rotated(rot))
+		inner.append(c + (inn * Vector2(flip, 1.0)).rotated(rot))
+	var poly := outer.duplicate()
+	for i in range(inner.size() - 1, -1, -1):
+		poly.append(inner[i])
+	draw_colored_polygon(poly, Color(0.1, 0.09, 0.22, 0.55 * fade))           # wet ink body
+	# a brighter band along the leading (outer) edge, then a fine gold line on it
+	var band := outer.duplicate()
+	for i in range(outer.size() - 1, -1, -1):
+		band.append(outer[i].lerp(inner[i], 0.35))
+	draw_colored_polygon(band, Color(0.98, 0.84, 0.48, 0.55 * fade))
+	draw_polyline(outer, Color(1.0, 0.97, 0.86, 0.95 * fade), 3.0, true)
+	# drops flicked off the end of the stroke
+	var tip := outer[outer.size() - 1]
+	for i in range(4):
+		var d := Vector2(rng.randf_range(10, 46) * flip, rng.randf_range(-22, 22)).rotated(rot)
+		draw_circle(tip + d * (0.6 + e), rng.randf_range(2.5, 6.0), Color(0.1, 0.09, 0.22, 0.8 * fade))
 
 
 ## How far below the feet the ground is, along gravity (0 when standing; -1 if nothing within reach).

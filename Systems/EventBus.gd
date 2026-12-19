@@ -26,3 +26,5 @@ signal boss_defeated(boss_id: String)
 signal message(text: String, seconds: float)
 signal item_collected(kind: String, title: String, text: String)
 signal lectern_rested(position: Vector2)
+signal coins_changed(total: int)
+signal vendor_near(near: bool)        ## the hero stands by the cartographer

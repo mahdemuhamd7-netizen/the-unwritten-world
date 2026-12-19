@@ -38,7 +38,7 @@ func _on_body(b: Node) -> void:
 	p.spawn_point = p.global_position
 	EventBus.lectern_rested.emit(p.position)
 	AudioManager.play("goal", 0.8)
-	EventBus.message.emit("قرأت في المقرأ: استعدت عافيتك وحُفظت الرحلة", 2.5)
+	pass   # no words on screen: the world shows it
 
 
 func _draw() -> void:

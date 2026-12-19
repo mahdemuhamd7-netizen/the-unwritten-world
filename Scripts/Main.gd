@@ -108,6 +108,9 @@ func restart_room() -> void:
 func show_map() -> void:
 	if map_layer != null or room == null:
 		return
+	if not GameState.has_map:   # sold by the cartographer
+		EventBus.message.emit("ما عندك خريطة", 1.5)
+		return
 	get_tree().paused = true
 	map_layer = CanvasLayer.new()
 	map_layer.layer = 30
@@ -192,21 +195,17 @@ func _on_player_died() -> void:
 	if _busy:
 		return
 	_busy = true
-	EventBus.message.emit("تبدّد الحبر... تعود إلى آخر مدخل", 1.4)
+	pass   # no words on screen: the world shows it
 	await get_tree().create_timer(1.5, true, false, true).timeout
 	_busy = false
 	restart_room()
 
 
 func _on_boss_defeated(_boss_id: String) -> void:
+	GameState.add_coins(40)
 	await get_tree().create_timer(2.5, true, false, true).timeout
 	_on_room_completed(current_id)
 
 
 func _on_room_completed(room_id: String) -> void:
-	GameState.mark_room_completed(room_id)
-	var data := RoomData.get_room(room_id)
-	if data.has("boss"):
-		EventBus.message.emit("انفتح ختم الانعكاس، وانفتح باب الأرشيف شرق القاعة", 4.0)
-	else:
-		EventBus.message.emit("انفكّ الختم. الطريق مفتوح", 2.0)
+	GameState.mark_room_completed(room_id)   # the seal opening in the wall says it; no words

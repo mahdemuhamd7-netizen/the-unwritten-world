@@ -96,6 +96,14 @@
    "sealed": false
   }
  ],
+ "coins": [
+  {
+   "id": "gold_archive_gate",
+   "x": 11,
+   "y": 7,
+   "value": 8
+  }
+ ],
  "world_pos": [
   208,
   6

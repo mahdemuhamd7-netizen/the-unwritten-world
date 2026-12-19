@@ -342,25 +342,49 @@ def make_midad_v3():
     T = math.tau
     _clear("Characters/Midad")
     A = {}
-    A["idle"] = [dict(bob=-2.5 * (1 - math.cos(i / 8 * T)) / 2, head_dy=-1.2 * (1 - math.cos(i / 8 * T - 0.8)) / 2,
-                      arm=-0.55 + 0.04 * math.sin(i / 8 * T), swing=0.08 * math.sin(i / 8 * T), wave=i / 8 * T, wave_amp=0.6,
-                      eye=0.15 if i == 6 else 1.0) for i in range(8)]
-    A["run"] = [dict(lean=0.12, bob=-abs(math.sin(i / 10 * T)) * 8, head_dy=-abs(math.sin(i / 10 * T - 0.6)) * 4, head_dx=-2,
-                     swing=-1.0 + 0.45 * math.sin(i / 10 * T), arm=-0.25 + 0.3 * math.sin(i / 10 * T + 1), flow=1.0,
-                     wave=i / 10 * T * 2, wave_amp=1.4, stride=math.sin(i / 10 * T)) for i in range(10)]
-    A["jump"] = [dict(squash=0.88, swing=0.2, arm=-0.6, wave=0.0, tuck=0.3), dict(squash=1.08, swing=0.6, arm=-0.75, flow=0.6, wave=1.0, tuck=0.8),
-                 dict(squash=1.05, swing=0.45, arm=-0.8, flow=0.5, wave=2.0, tuck=1.0), dict(squash=1.02, swing=0.3, arm=-0.75, flow=0.4, wave=3.0, tuck=0.8)]
-    A["fall"] = [dict(squash=0.99, swing=-0.75 - 0.15 * math.sin(i / 3 * T), arm=-0.15, flow=1.4, wave=i / 3 * T * 2, wave_amp=1.8, tuck=0.4) for i in range(3)]
-    A["land"] = [dict(squash=0.84, swing=0.5, arm=-0.2, wave=0.5, wave_amp=1.5, tuck=0.3), dict(squash=0.93, swing=0.3, arm=-0.35, wave=1.5),
-                 dict(squash=0.98, swing=0.1, arm=-0.5, wave=2.5, wave_amp=0.6)]
-    # sword: wind up high behind the head, cut level forward, follow through low, settle
-    A["attack"] = [dict(arm=-2.4, blade=-2.3, lean=-0.08, flow=0.4, wave=0.0), dict(arm=0.1, blade=-0.1, lean=0.16, swing=0.5, flow=0.9, wave=1.0, wave_amp=1.6, stride=0.6),
-                   dict(arm=0.55, blade=0.6, lean=0.12, swing=0.35, flow=0.7, wave=2.0, wave_amp=1.3, stride=0.5), dict(arm=0.35, blade=1.0, lean=0.06, swing=0.15, flow=0.4, wave=3.0)]
-    A["attack_down"] = [dict(arm=1.2, blade=1.45, squash=1.0, swing=0.3, flow=0.5, tuck=0.6), dict(arm=1.65, blade=1.57, squash=0.97, swing=0.45, flow=0.7, tuck=0.8), dict(arm=1.75, blade=1.6, squash=0.96, swing=0.5, flow=0.8, tuck=0.8)]
-    A["read"] = [dict(eye=0.6, glow=True, arm=-0.9, bob=-1.5 * math.sin(i / 4 * T), wave=i / 4 * T, wave_amp=0.5) for i in range(4)]
-    A["hurt"] = [dict(hurt=True, lean=-0.22, arm=-1.7, swing=0.8, flow=1.2, wave=0.0, wave_amp=2.0),
-                 dict(hurt=False, lean=-0.16, arm=-1.4, swing=0.6, flow=1.0, wave=1.2, wave_amp=1.6),
-                 dict(hurt=True, lean=-0.1, arm=-1.0, swing=0.3, flow=0.6, wave=2.4)]
+    A["idle"] = [dict(bob=-2.5 * (1 - math.cos(i / 12 * T)) / 2, head_dy=-1.2 * (1 - math.cos(i / 12 * T - 0.8)) / 2,
+                      arm=-0.55 + 0.04 * math.sin(i / 12 * T), swing=0.08 * math.sin(i / 12 * T), wave=i / 12 * T, wave_amp=0.6,
+                      eye=0.15 if i == 9 else (0.6 if i in (8, 10) else 1.0)) for i in range(12)]
+    A["run"] = [dict(lean=0.12, bob=-abs(math.sin(i / 12 * T)) * 8, head_dy=-abs(math.sin(i / 12 * T - 0.6)) * 4, head_dx=-2,
+                     swing=-1.0 + 0.45 * math.sin(i / 12 * T), arm=-0.25 + 0.3 * math.sin(i / 12 * T + 1), flow=1.0,
+                     wave=i / 12 * T * 2, wave_amp=1.4, stride=math.sin(i / 12 * T)) for i in range(12)]
+    # jump: crouch, push off, rise with the cloak trailing, tuck at the top (6 frames)
+    A["jump"] = [dict(squash=0.86, swing=0.15, arm=-0.55, wave=0.0, tuck=0.2),
+                 dict(squash=0.94, swing=0.35, arm=-0.65, wave=0.5, tuck=0.4, flow=0.3),
+                 dict(squash=1.1, swing=0.6, arm=-0.75, flow=0.6, wave=1.0, tuck=0.8),
+                 dict(squash=1.07, swing=0.5, arm=-0.8, flow=0.55, wave=1.6, tuck=1.0),
+                 dict(squash=1.04, swing=0.4, arm=-0.78, flow=0.45, wave=2.3, tuck=0.95),
+                 dict(squash=1.01, swing=0.28, arm=-0.72, flow=0.4, wave=3.0, tuck=0.8)]
+    # fall: cloak and scarf lifted by the air, a slow flutter (6 frames)
+    A["fall"] = [dict(squash=0.99, swing=-0.75 - 0.15 * math.sin(i / 6 * T), arm=-0.15 + 0.05 * math.sin(i / 6 * T), flow=1.4,
+                      wave=i / 6 * T * 2, wave_amp=1.8, tuck=0.4) for i in range(6)]
+    # land: impact squash, rebound, settle (5 frames)
+    A["land"] = [dict(squash=0.8, swing=0.55, arm=-0.15, wave=0.5, wave_amp=1.6, tuck=0.3),
+                 dict(squash=0.88, swing=0.45, arm=-0.25, wave=1.0, wave_amp=1.4),
+                 dict(squash=1.03, swing=0.3, arm=-0.35, wave=1.5, wave_amp=1.0),
+                 dict(squash=0.99, swing=0.15, arm=-0.45, wave=2.2, wave_amp=0.8),
+                 dict(squash=1.0, swing=0.05, arm=-0.52, wave=2.8, wave_amp=0.6)]
+    # sword (8 frames): anticipation, deep wind-up behind the head, the cut level forward with a
+    # step, follow-through low, recover to guard
+    A["attack"] = [dict(arm=-1.6, blade=-1.4, lean=-0.02, flow=0.2, wave=0.0),
+                   dict(arm=-2.2, blade=-2.0, lean=-0.08, flow=0.3, wave=0.3, squash=0.98),
+                   dict(arm=-2.55, blade=-2.45, lean=-0.12, flow=0.4, wave=0.6, squash=0.96),
+                   dict(arm=-1.1, blade=-1.05, lean=0.08, swing=0.3, flow=0.8, wave=0.9, wave_amp=1.4, stride=0.35),
+                   dict(arm=0.1, blade=-0.05, lean=0.18, swing=0.55, flow=1.0, wave=1.3, wave_amp=1.7, stride=0.7, squash=1.02),
+                   dict(arm=0.55, blade=0.6, lean=0.15, swing=0.45, flow=0.8, wave=1.8, wave_amp=1.4, stride=0.55),
+                   dict(arm=0.5, blade=0.95, lean=0.08, swing=0.25, flow=0.5, wave=2.4, wave_amp=1.0, stride=0.3),
+                   dict(arm=-0.1, blade=0.6, lean=0.02, swing=0.1, flow=0.3, wave=3.0)]
+    A["attack_down"] = [dict(arm=0.6, blade=0.9, squash=1.02, swing=0.2, flow=0.4, tuck=0.4),
+                        dict(arm=1.2, blade=1.45, squash=1.0, swing=0.3, flow=0.5, tuck=0.6),
+                        dict(arm=1.65, blade=1.57, squash=0.97, swing=0.45, flow=0.7, tuck=0.8),
+                        dict(arm=1.75, blade=1.6, squash=0.96, swing=0.5, flow=0.8, tuck=0.8),
+                        dict(arm=1.5, blade=1.4, squash=0.99, swing=0.35, flow=0.6, tuck=0.6)]
+    A["read"] = [dict(eye=0.6, glow=True, arm=-0.9, bob=-1.5 * math.sin(i / 8 * T), wave=i / 8 * T, wave_amp=0.5) for i in range(8)]
+    A["hurt"] = [dict(hurt=True, lean=-0.24, arm=-1.8, swing=0.85, flow=1.3, wave=0.0, wave_amp=2.0, squash=0.95),
+                 dict(hurt=True, lean=-0.2, arm=-1.6, swing=0.75, flow=1.2, wave=0.6, wave_amp=1.8),
+                 dict(hurt=False, lean=-0.15, arm=-1.35, swing=0.6, flow=1.0, wave=1.2, wave_amp=1.6),
+                 dict(hurt=True, lean=-0.1, arm=-1.0, swing=0.35, flow=0.7, wave=1.8, wave_amp=1.2),
+                 dict(hurt=False, lean=-0.04, arm=-0.7, swing=0.15, flow=0.4, wave=2.4)]
     for name, poses in A.items():
         for i, q in enumerate(poses):
             v2.midad(q, 11 + i).save(f"Characters/Midad/{name}_{i}.png")

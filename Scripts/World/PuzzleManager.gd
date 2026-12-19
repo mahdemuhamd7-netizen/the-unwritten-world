@@ -33,14 +33,14 @@ func _on_enemy_gone() -> void:
 	if enemies_alive <= 0 and not completed:
 		EventBus.enemies_cleared.emit()
 		if goal_requires_clear:
-			EventBus.message.emit("هُزم الجميع. الطريق مفتوح.", 2.5)
+			pass   # no words on screen: the world shows it
 
 
 func reach_goal() -> void:
 	if completed:
 		return
 	if goal_requires_clear and enemies_alive > 0:
-		EventBus.message.emit("ما زال هنا عثٌّ حي", 1.5)
+		pass   # no words on screen: the world shows it
 		return
 	completed = true
 	AudioManager.play("goal")

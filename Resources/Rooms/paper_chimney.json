@@ -116,6 +116,14 @@
    "y": 10
   }
  ],
+ "coins": [
+  {
+   "id": "gold_chimney",
+   "x": 2,
+   "y": 8,
+   "value": 5
+  }
+ ],
  "links": [
   {
    "side": "bottom",

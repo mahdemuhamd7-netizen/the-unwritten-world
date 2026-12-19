@@ -164,13 +164,7 @@ func _seal_exit() -> void:
 			EventBus.room_completed.connect(_on_completed)
 		else:
 			art.gates.append(rect)
-			var hint_area := WorldObjects.area_for(rect.grow(T * 1.5), WorldPhysics.LAYER_PLAYER)
-			var shown := [false]
-			hint_area.body_entered.connect(func(b: Node) -> void:
-				if b is PlayerController and not shown[0]:
-					shown[0] = true
-					EventBus.message.emit("ختمٌ لا يفكّه إلا الانعكاس. ارجع حين تملكه", 2.5))
-			add_child(hint_area)
+			# no words: the gate's own colour says which relation opens it
 
 
 func _pickups() -> void:
@@ -181,6 +175,19 @@ func _pickups() -> void:
 		var item := ItemPickup.new()
 		item.setup(pid, String(pk.get("type", "line")), Vector2(float(pk["x"]) * T + T * 0.5, float(pk["y"]) * T - T * 0.75))
 		add_child(item)
+	for cn in data.get("coins", []):
+		var cid := String(cn["id"])
+		if GameState.collected.has(cid):
+			continue
+		var coin := InkCoin.new()
+		coin.pickup_id = cid
+		coin.value = int(cn.get("value", 5))
+		coin.position = Vector2(float(cn["x"]) * T + T * 0.5, float(cn["y"]) * T - 36.0)
+		add_child(coin)
+	for vd in data.get("vendors", []):
+		var v := Vendor.new()
+		v.setup(Vector2(float(vd["x"]) * T + T * 0.5, float(vd["y"]) * T))
+		add_child(v)
 	for lc in data.get("lecterns", []):
 		var l := Lectern.new()
 		l.setup(Vector2(float(lc["x"]) * T + T * 0.5, float(lc["y"]) * T))

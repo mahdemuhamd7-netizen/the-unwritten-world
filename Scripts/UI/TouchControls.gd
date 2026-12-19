@@ -80,6 +80,8 @@ func _button_at(pos: Vector2) -> String:
 	var best := ""
 	var best_d := INF
 	for btn in DEFAULTS.keys():
+		if btn == "map" and not GameState.has_map:
+			continue
 		var d := pos.distance_to(button_center(btn))
 		if d <= button_radius(btn) * 1.2 and d < best_d:   # the nearest button wins where two touch areas overlap
 			best = btn
@@ -222,6 +224,8 @@ func _draw() -> void:
 	draw_arc(knob, 46.0 * s, 0.0, TAU, 40, Color(GOLD, minf(1.0, alpha + 0.3) * ka), 4.0)
 	draw_circle(knob + Vector2(-12, -12) * s, 9.0 * s, Color(PALE, alpha * 0.5 * ka))
 	for btn in DEFAULTS.keys():
+		if btn == "map" and not GameState.has_map:
+			continue
 		var c := button_center(btn)
 		var pressed := _finger_button.values().has(btn)
 		var r := button_radius(btn) * (0.92 if pressed else 1.0)

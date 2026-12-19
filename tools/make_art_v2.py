@@ -222,15 +222,26 @@ def midad(pose, seed):
     ba = pose.get("blade", arm + 1.2)
     d = (math.cos(ba), math.sin(ba)); nx, ny = -d[1], d[0]
     marm = p.stroke_mask([sh, ((sh[0] + hand[0]) / 2, (sh[1] + hand[1]) / 2 + 4), hand], 7, 5)
-    tipb = (hand[0] + d[0] * 92, hand[1] + d[1] * 92)
+    # the quill-blade: a long single-edged blade with a slight curve toward its edge, a gold ink groove,
+    # a guard shaped like a pen nib, a gold pommel and a short saffron tassel that hangs with gravity
+    L = 90
     base = (hand[0] + d[0] * 9, hand[1] + d[1] * 9)
-    blade = p.mask([(base[0] + nx * 4.2, base[1] + ny * 4.2), (base[0] + d[0] * 70 + nx * 3.6, base[1] + d[1] * 70 + ny * 3.6), tipb,
-                    (base[0] + d[0] * 70 - nx * 3.6, base[1] + d[1] * 70 - ny * 3.6), (base[0] - nx * 4.2, base[1] - ny * 4.2)], smooth=False)
-    grip = p.stroke_mask([(hand[0] - d[0] * 12, hand[1] - d[1] * 12), base], 4.4, 4.4, smooth=False)
+    def along(t, off):   # point at fraction t of the blade, offset sideways; the spine bows a little
+        bow = math.sin(t * math.pi) * 5.0
+        return (base[0] + d[0] * L * t + nx * (off + bow), base[1] + d[1] * L * t + ny * (off + bow))
+    edge = [along(t / 10, -5.2 + 1.4 * t / 10) for t in range(0, 10)]
+    spine = [along(t / 10, 5.6 - 3.2 * t / 10) for t in range(9, -1, -1)]
+    tipb = along(1.0, -2.0)
+    blade = p.mask(edge + [tipb] + spine, smooth=False)
+    grip = p.stroke_mask([(hand[0] - d[0] * 14, hand[1] - d[1] * 14), base], 4.8, 4.8, smooth=False)
     gc = (hand[0] + d[0] * 8, hand[1] + d[1] * 8)
-    guard = p.mask([(gc[0] + nx * 11, gc[1] + ny * 11), (gc[0] + d[0] * 3, gc[1] + d[1] * 3), (gc[0] - nx * 11, gc[1] - ny * 11), (gc[0] - d[0] * 3, gc[1] - d[1] * 3)], smooth=False)
-    pommel = p.circle_mask((hand[0] - d[0] * 14, hand[1] - d[1] * 14), 3.2)
-    mq = np.clip(blade + grip + guard + pommel, 0, 1)
+    guard = p.mask([(gc[0] + nx * 15 - d[0] * 4, gc[1] + ny * 15 - d[1] * 4), (gc[0] + nx * 6 + d[0] * 5, gc[1] + ny * 6 + d[1] * 5),
+                    (gc[0] + d[0] * 7, gc[1] + d[1] * 7), (gc[0] - nx * 6 + d[0] * 5, gc[1] - ny * 6 + d[1] * 5),
+                    (gc[0] - nx * 15 - d[0] * 4, gc[1] - ny * 15 - d[1] * 4), (gc[0] - d[0] * 3, gc[1] - d[1] * 3)], smooth=False)
+    pc_ = (hand[0] - d[0] * 17, hand[1] - d[1] * 17)
+    pommel = p.circle_mask(pc_, 4.4)
+    tassel = p.stroke_mask([pc_, (pc_[0] - d[0] * 6 + 2, pc_[1] + 10), (pc_[0] - d[0] * 8 + 5 - swing * 4, pc_[1] + 22)], 3.2, 1.2)
+    mq = np.clip(blade + grip + guard + pommel + tassel, 0, 1)
     mv = np.zeros_like(mc)
     # --- silhouette outline first (one clean dark line around everything)
     union = np.clip(mc + mh + neck + marm + mq + legs + boots + scarf, 0, 1)
@@ -258,9 +269,16 @@ def midad(pose, seed):
     p.glow(p.circle_mask((hc[0] + 10, hc[1] - 2), 7.5 * max(eye, 0.3)), C("fff4d6"), 6, 0.55)   # the eye glows softly
     p.put(p.circle_mask((hc[0] + 10, hc[1] - 2), 7.5 * eye), WHITE)
     p.put(p.circle_mask((hc[0] + 12, hc[1] - 5), 2.2 * eye), C("ffffff"))
-    p.shaded(blade, C("e4e8f4"), C("8a92b0"), 60, C("ffffff"), 1.0, 4)
-    p.put(p.stroke_mask([base, (base[0] + d[0] * 66, base[1] + d[1] * 66)], 1.1, 0.5, smooth=False) * blade, C("b6bdd6"), 0.9)   # fuller
-    p.put(grip, C("2a1e3a")); p.shaded(guard, C("f0c25a"), C("a87418"), 40); p.shaded(pommel, C("f0c25a"), C("a87418"), 40)
+    p.shaded(blade, C("eef1fa"), C("7d86a6"), 60, C("ffffff"), 1.4, 5)
+    p.put(p.stroke_mask([along(t / 8, -4.4) for t in range(1, 9)], 1.3, 0.5) * blade, C("ffffff"), 0.95)          # bright cutting edge
+    p.put(p.stroke_mask([along(t / 10, 1.6) for t in range(1, 8)], 1.6, 0.6) * blade, C("e8b64a"), 0.95)       # gold ink groove
+    p.put(p.circle_mask(along(0.08, 1.6), 2.4), C("1a1530"))                                                      # ink drop where the groove starts
+    p.put(grip, C("2a1e3a"))
+    for k in range(3):   # gold wire binding on the grip
+        c = (hand[0] - d[0] * (10 - k * 5), hand[1] - d[1] * (10 - k * 5))
+        p.put(p.stroke_mask([(c[0] + nx * 4.6, c[1] + ny * 4.6), (c[0] - nx * 4.6, c[1] - ny * 4.6)], 1.2, 1.2, smooth=False), C("e8b64a"))
+    p.shaded(guard, C("f6cd68"), C("a87418"), 40, C("fff0c0"), 1.0, 4); p.shaded(pommel, C("f6cd68"), C("a87418"), 40)
+    p.shaded(tassel, C("f2bd4e"), C("b8781e"), 45)
     # evaporating ink motes behind him
     for i in range(int(4 + flow * 6)):
         c = R((50 - rnd.uniform(0, 30) - flow * 20, top + 70 + rnd.uniform(0, 140)))

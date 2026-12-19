@@ -160,11 +160,18 @@ rooms.append(dict(zigzag_shaft("echo_tower", "برج الصدى", "البرج ي
 
 # items and save points placed in the original rooms (see Docs/ArtDirection/ITEMS_DESIGN.md)
 PLACE = {
-    "paper_chimney": {"pickups": [{"id": "shard_chimney", "type": "heart_shard", "x": 9, "y": 10}]},
+    "paper_chimney": {"pickups": [{"id": "shard_chimney", "type": "heart_shard", "x": 9, "y": 10}],
+                      "coins": [{"id": "gold_chimney", "x": 2, "y": 8, "value": 5}]},
     "puzzle_2": {"pickups": [{"id": "shard_p2", "type": "heart_shard", "x": 18, "y": 6}]},
     "puzzle_4": {"pickups": [{"id": "seal_recurrence", "type": "seal_recurrence", "x": 7, "y": 14}]},
     "puzzle_5": {"pickups": [{"id": "shard_p5", "type": "heart_shard", "x": 18, "y": 8}]},
-    "movement": {"lecterns": [{"x": 3, "y": 10}]},
+    "movement": {"lecterns": [{"x": 3, "y": 10}], "coins": [{"id": "gold_movement", "x": 21, "y": 3, "value": 5}]},
+    "first_line_gallery": {"vendors": [{"x": 13, "y": 5}]},
+    "puzzle_1": {"coins": [{"id": "gold_puzzle_1", "x": 23, "y": 8, "value": 5}]},
+    "puzzle_3": {"coins": [{"id": "gold_puzzle_3", "x": 2, "y": 8, "value": 5}]},
+    "puzzle_4": {"coins": [{"id": "gold_puzzle_4", "x": 2, "y": 4, "value": 5}]},
+    "archive_gate": {"coins": [{"id": "gold_archive_gate", "x": 11, "y": 7, "value": 8}]},
+    "index_hall": {"coins": [{"id": "gold_index_hall", "x": 20, "y": 3, "value": 10}]},
     "enemies": {"lecterns": [{"x": 3, "y": 8}]},
 }
 for r in rooms:
@@ -305,6 +312,9 @@ spire = dict(zigzag_shaft("archive_spire", "برج الفهرس", "في قمة �
 spire["links"] = []
 rooms.append(spire)
 by_id["archive_spire"] = spire
+for r in archive + [spire]:
+    for key, items in PLACE.get(r["id"], {}).items():
+        r.setdefault(key, []).extend(items)
 
 boss = by_id["boss_calligrapher"]
 link("boss_calligrapher", "right", 4, 3, "archive_gate", {"sealed": True})

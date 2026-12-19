@@ -115,7 +115,7 @@ func _finish(world_pos: Vector2) -> void:
 	var target := SeamManager.seam_near(world_pos, PICK_RADIUS)
 	if target == drag_from:
 		if not SeamManager.scrape_at_seam(drag_from):
-			EventBus.message.emit("اسحب من هذا الدرز إلى درز آخر لتكتب علاقة", 2.0)
+			pass   # no words on screen: the world shows it
 	elif target != null:
 		SeamManager.write_link(drag_from, target, SeamManager.current_kind, "player")
 	drag_from = null

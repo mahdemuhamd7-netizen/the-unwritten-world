@@ -97,6 +97,14 @@
   1,
   2
  ],
+ "coins": [
+  {
+   "id": "gold_puzzle_3",
+   "x": 2,
+   "y": 8,
+   "value": 5
+  }
+ ],
  "links": [
   {
    "side": "left",

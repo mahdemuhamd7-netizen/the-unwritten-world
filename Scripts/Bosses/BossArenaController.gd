@@ -119,10 +119,10 @@ func on_phase(phase: int) -> void:
 			if s != null:
 				SeamManager.scrape_at_seam(s)
 				s.blocked = true
-		EventBus.message.emit("سقطت الرفوف وغطّت درزين", 2.0)
+		pass   # no words on screen: the world shows it
 	elif phase == 3:
 		room.dark_overlay.visible = true
-		EventBus.message.emit("انطفأ الضوء. اتبع الدروز وصوت الحبر.", 2.5)
+		pass   # no words on screen: the world shows it
 
 
 func _drop_shelf(rect: Rect2) -> void:
@@ -136,7 +136,7 @@ func inkwell_struck() -> void:
 	for l in boss_links.duplicate():
 		SeamManager.remove_link(l, "scraped")
 	boss_links.clear()
-	EventBus.message.emit("انسكبت المحبرة: لا يستطيع الكتابة 10 ثوانٍ", 2.5)
+	pass   # no words on screen: the world shows it
 
 
 func on_boss_dead() -> void:

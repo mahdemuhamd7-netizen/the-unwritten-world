@@ -123,6 +123,14 @@
    "y": 10
   }
  ],
+ "coins": [
+  {
+   "id": "gold_movement",
+   "x": 21,
+   "y": 3,
+   "value": 5
+  }
+ ],
  "links": [
   {
    "side": "right",

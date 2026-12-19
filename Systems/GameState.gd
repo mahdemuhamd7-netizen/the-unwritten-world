@@ -16,6 +16,25 @@ var has_quill := false           ## ريشة الهامش: +50% attack damage
 var visited_rooms: Array = []     ## rooms revealed on the world map
 var last_room := "movement"       ## where "continue" puts you
 var last_pos := Vector2.INF       ## player position in last_room (INF = its spawn point)
+var coins := 0                    ## الحبر الذهبي: dropped by enemies, found in caches, spent at the cartographer
+var has_map := false              ## bought from the cartographer; until then the map can't be opened
+
+const MAP_PRICE := 20
+
+
+func add_coins(n: int) -> void:
+	coins += n
+	EventBus.coins_changed.emit(coins)
+
+
+func buy_map() -> bool:
+	if has_map or coins < MAP_PRICE:
+		return false
+	coins -= MAP_PRICE
+	has_map = true
+	EventBus.coins_changed.emit(coins)
+	save_game()
+	return true
 
 
 func _ready() -> void:
@@ -66,6 +85,8 @@ func save_game() -> void:
 		"heart_shards": heart_shards,
 		"ink_vessels": ink_vessels,
 		"has_quill": has_quill,
+		"coins": coins,
+		"has_map": has_map,
 		"last_room": last_room,
 		"last_pos": [last_pos.x, last_pos.y] if last_pos != Vector2.INF else [],
 	})
@@ -122,6 +143,8 @@ func load_game() -> void:
 	heart_shards = int(d.get("heart_shards", 0))
 	ink_vessels = int(d.get("ink_vessels", 0))
 	has_quill = bool(d.get("has_quill", false))
+	coins = int(d.get("coins", 0))
+	has_map = bool(d.get("has_map", false))
 	last_room = String(d.get("last_room", "movement"))
 	var lp: Array = d.get("last_pos", [])
 	last_pos = Vector2(float(lp[0]), float(lp[1])) if lp.size() == 2 else Vector2.INF
@@ -141,6 +164,8 @@ func reset_progress() -> void:
 	heart_shards = 0
 	ink_vessels = 0
 	has_quill = false
+	coins = 0
+	has_map = false
 	last_room = "movement"
 	last_pos = Vector2.INF
 	save_game()

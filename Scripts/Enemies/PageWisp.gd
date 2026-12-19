@@ -91,6 +91,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 
 func _die() -> void:
 	state = S.DEAD
+	InkCoin.spill(get_parent(), position, 2)
 	defeated.emit()
 	AudioManager.play("scrape", 1.3)
 	var tw := create_tween()

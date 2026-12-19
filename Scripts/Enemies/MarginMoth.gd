@@ -232,7 +232,8 @@ func _die() -> void:
 	collision_layer = 0
 	if eaten >= 3:
 		SeamManager.grant_bonus_ink(20.0)
-		EventBus.message.emit("قطرة حبر مؤقتة لمدة 20 ثانية", 2.0)
+		pass   # no words on screen: the world shows it
+	InkCoin.spill(get_parent(), position, 3)
 	defeated.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "modulate:a", 0.0, 0.5)

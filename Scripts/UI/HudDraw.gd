@@ -29,21 +29,28 @@ func _draw() -> void:
 	var bc := pc + Vector2(-54, 58)
 	UIStyle.diamond(self, bc, 30.0, Color(0.04, 0.03, 0.1), UIStyle.GOLD, 2.5)
 	draw_string(get_theme_default_font(), bc + Vector2(-30, 11), str(ink_left), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, UIStyle.PALE)
-	# gauges
+	# health: one ink head per two points, shaped like the hero's own head (a glossy oil-black drop
+	# with a hooked tip). Full: glossy ink with a gold rim and a bright glint. Half: filled from the
+	# bottom up. Empty: a faint outline. A fresh loss shakes the last head for a moment.
 	var masks := int(ceil(hud.health_max / 2.0))
 	var gx := o.x + 200.0
 	var hl := clampf(150.0 + masks * 44.0, 300.0, size.x * 0.32)
-	UIStyle.gauge(self, Vector2(gx, o.y + 30), hl, 28.0, float(hud.health) / maxf(1.0, hud.health_max), Color(0.78, 0.13, 0.16), masks)
+	for i in range(masks):
+		var halves := clampi(hud.health - i * 2, 0, 2)
+		var hc := Vector2(gx + 26 + i * 54, o.y + 50)
+		if halves < 2 and i == int(hud.health / 2) and hud.hurt_shake > 0.0:
+			hc += Vector2(randf_range(-4, 4), randf_range(-3, 3))
+		_head_mask(hc, 21.0, halves, t + i * 0.4)
 	var col: Color = WorldPhysics.KIND_COLORS[SeamManager.current_kind] if not SeamManager.allowed_kinds.is_empty() else Color(0.35, 0.42, 0.75)
-	UIStyle.gauge(self, Vector2(gx + 6, o.y + 72), hl * 0.82, 20.0, float(ink_left) / maxf(1.0, hud.ink_max), col.lightened(0.1), hud.ink_max)
+	UIStyle.gauge(self, Vector2(gx + 6, o.y + 88), hl * 0.82, 18.0, float(ink_left) / maxf(1.0, hud.ink_max), col.lightened(0.1), hud.ink_max)
 	# reading meter: a thin gold quill line
 	var mx := gx + 12.0
 	var ml := hl * 0.6
-	draw_line(Vector2(mx, o.y + 106), Vector2(mx + ml, o.y + 106), Color(0.02, 0.02, 0.08, 0.8), 6.0)
-	draw_line(Vector2(mx, o.y + 106), Vector2(mx + ml * hud.read_ratio, o.y + 106), UIStyle.GOLD if hud.reading else UIStyle.GOLD_DIM, 4.0)
+	draw_line(Vector2(mx, o.y + 118), Vector2(mx + ml, o.y + 118), Color(0.02, 0.02, 0.08, 0.8), 6.0)
+	draw_line(Vector2(mx, o.y + 118), Vector2(mx + ml * hud.read_ratio, o.y + 118), UIStyle.GOLD if hud.reading else UIStyle.GOLD_DIM, 4.0)
 	# the three relations
 	for k in range(3):
-		var dc := Vector2(gx + 44 + k * 84, o.y + 158)
+		var dc := Vector2(gx + 44 + k * 84, o.y + 168)
 		var open := SeamManager.allowed_kinds.has(k)
 		var chosen := open and SeamManager.current_kind == k
 		var kc: Color = WorldPhysics.KIND_COLORS[k]
@@ -54,6 +61,12 @@ func _draw() -> void:
 		_kind_glyph(k, dc, kc.lightened(0.35) if open else Color(0.5, 0.48, 0.6, 0.6))
 		if chosen:
 			draw_string(get_theme_default_font(), dc + Vector2(-60, 56), WorldPhysics.KIND_NAMES[k], HORIZONTAL_ALIGNMENT_CENTER, 120, 22, UIStyle.PALE)
+	# golden ink: a gold drop and the count, under the portrait
+	var cc := Vector2(o.x + 40, o.y + 236)
+	if hud.coin_pulse > 0.0:
+		draw_circle(cc, 26.0 + 40.0 * hud.coin_pulse, Color(1.0, 0.8, 0.35, hud.coin_pulse))
+	_gold_drop(cc, 15.0)
+	draw_string(get_theme_default_font(), cc + Vector2(26, 12), str(GameState.coins), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, UIStyle.PALE)
 	# pause: a gold diamond in the top-right corner (the button itself is invisible and on top)
 	var pp := Vector2(size.x - hud.safe.z - 52, o.y + 48)
 	UIStyle.diamond(self, pp, 42.0, Color(0.05, 0.04, 0.13, 0.85), UIStyle.GOLD, 3.0)
@@ -71,6 +84,50 @@ func _draw() -> void:
 		draw_string(get_theme_default_font(), Vector2(bp.x, bp.y - 16), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 32, UIStyle.GOLD)
 	if hud.reading:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.07))
+
+
+## The outline of the hero's head: a round drop with a hooked tip leaning forward.
+func _head_points(c: Vector2, r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(20):
+		var a := -PI * 0.32 + i * (TAU - 0.95) / 19.0
+		pts.append(c + Vector2(cos(a), sin(a)) * r)
+	pts.append(c + Vector2(r * 0.85, -r * 1.75))   # the hook
+	return pts
+
+
+func _head_mask(c: Vector2, r: float, halves: int, t: float) -> void:
+	var pts := _head_points(c, r)
+	var rim := pts.duplicate()
+	rim.append(pts[0])
+	draw_colored_polygon(pts, Color(0.02, 0.02, 0.06, 0.55))
+	if halves == 2:
+		draw_colored_polygon(pts, Color(0.07, 0.06, 0.16))
+	elif halves == 1:   # the lower half holds ink
+		var low := PackedVector2Array()
+		for p in pts:
+			if p.y >= c.y:
+				low.append(p)
+		low.append(c + Vector2(-r, 0))
+		low.insert(0, c + Vector2(r, 0))
+		if low.size() >= 3:
+			draw_colored_polygon(low, Color(0.07, 0.06, 0.16))
+	if halves > 0:
+		draw_polyline(rim, UIStyle.GOLD, 2.5, true)
+		# oil gloss: a curved bright stroke and a small glint that slowly breathes
+		draw_arc(c, r * 0.68, PI * 1.08, PI * 1.45, 8, Color(0.75, 0.8, 1.0, 0.75), 3.0, true)
+		draw_circle(c + Vector2(r * 0.3, -r * 0.05), r * 0.2, Color(1.0, 0.97, 0.88, 0.75 + 0.25 * sin(t * 2.0)))
+	else:
+		draw_polyline(rim, Color(UIStyle.GOLD_DIM, 0.55), 2.0, true)
+
+
+func _gold_drop(c: Vector2, r: float) -> void:
+	var pts := _head_points(c, r)
+	draw_colored_polygon(pts, Color(0.93, 0.72, 0.25))
+	var rim := pts.duplicate()
+	rim.append(pts[0])
+	draw_polyline(rim, Color(0.35, 0.22, 0.05), 2.0, true)
+	draw_circle(c + Vector2(-r * 0.35, -r * 0.3), r * 0.28, Color(1.0, 0.97, 0.8, 0.9))
 
 
 ## The hero as he is in the character bible: a dark round ink head with a hooked tip, one glowing

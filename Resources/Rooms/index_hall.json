@@ -126,6 +126,14 @@
    "to": "archive_spire"
   }
  ],
+ "coins": [
+  {
+   "id": "gold_index_hall",
+   "x": 20,
+   "y": 3,
+   "value": 10
+  }
+ ],
  "world_pos": [
   354,
   -2
