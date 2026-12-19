@@ -125,13 +125,24 @@ jobs:
           name: TheUnwrittenWorld-apk
           path: build/android/*.apk
 
-      - name: Publish as a release (download it on the phone)
+      - name: Move the demo tag to this build
+        run: |
+          git config --global --add safe.directory "$PWD"
+          git tag -f demo
+          git push -f origin refs/tags/demo
+
+      - name: Publish the demo (one release, always the newest build)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: نسخة تجريبية ${{ github.run_number }}
-          prerelease: true
+          tag_name: demo
+          name: العالم غير المكتوب · نسخة تجريبية
+          prerelease: false
+          make_latest: true
+          overwrite_files: true
           files: build/android/*.apk
           body: |
-            نسخة أندرويد تجريبية بنيت تلقائياً من آخر تعديل.
-            حمّل ملف APK على جوالك وثبّته (فعّل التثبيت من مصادر غير معروفة).
+            نسخة أندرويد تجريبية من العالم غير المكتوب، تتحدث تلقائياً بكل تعديل (البناء رقم ${{ github.run_number }}).
+            حمّل الملف على جوالك وثبّته (فعّل التثبيت من مصادر غير معروفة).
+
+            The Unwritten World, Android demo, updated with every change (build ${{ github.run_number }}).
+            Download the APK on your phone and install it (allow installs from unknown sources).

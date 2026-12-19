@@ -8,9 +8,9 @@
 [شاهد المقطع التشويقي كاملاً (٣٦ ثانية)](Docs/Media/teaser.mp4)
 
 ## 📱 جرّب الديمو
-1. افتح [صفحة الإصدارات](https://github.com/mahdemuhamd7-netizen/the-unwritten-world/releases) من الجوال.
-2. حمّل ملف `TheUnwrittenWorld.apk` من أحدث نسخة.
-3. ثبّته، وإذا طلب منك فعّل التثبيت من مصادر غير معروفة.
+1. من الجوال اضغط هنا: **[تنزيل اللعبة](https://github.com/mahdemuhamd7-netizen/the-unwritten-world/releases/latest/download/TheUnwrittenWorld.apk)**. الرابط نفسه يجيب دايماً أحدث نسخة.
+2. افتح الملف وثبّته، وإذا طلب منك فعّل التثبيت من مصادر غير معروفة.
+3. إذا عندك نسخة قديمة وما رضى يثبّت، احذفها أول.
 
 **بالديمو:**
 - عالم واحد متصل من ١١ منطقة، بيه صعود من السقوف وممرات مخفية.
