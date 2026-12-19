@@ -31,6 +31,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)
 	center.add_child(box)
+	box.draw.connect(func() -> void: UIStyle.ornate_frame(box, Rect2(Vector2(-56, -40), box.size + Vector2(112, 80))))
 	var title := Label.new()
 	title.text = "THE UNWRITTEN WORLD"
 	title.add_theme_font_size_override("font_size", 86)
@@ -67,6 +68,12 @@ func _ready() -> void:
 	fresh.add_theme_font_size_override("font_size", 36)
 	fresh.pressed.connect(func() -> void: new_game.emit())
 	box.add_child(fresh)
+	# the first choice carries a gold diamond marker, as in the art direction's menu
+	var first: Button = box.get_child(4) as Button
+	if first != null:
+		first.draw.connect(func() -> void:
+			UIStyle.diamond(first, Vector2(48, first.size.y * 0.5), 20.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
+			UIStyle.bead(first, Vector2(48, first.size.y * 0.5), 7.0))
 	var explored := Label.new()
 	explored.text = "المناطق المكتشفة: %d من %d" % [GameState.visited_rooms.size(), RoomData.ROOMS.size()]
 	explored.add_theme_font_size_override("font_size", 26)

@@ -10,50 +10,98 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## The status plate (top-left, inside the safe area): an emblem of the hero's eye, a row of
-## health drops, a row of ink drops in the current relation's colour, and the reading meter.
-## The boss bar runs along the top centre. Indigo glass, gold trim, like the rest of the interface.
+## The status block (top-left, inside the safe area), after Docs/ArtDirection/ui_reference.png:
+## the hero's portrait in a gold diamond with the ink left in a small badge, a red health gauge,
+## an ink gauge in the colour of the chosen relation, the reading meter, and three diamonds for the
+## three relations (dim while still locked, glowing when chosen). The boss gauge runs along the top
+## centre and the pause button is a gold diamond in the top-right corner.
 func _draw() -> void:
 	var o := Vector2(hud.safe.x, hud.safe.y)
+	var t := Time.get_ticks_msec() / 1000.0
+	# portrait
+	var pc := o + Vector2(96, 96)
+	draw_circle(pc, 92.0, Color(0.02, 0.02, 0.07, 0.35))
+	UIStyle.diamond(self, pc, 88.0, Color(0.05, 0.04, 0.13, 0.94), UIStyle.GOLD, 3.5)
+	UIStyle.bead(self, pc + Vector2(0, -96), 8.0)
+	UIStyle.bead(self, pc + Vector2(96, 0), 6.0)
+	_hero_head(pc + Vector2(4, 8), 1.0, t)
+	var ink_left := maxi(0, hud.ink_max - hud.ink_used)
+	var bc := pc + Vector2(-54, 58)
+	UIStyle.diamond(self, bc, 30.0, Color(0.04, 0.03, 0.1), UIStyle.GOLD, 2.5)
+	draw_string(get_theme_default_font(), bc + Vector2(-30, 11), str(ink_left), HORIZONTAL_ALIGNMENT_CENTER, 60, 30, UIStyle.PALE)
+	# gauges
 	var masks := int(ceil(hud.health_max / 2.0))
-	var w := maxf(330.0, 150.0 + masks * 58.0)
-	var plate := Rect2(o, Vector2(w, 176))
-	draw_style_box(UIStyle.box(Color(UIStyle.INDIGO, 0.72), Color(UIStyle.GOLD, 0.85), 2, 28), plate)
-	# emblem: the hero's dark head with its single glowing eye, ringed in gold
-	var ec := o + Vector2(74, 88)
-	draw_circle(ec, 56.0, Color(0.05, 0.05, 0.13))
-	draw_arc(ec, 56.0, 0.0, TAU, 48, UIStyle.GOLD, 4.0)
-	draw_arc(ec, 46.0, PI * 0.9, PI * 1.7, 20, Color(UIStyle.GOLD, 0.45), 2.0)
-	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 400.0)
-	draw_circle(ec + Vector2(8, -4), 20.0 + pulse * 3.0, Color(1.0, 0.95, 0.8, 0.18))
-	draw_circle(ec + Vector2(8, -4), 14.0, Color(1.0, 0.97, 0.9))
-	# health: ink drops, each holds two halves
-	for i in range(masks):
-		var c := o + Vector2(160 + i * 56, 58)
-		var halves := clampi(hud.health - i * 2, 0, 2)
-		_drop(c, 22.0, halves, Color(0.95, 0.93, 1.0), UIStyle.GOLD)
-	# ink: smaller drops in the colour of the chosen relation
-	var col: Color = WorldPhysics.KIND_COLORS[SeamManager.current_kind] if not SeamManager.allowed_kinds.is_empty() else Color(0.45, 0.45, 0.55)
-	for i in range(hud.ink_max):
-		var c := o + Vector2(160 + i * 40, 116)
-		_drop(c, 15.0, 2 if i >= hud.ink_used else 0, col.lightened(0.15), Color(col, 0.9))
+	var gx := o.x + 200.0
+	var hl := clampf(150.0 + masks * 44.0, 300.0, size.x * 0.32)
+	UIStyle.gauge(self, Vector2(gx, o.y + 30), hl, 28.0, float(hud.health) / maxf(1.0, hud.health_max), Color(0.78, 0.13, 0.16), masks)
+	var col: Color = WorldPhysics.KIND_COLORS[SeamManager.current_kind] if not SeamManager.allowed_kinds.is_empty() else Color(0.35, 0.42, 0.75)
+	UIStyle.gauge(self, Vector2(gx + 6, o.y + 72), hl * 0.82, 20.0, float(ink_left) / maxf(1.0, hud.ink_max), col.lightened(0.1), hud.ink_max)
 	# reading meter: a thin gold quill line
-	var bar := Rect2(o + Vector2(148, 146), Vector2(w - 172, 10))
-	draw_rect(bar, Color(0.02, 0.02, 0.08, 0.8))
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * hud.read_ratio, bar.size.y)), UIStyle.GOLD if hud.reading else Color(UIStyle.GOLD_DIM, 0.8))
-	draw_rect(bar, Color(UIStyle.GOLD, 0.6), false, 1.5)
-	# boss bar along the top centre
+	var mx := gx + 12.0
+	var ml := hl * 0.6
+	draw_line(Vector2(mx, o.y + 106), Vector2(mx + ml, o.y + 106), Color(0.02, 0.02, 0.08, 0.8), 6.0)
+	draw_line(Vector2(mx, o.y + 106), Vector2(mx + ml * hud.read_ratio, o.y + 106), UIStyle.GOLD if hud.reading else UIStyle.GOLD_DIM, 4.0)
+	# the three relations
+	for k in range(3):
+		var dc := Vector2(gx + 44 + k * 84, o.y + 158)
+		var open := SeamManager.allowed_kinds.has(k)
+		var chosen := open and SeamManager.current_kind == k
+		var kc: Color = WorldPhysics.KIND_COLORS[k]
+		if chosen:
+			draw_circle(dc, 40.0 + 2.0 * sin(t * 3.0), Color(kc, 0.25))
+		UIStyle.diamond(self, dc, 32.0, Color(0.05, 0.04, 0.13, 0.94) if not chosen else Color(kc.darkened(0.55), 0.95),
+			UIStyle.GOLD if open else Color(UIStyle.GOLD_DIM, 0.5), 3.0 if chosen else 2.0)
+		_kind_glyph(k, dc, kc.lightened(0.35) if open else Color(0.5, 0.48, 0.6, 0.6))
+		if chosen:
+			draw_string(get_theme_default_font(), dc + Vector2(-60, 56), WorldPhysics.KIND_NAMES[k], HORIZONTAL_ALIGNMENT_CENTER, 120, 22, UIStyle.PALE)
+	# pause: a gold diamond in the top-right corner (the button itself is invisible and on top)
+	var pp := Vector2(size.x - hud.safe.z - 52, o.y + 48)
+	UIStyle.diamond(self, pp, 42.0, Color(0.05, 0.04, 0.13, 0.85), UIStyle.GOLD, 3.0)
+	draw_rect(Rect2(pp + Vector2(-11, -13), Vector2(7, 26)), UIStyle.PALE)
+	draw_rect(Rect2(pp + Vector2(4, -13), Vector2(7, 26)), UIStyle.PALE)
+	# boss gauge along the top centre
 	if hud.boss_ratio >= 0.0:
-		var bw := size.x * 0.46
-		var r := Rect2((size.x - bw) * 0.5, o.y + 70, bw, 20)
-		draw_style_box(UIStyle.box(Color(0.03, 0.02, 0.08, 0.85), UIStyle.GOLD, 2, 10), r.grow(6))
-		draw_rect(Rect2(r.position, Vector2(bw * hud.boss_ratio, r.size.y)), Color(0.62, 0.12, 0.16))
-		draw_rect(Rect2(r.position, Vector2(bw * hud.boss_ratio, r.size.y * 0.35)), Color(0.9, 0.35, 0.3, 0.6))
-		for t in [0.6, 0.25]:   # phase marks
-			draw_line(Vector2(r.position.x + bw * t, r.position.y - 6), Vector2(r.position.x + bw * t, r.end.y + 6), UIStyle.GOLD, 3.0)
-		draw_string(get_theme_default_font(), Vector2(r.position.x, r.position.y - 14), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 30, UIStyle.GOLD)
+		var bw := size.x * 0.42
+		var bp := Vector2((size.x - bw) * 0.5, o.y + 74)
+		UIStyle.gauge(self, bp, bw, 24.0, hud.boss_ratio, Color(0.62, 0.1, 0.18), 1)
+		for f in [0.6, 0.25]:   # phase marks
+			UIStyle.bead(self, bp + Vector2(bw * f, -4), 7.0)
+		UIStyle.diamond(self, bp + Vector2(-18, 12), 22.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
+		draw_circle(bp + Vector2(-18, 12), 6.0, Color(0.9, 0.3, 0.3))
+		draw_string(get_theme_default_font(), Vector2(bp.x, bp.y - 16), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 32, UIStyle.GOLD)
 	if hud.reading:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.07))
+
+
+## The hero as he is in the character bible: a dark round ink head with a hooked tip, one glowing
+## eye, an ivory hood-cloak at the shoulders and a gold thread.
+func _hero_head(c: Vector2, k: float, t: float) -> void:
+	var ivory := Color(0.93, 0.88, 0.76)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-46, 64) * k, c + Vector2(-30, 18) * k, c + Vector2(30, 18) * k,
+		c + Vector2(48, 64) * k, c + Vector2(0, 74) * k]), ivory)
+	draw_line(c + Vector2(-30, 30) * k, c + Vector2(30, 30) * k, UIStyle.GOLD, 4.0 * k, true)
+	draw_circle(c + Vector2(0, -2) * k, 36.0 * k, Color(0.08, 0.07, 0.15))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -34) * k, c + Vector2(10, -66) * k, c + Vector2(30, -62) * k,
+		c + Vector2(18, -54) * k, c + Vector2(14, -30) * k]), Color(0.08, 0.07, 0.15))
+	draw_arc(c + Vector2(0, -2) * k, 36.0 * k, PI * 1.05, PI * 1.45, 10, Color(0.35, 0.33, 0.55, 0.6), 3.0 * k, true)
+	var e := c + Vector2(12, -4) * k
+	draw_circle(e, (15.0 + 2.0 * sin(t * 2.5)) * k, Color(1.0, 0.92, 0.7, 0.22))
+	draw_circle(e, 8.0 * k, Color(1.0, 0.97, 0.88))
+
+
+## A small line glyph for each relation: a straight joined line (continuity), two opposed arrows
+## (inversion), a circling arrow (recurrence).
+func _kind_glyph(kind: int, c: Vector2, col: Color) -> void:
+	match kind:
+		0:
+			draw_line(c + Vector2(-14, 0), c + Vector2(14, 0), col, 4.0, true)
+			UIStyle.bead(self, c, 5.0, col)
+		1:
+			draw_polyline(PackedVector2Array([c + Vector2(-12, -2), c + Vector2(-6, -12), c + Vector2(0, -2)]), col, 3.5, true)
+			draw_polyline(PackedVector2Array([c + Vector2(0, 2), c + Vector2(6, 12), c + Vector2(12, 2)]), col, 3.5, true)
+		2:
+			draw_arc(c, 11.0, -PI * 0.2, PI * 1.5, 16, col, 3.5, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(9, -12), c + Vector2(15, -2), c + Vector2(4, -3)]), col)
 
 
 ## A drop shape: full (2), half (1) or empty (0), with a rim and a small shine.

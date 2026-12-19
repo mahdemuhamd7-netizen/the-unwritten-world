@@ -8,14 +8,17 @@ const STICK_R := 120.0
 ## Each button is placed from a screen corner ("br" bottom-right, "tr" top-right), in pixels at
 ## a 1080-pixel-high screen, inside the safe area. So the layout holds on every phone shape:
 ## 16:9, 20:9 and 21:9 phones, notches and rounded corners, and 4:3 tablets.
+## The right-hand cluster is a thumb arc around the jump button, the way most phone action games
+## lay it out: jump biggest in the corner, sword just left of it, reading above the sword, the
+## relation switch above jump. The map is a small diamond beside the pause diamond, top-right.
 const DEFAULTS := {
-	"jump": {"anchor": "br", "off": Vector2(-175, -175), "r": 100.0, "label": "قفز", "action": "jump"},
-	"attack": {"anchor": "br", "off": Vector2(-395, -125), "r": 80.0, "label": "سيف", "action": "attack"},
-	"read": {"anchor": "br", "off": Vector2(-345, -345), "r": 74.0, "label": "قراءة", "action": "read"},
-	"cycle": {"anchor": "br", "off": Vector2(-150, -400), "r": 56.0, "label": "نوع", "action": "cycle_type"},
-	"map": {"anchor": "tr", "off": Vector2(-210, 70), "r": 46.0, "label": "خريطة", "action": "map"},
+	"jump": {"anchor": "br", "off": Vector2(-165, -160), "r": 104.0, "label": "قفز", "action": "jump"},
+	"attack": {"anchor": "br", "off": Vector2(-385, -118), "r": 88.0, "label": "سيف", "action": "attack"},
+	"read": {"anchor": "br", "off": Vector2(-345, -335), "r": 74.0, "label": "قراءة", "action": "read"},
+	"cycle": {"anchor": "br", "off": Vector2(-150, -385), "r": 60.0, "label": "نوع", "action": "cycle_type"},
+	"map": {"anchor": "tr", "off": Vector2(-172, 48), "r": 44.0, "label": "", "action": "map"},
 }
-const LAYOUT_KEY := "layout_v2"   # saved offsets from each button's corner (the old fraction layout is ignored)
+const LAYOUT_KEY := "layout_v3"   # saved offsets from each button's corner (the old fraction layout is ignored)
 
 var editing := false
 var stick_finger := -1
@@ -231,12 +234,22 @@ func _draw() -> void:
 		var lit: bool = pressed or (btn == "read" and bool(SeamManager.reading))
 		if lit:
 			draw_circle(c, r + 14.0, Color(rim, 0.22))
-		draw_circle(c, r, Color(GLASS, minf(1.0, alpha + (0.25 if lit else 0.1))))
-		draw_arc(c, r, 0.0, TAU, 48, Color(rim, minf(1.0, alpha + 0.35)), 5.0 if not editing else 8.0)
-		draw_arc(c, r - 9.0, PI * 1.1, PI * 1.6, 12, Color(PALE, alpha * 0.35), 3.0)   # glass glint
+		var ra := minf(1.0, alpha + 0.35)
+		if btn == "map":   # a diamond, matching the pause diamond beside it
+			UIStyle.diamond(self, c, r, Color(GLASS, minf(1.0, alpha + 0.3)), Color(rim, ra), 3.0)
+		else:   # a glass disc, a gold rim with an outer hairline ring, and four gold studs
+			draw_circle(c, r, Color(GLASS, minf(1.0, alpha + (0.25 if lit else 0.1))))
+			draw_arc(c, r, 0.0, TAU, 48, Color(rim, ra), 4.0 if not editing else 8.0)
+			draw_arc(c, r + 7.0 * s, 0.0, TAU, 56, Color(rim, ra * 0.45), 1.5)
+			draw_arc(c, r - 10.0 * s, 0.0, TAU, 48, Color(rim, ra * 0.3), 1.5)
+			for q in range(4):
+				var ang := q * PI / 2.0 + PI / 4.0
+				UIStyle.bead(self, c + Vector2(cos(ang), sin(ang)) * (r + 1.0), 6.0 * s, Color(rim, ra))
+			draw_arc(c, r - 16.0 * s, PI * 1.1, PI * 1.6, 12, Color(PALE, alpha * 0.35), 3.0)   # glass glint
 		_glyph(btn, c, r, Color(rim.lerp(PALE, 0.5), minf(1.0, alpha + 0.45)))
 		var label: String = DEFAULTS[btn]["label"]
-		draw_string(font, c + Vector2(-r, r + 26.0 * s), label, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, int(20.0 * s), Color(PALE, minf(1.0, alpha + 0.2)))
+		if label != "":
+			draw_string(font, c + Vector2(-r, r + 26.0 * s), label, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, int(20.0 * s), Color(PALE, minf(1.0, alpha + 0.2)))
 	if editing:
 		draw_string(font, Vector2(0, size.y * 0.12), "اسحب الأزرار إلى المكان الذي يريحك، ثم اضغط إنهاء", HORIZONTAL_ALIGNMENT_CENTER, size.x, 36, PALE)
 

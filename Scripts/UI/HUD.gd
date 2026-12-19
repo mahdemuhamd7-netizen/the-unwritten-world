@@ -39,21 +39,22 @@ func _ready() -> void:
 	_place(_title, Control.PRESET_CENTER_TOP, Vector2(-500, safe.y + 4), Vector2(1000, 40))
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_kind_label = _label(26, Vector2(safe.x + 24, safe.y + 200))
+	_kind_label.visible = false   # the relation diamonds in the status block show this now
 	_message = _label(40, Vector2.ZERO)
 	_place(_message, Control.PRESET_CENTER, Vector2(-700, -300), Vector2(1400, 120))
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint = _label(24, Vector2.ZERO)
-	_place(_hint, Control.PRESET_CENTER_BOTTOM, Vector2(-520, -70 - safe.w), Vector2(1040, 60))
+	_place(_hint, Control.PRESET_CENTER_BOTTOM, Vector2(-450, -70 - safe.w), Vector2(900, 60))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var pause_btn := Button.new()
 	pause_btn.text = "II"
 	pause_btn.add_theme_font_size_override("font_size", 34)
-	pause_btn.add_theme_stylebox_override("normal", UIStyle.box(Color(UIStyle.INDIGO, 0.75), UIStyle.GOLD, 3, 40, Vector2(8, 4)))
-	pause_btn.add_theme_stylebox_override("pressed", UIStyle.box(Color(UIStyle.INDIGO_LIGHT, 0.9), UIStyle.GOLD, 3, 40, Vector2(8, 4)))
-	pause_btn.add_theme_stylebox_override("hover", UIStyle.box(Color(UIStyle.INDIGO_LIGHT, 0.8), UIStyle.GOLD, 3, 40, Vector2(8, 4)))
-	_place(pause_btn, Control.PRESET_TOP_RIGHT, Vector2(-92 - safe.z, safe.y + 8), Vector2(80, 80))
+	pause_btn.text = ""   # drawn as a gold diamond by HudDraw; the button is an invisible touch area
+	for st in ["normal", "pressed", "hover", "focus"]:
+		pause_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	_place(pause_btn, Control.PRESET_TOP_RIGHT, Vector2(-100 - safe.z, safe.y), Vector2(96, 96))
 	pause_btn.pressed.connect(toggle_pause)
 	add_child(pause_btn)
 	_build_pause_menu()
@@ -227,6 +228,7 @@ func _build_pause_menu() -> void:
 	_pause_panel = PanelContainer.new()
 	_place(_pause_panel, Control.PRESET_CENTER, Vector2(-400, -h * 0.5), Vector2(800, h))
 	_pause_panel.visible = false
+	_pause_panel.draw.connect(func() -> void: UIStyle.ornate_frame(_pause_panel, Rect2(Vector2.ZERO, _pause_panel.size)))
 	add_child(_pause_panel)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 14)
