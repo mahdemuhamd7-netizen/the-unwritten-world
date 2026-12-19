@@ -354,6 +354,47 @@ func _menu_restart() -> void:
 	main.restart_room()
 
 
+## A context button (rest at a lectern, shop at the cartographer): a dark pill with a gold edge, a
+## gold diamond holding a small drawing on the leading side, and a slow breathing glow.
+func _prompt_button(text: String, glyph: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", 36)
+	b.add_theme_color_override("font_color", UIStyle.PALE)
+	var pad := Vector2(30, 10)
+	var normal := UIStyle.box(Color(0.04, 0.035, 0.1, 0.92), UIStyle.GOLD, 2, 46, pad)
+	normal.content_margin_left = 92.0
+	var pressed := UIStyle.box(Color(0.2, 0.15, 0.32, 0.98), UIStyle.GOLD, 3, 46, pad)
+	pressed.content_margin_left = 92.0
+	for st in ["normal", "hover", "focus"]:
+		b.add_theme_stylebox_override(st, normal)
+	b.add_theme_stylebox_override("pressed", pressed)
+	b.draw.connect(func() -> void:
+		var tt := Time.get_ticks_msec() / 1000.0
+		var c := Vector2(48, b.size.y * 0.5)
+		b.draw_circle(c, 40.0 + 3.0 * sin(tt * 2.5), Color(1.0, 0.8, 0.4, 0.12 + 0.06 * sin(tt * 2.5)))
+		UIStyle.diamond(b, c, 32.0, Color(0.06, 0.05, 0.14), UIStyle.GOLD, 2.5)
+		if glyph == "candle":
+			b.draw_rect(Rect2(c + Vector2(-6, -4), Vector2(12, 18)), UIStyle.PALE)
+			var fl := 1.0 + 0.15 * sin(tt * 11.0)
+			b.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -20 * fl), c + Vector2(6, -8), c + Vector2(0, -4), c + Vector2(-6, -8)]), Color(1.0, 0.75, 0.3))
+			b.draw_circle(c + Vector2(0, -10), 10.0, Color(1.0, 0.85, 0.4, 0.3))
+		else:
+			b.draw_rect(Rect2(c + Vector2(-14, -9), Vector2(26, 18)), UIStyle.PALE)
+			b.draw_circle(c + Vector2(-14, 0), 9.0, UIStyle.PALE.darkened(0.1))
+			b.draw_arc(c + Vector2(-14, 0), 9.0, 0.0, TAU, 14, Color(0.08, 0.07, 0.15), 2.0, true)
+			b.draw_polyline(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(2, -3), c + Vector2(8, 2)]), Color(0.8, 0.25, 0.2), 2.0, true)
+		# gold beads at both ends of the pill
+		UIStyle.bead(b, Vector2(b.size.x - 4, b.size.y * 0.5), 6.0))
+	b.set_process(true)
+	var redraw := Timer.new()   # keeps the glow breathing
+	redraw.wait_time = 0.05
+	redraw.autostart = true
+	redraw.timeout.connect(b.queue_redraw)
+	b.add_child(redraw)
+	return b
+
+
 func _switch_language() -> void:
 	Lang.toggle()
 	_pause_panel.queue_free()
@@ -405,10 +446,8 @@ func _tick_say(dt: float) -> void:
 
 
 func _build_shop() -> void:
-	_shop_btn = Button.new()
-	_shop_btn.text = Lang.t("shop")
-	_shop_btn.add_theme_font_size_override("font_size", 34)
-	_place(_shop_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-130, -150 - safe.w), Vector2(260, 88))
+	_shop_btn = _prompt_button(Lang.t("shop"), "map")
+	_place(_shop_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -160 - safe.w), Vector2(320, 92))
 	_shop_btn.visible = false
 	_shop_btn.pressed.connect(_open_shop)
 	add_child(_shop_btn)
@@ -448,10 +487,8 @@ func _build_shop() -> void:
 	box.add_child(_shop_buy)
 	box.add_child(_menu_button(Lang.t("back"), _close_shop, 84.0))
 	EventBus.vendor_near.connect(func(near: bool) -> void: _shop_btn.visible = near and not _shop_panel.visible)
-	_rest_btn = Button.new()
-	_rest_btn.text = Lang.t("rest")
-	_rest_btn.add_theme_font_size_override("font_size", 34)
-	_place(_rest_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-130, -150 - safe.w), Vector2(260, 88))
+	_rest_btn = _prompt_button(Lang.t("rest"), "candle")
+	_place(_rest_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -160 - safe.w), Vector2(320, 92))
 	_rest_btn.visible = false
 	_rest_btn.pressed.connect(func() -> void:
 		if _lectern != null and is_instance_valid(_lectern) and _player != null:

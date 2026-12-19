@@ -15,7 +15,7 @@ func _run() -> void:
 	var main: Node = load("res://Scenes/Main.tscn").instantiate()
 	add_child(main)
 	await _frames(10)
-	main.call("_new_game")
+	main.call("_new_game", true)
 	await _frames(30)
 	var ids: Array = []
 	for r in RoomData.ROOMS:

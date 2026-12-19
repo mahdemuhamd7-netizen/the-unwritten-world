@@ -50,9 +50,21 @@ func show_menu() -> void:
 	AudioManager.play_music("city_of_margins")
 
 
-func _new_game() -> void:
+## A new journey opens with the story (IntroScene), then the first room. Tests pass skip_intro.
+func _new_game(skip_intro := false) -> void:
 	GameState.reset_progress()
-	enter_room("movement")
+	if skip_intro:
+		enter_room("movement")
+		return
+	_clear()
+	var layer := CanvasLayer.new()
+	layer.layer = 40
+	add_child(layer)
+	var intro := IntroScene.new()
+	layer.add_child(intro)
+	intro.finished.connect(func() -> void:
+		layer.queue_free()
+		enter_room("movement"))
 
 
 ## Builds [param room_id] and puts the player at [param pos] (room pixels; INF = the room's spawn
