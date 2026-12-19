@@ -80,11 +80,15 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	current_id = room_id
 	GameState.current_room_id = room_id
 	if not data.has("boss"):   # the boss switches to his own music
-		var theme: String = {"archive": "drowned_archive", "press": "lead_press"}.get(String(data.get("region", "city")), "city_of_margins")
+		var theme: String = RegionLook.MUSIC.get(String(data.get("region", "city")), "city_of_margins")
 		AudioManager.play_music(theme, true)
 	room = Room.new()
 	add_child(room)
 	room.build(data)
+	if GameState.lost_room == room_id and GameState.lost_coins > 0 and GameState.lost_pos != Vector2.INF:
+		var shade := InkShade.new()
+		shade.position = GameState.lost_pos
+		room.add_child(shade)
 	player = PlayerController.new()
 	var half := PlayerController.HALF
 	if pos == Vector2.INF:
@@ -208,7 +212,8 @@ func _on_player_died() -> void:
 	if _busy:
 		return
 	_busy = true
-	pass   # no words on screen: the world shows it
+	if player != null:
+		GameState.drop_coins_at(current_id, player.position)
 	await get_tree().create_timer(1.5, true, false, true).timeout
 	_busy = false
 	restart_room()

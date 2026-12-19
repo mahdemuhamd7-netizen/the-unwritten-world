@@ -42,3 +42,14 @@ lapis blue with gold and ivory, interlaced borders, and astrolabe rings. Owner a
 ## 2026-12-19 — Tools are a custom loadout; the game grows past 2 GB through high-resolution content
 Why: owner wants players to build their own play style, and a 2 GB+ game made of real high-resolution
 art, music and scenes (not filler). Owner approved: yes.
+
+## 2026-12-19 — owner's answers for regions 4–20
+- Order: skeleton of every region first (areas, enemies, painted layers, music), then abilities and
+  bosses region by region; improve animation and motion graphics across the game too.
+- World shape: a network that branches in every direction, with return gates after new abilities.
+- Colour: every region a completely different palette.
+- Enemies: three or more kinds per region.
+- Bosses: very hard (but every attack telegraphed).
+- Side characters: short written lines (Arabic + English) only when the player talks to them.
+- Endings: three (finish the book, erase it, secret ending after all original lines).
+- Death: golden ink stays where you fell; die again before reaching it and it is lost.

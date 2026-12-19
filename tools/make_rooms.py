@@ -397,10 +397,10 @@ press = [
      "hint": "الأوراق المطبوعة معلّقة لتجف. في الأعلى سطر لم يُطبع.",
      "size": [34, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
      "solids": box(34, 14) + [[0, 11, 34, 3], [6, 9, 3, 2], [11, 7, 3, 1], [16, 5, 3, 1], [21, 3, 4, 1],
-                              [26, 7, 3, 1], [30, 9, 4, 2]],
+                              [26, 7, 3, 1], [28, 9, 3, 2]],
      "seams": [], "enemies": [{"type": "wisp", "x": 14, "y": 4}, {"type": "letter", "x": 20, "y": 11}],
      "pickups": [{"id": "line_drying_lofts", "type": "line", "x": 22, "y": 3}],
-     "lecterns": [{"x": 31, "y": 9}]},
+     "lecterns": [{"x": 31, "y": 11}]},
 ]
 for r in press:
     r["order"] = 0
@@ -417,7 +417,7 @@ for r in press + [flue]:
     for key, items in PLACE.get(r["id"], {}).items():
         r.setdefault(key, []).extend(items)
 CHAIN3 = [("press_gate", 6, 6), ("type_foundry", 8, 8), ("gear_hall", 8, 3), ("composing_room", 6, 6),
-          ("press_floor", 6, 6), ("printing_line", 6, 6), ("drying_lofts", 8, None)]
+          ("press_floor", 6, 6), ("printing_line", 6, 6), ("drying_lofts", 8, 8)]
 prev_id, p_exit, prev = "index_hall", 8, hall
 for rid, entry, exit_ in CHAIN3:
     r = by_id[rid]
@@ -429,6 +429,160 @@ foundry = by_id["type_foundry"]
 flue["world_pos"] = [foundry["world_pos"][0] + 17 - 1, foundry["world_pos"][1] - 22]
 link("type_foundry", "top", 17, 3, "furnace_flue")
 link("furnace_flue", "bottom", 1, 3, "type_foundry")
+
+# ---------------------------------------------------------------- regions 4–20: one connected network
+# The main line runs east from the Lead Press; hubs on it (and at the ends of branches) have a hole
+# in the ceiling into a climbing shaft, and each shaft opens sideways into a branch region that
+# heads east or west a level higher. Every area is built from tested templates (the geometry of
+# rooms already proven by check_reach/check_climbs), dressed with its region's creatures and look.
+import random as _random
+
+def _mirror(room):
+    W = room["size"][0]
+    room["solids"] = [[W - x - w, y, w, h] for x, y, w, h in room["solids"]]
+    for key in ("pickups", "enemies", "coins", "lecterns", "vendors"):
+        for it in room.get(key, []):
+            it["x"] = W - it["x"]
+    room["spawn"] = [W - 1 - room["spawn"][0], room["spawn"][1]]
+    return room
+
+def T_gate(): return dict(size=[26, 12], spawn=[3, 9], solids=box(26, 12) + [[0, 9, 26, 3], [9, 7, 3, 2], [15, 5, 3, 1], [19, 7, 3, 2]],
+                          ground=[(21, 7), (13, 9)], air=[(15, 3)], lecterns=[{"x": 4, "y": 9}], rows=(6, 6))
+def T_hall(): return dict(size=[34, 14], spawn=[2, 11], solids=box(34, 14) + [[0, 11, 34, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 4, 1], [22, 7, 3, 1], [27, 9, 3, 2]],
+                          ground=[(13, 11), (25, 11)], air=[(19, 3), (8, 4)], shard=(16, 5), rows=(8, 8))
+def T_pit(): return dict(size=[34, 14], spawn=[3, 11], solids=box(34, 14) + [[0, 11, 10, 3], [24, 11, 10, 3], [10, 13, 14, 1], [12, 9, 3, 1], [17, 9, 3, 1], [21, 9, 2, 1], [27, 9, 3, 2], [24, 7, 2, 1], [20, 5, 3, 1]],
+                         spikes=[[10, 12.5, 14, 0.5]], ground=[(6, 11), (30, 11)], air=[(18, 5)], coin=(21, 5), rows=(8, 8))
+def T_climb(): return dict(size=[30, 14], spawn=[2, 11], solids=box(30, 14) + [[0, 11, 30, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 3, 1], [20, 6, 10, 1], [1, 5, 7, 1]],
+                           ground=[(13, 11)], air=[(22, 3)], shard=(2, 5), rows=(8, 3))
+def T_seam(): return dict(size=[30, 12], spawn=[2, 9], solids=box(30, 12) + [[0, 9, 9, 3], [7, 6, 2, 3], [21, 9, 9, 3], [21, 6, 2, 3], [9, 11, 12, 1]],
+                          spikes=[[9, 10.5, 12, 0.5]], seams=[{"id": "A", "face": "left", "x": 7, "y": 6, "len": 3}, {"id": "B", "face": "right", "x": 22, "y": 6, "len": 3}],
+                          reach_extra=[[[6, 9], [23, 9]]], ground=[(26, 9)], air=[(15, 4)], rows=(6, 6), types=["continuity"])
+def T_invert(): return dict(size=[28, 12], spawn=[2, 9], solids=box(28, 12) + [[0, 9, 28, 3], [0, 0, 28, 2], [13, 4, 5, 1]],
+                            seams=[{"id": "A", "face": "top", "x": 8, "y": 9, "len": 3}, {"id": "B", "face": "bottom", "x": 8, "y": 1, "len": 3}],
+                            anchors=[[15, 2, 1, 0.6]], reach_extra=[[[9, 9], [15, 4]]], ground=[(22, 9)], air=[], vessel=(15, 4), rows=(6, 6), types=["inversion"])
+def T_arena(): return dict(size=[32, 12], spawn=[3, 9], solids=box(32, 12) + [[0, 9, 32, 3], [6, 7, 2, 2], [9, 5, 4, 1], [24, 7, 2, 2], [19, 5, 4, 1]],
+                           seams=[{"id": "F1", "face": "top", "x": 14, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 14, "y": 0, "len": 3}],
+                           ground=[(12, 9), (18, 9), (26, 9)], air=[(16, 4), (10, 3)], goal=[29, 7, 1, 2], lecterns=[{"x": 2, "y": 9}],
+                           rows=(6, 6), types=["continuity", "inversion"], ink=2)
+def T_rest(): return dict(size=[34, 14], spawn=[2, 11], solids=box(34, 14) + [[0, 11, 34, 3], [6, 9, 3, 2], [11, 7, 3, 1], [16, 5, 3, 1], [21, 3, 4, 1], [26, 7, 3, 1], [28, 9, 3, 2]],
+                          ground=[(20, 11)], air=[(14, 4)], line=(22, 3), lecterns=[{"x": 31, "y": 11}], rows=(8, 8))
+def T_hub(): return dict(size=[36, 14], spawn=[2, 11], solids=box(36, 14) + [[0, 11, 36, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 4, 1], [19, 3, 3, 1], [22, 7, 3, 1], [27, 9, 3, 2]],
+                         ground=[(31, 11)], air=[(26, 4)], lecterns=[{"x": 32, "y": 11}], rows=(8, 8))
+
+TEMPLATES = {"gate": T_gate, "hall": T_hall, "pit": T_pit, "climb": T_climb, "seam": T_seam, "invert": T_invert,
+             "arena": T_arena, "rest": T_rest, "hub": T_hub}
+# slug, region key, Arabic name, creature kinds (walk/ground kinds first, flyers recognised by kind)
+REGION_LIST = [
+    ("garden", "garden", "حديقة الهوامش المزهرة", ["thorn_crawler", "bloom_spitter", "seed_moth"]),
+    ("tower", "tower", "البرج المقلوب", ["comma_guard", "sky_eye", "vane_bird"]),
+    ("bindery", "bindery", "مخيط الكعوب", ["stitch_spider", "needle_darter", "spool_roller"]),
+    ("ash", "ash", "فهرس الرماد", ["ash_heap", "char_page", "cinder_note"]),
+    ("glass", "glass", "محابر الزجاج", ["reflection_twin", "glass_hopper", "prism_mote"]),
+    ("footnote", "footnote", "كهوف الحواشي", ["footnote_mite", "asterisk_spinner", "dagger_bat"]),
+    ("seal", "seal", "خزائن الأختام", ["wax_golem", "key_crab", "seal_drop"]),
+    ("wind", "wind", "صومعة الريح", ["gust_page", "quill_hawk", "kite_scribe"]),
+    ("sea", "sea", "بحر الطِّرس", ["draft_crab", "bubble_reader", "ink_eel"]),
+    ("clock", "clock", "التقويم المسنّن", ["date_wheel", "tick_beetle", "pendulum_bob"]),
+    ("edge", "edge", "حافة الورقة", ["blank_one", "void_mouth", "tear_fly"]),
+    ("desk", "desk", "مكتب الكاتب", ["stray_stroke", "wax_drip", "blot_spitter"]),
+    ("concordance", "concordance", "الفهرس المفقود", ["index_hound", "dust_reader", "cross_ref"]),
+    ("gutter", "gutter", "مجرى الحبر المسكوب", ["spill_leech", "rain_drop", "gutter_gull"]),
+    ("calligraphy", "calligraphy", "حديقة الخط", ["reed_stalker", "dot_spitter", "knot_serpent"]),
+    ("theatre", "theatre", "مسرح الحكايات", ["puppet_player", "shadow_double", "curtain_bat"]),
+    ("draft", "draft", "المسودة الأولى", ["scribble", "eraser_crumb", "sketch_bird"]),
+]
+REGION_INFO = {slug: (key, name, kinds) for slug, key, name, kinds in REGION_LIST}
+FLYERS = {"seed_moth", "vane_bird", "cinder_note", "prism_mote", "dagger_bat", "kite_scribe", "ink_eel", "pendulum_bob",
+          "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird"}
+
+def make_area(slug, n, kind, rng, west):
+    key, name, kinds = REGION_INFO[slug]
+    t = TEMPLATES[kind]()
+    rid = f"{slug}_{n}"
+    room = {"id": rid, "order": 0, "title": f"{name} {n}", "region": key, "size": t["size"], "spawn": t["spawn"],
+            "ink": t.get("ink", 1), "types": t.get("types", ["continuity"]), "solids": t["solids"], "seams": t.get("seams", []),
+            "links": []}
+    for k in ("spikes", "anchors", "reach_extra", "goal", "lecterns"):
+        if k in t: room[k] = t[k]
+    if "goal" in t: room["goal_requires_clear"] = True
+    walkers = [k for k in kinds if k not in FLYERS]; flyers = [k for k in kinds if k in FLYERS]
+    en = [{"type": rng.choice(walkers), "x": x, "y": y} for x, y in t["ground"]]
+    en += [{"type": rng.choice(flyers or walkers), "x": x, "y": y} for x, y in t["air"]]
+    room["enemies"] = en
+    pk = []
+    if "shard" in t: pk.append({"id": f"shard_{rid}", "type": "heart_shard", "x": t["shard"][0], "y": t["shard"][1]})
+    if "vessel" in t: pk.append({"id": f"vessel_{rid}", "type": "ink_vessel", "x": t["vessel"][0], "y": t["vessel"][1]})
+    if "line" in t: pk.append({"id": f"line_{rid}", "type": "line", "x": t["line"][0], "y": t["line"][1]})
+    if pk: room["pickups"] = pk
+    if "coin" in t: room["coins"] = [{"id": f"gold_{rid}", "x": t["coin"][0], "y": t["coin"][1], "value": 12}]
+    left, right = t["rows"]
+    if west and kind in ("gate", "arena"):   # mirrored so the arena seal and the first rest face the way in
+        _mirror(room)
+    rooms.append(room); by_id[rid] = room
+    return rid, left, right
+
+def region_seq(slug, end_hub):
+    rng = _random.Random(slug)
+    middle = rng.sample(["hall", "pit", "climb", "seam", "invert"], 4)
+    return ["gate"] + middle + ["arena", "hub" if end_hub else "rest"], rng
+
+def chain(prev_id, p_exit, items, west):
+    """items: list of (rid, left_row, right_row). East: enter on the left; west: enter on the right."""
+    prev = by_id[prev_id]
+    for rid, left, right in items:
+        r = by_id[rid]
+        entry, exit_ = (right, left) if west else (left, right)
+        x = prev["world_pos"][0] - r["size"][0] if west else prev["world_pos"][0] + prev["size"][0]
+        r["world_pos"] = [x, prev["world_pos"][1] + p_exit - entry]
+        link(rid, "right" if west else "left", entry, 3, prev_id)
+        link(prev_id, "left" if west else "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+        prev_id, p_exit, prev = rid, exit_, r
+    return prev_id, p_exit
+
+def build_region(slug, prev_id, p_exit, west, end_hub=False):
+    kinds, rng = region_seq(slug, end_hub)
+    items = [make_area(slug, i + 1, k, rng, west) for i, k in enumerate(kinds)]
+    return chain(prev_id, p_exit, items, west), items[-1][0]
+
+def shaft_up(hub_id, rid, region, west_exit):
+    """A climbing shaft above a hub's ceiling hole (x 19..21), opening sideways at its top."""
+    s = zigzag_shaft(rid, "", "", None)
+    s["region"] = region; s["links"] = []; s["title"] = rid
+    if not west_exit:
+        _mirror(s)
+    rooms.append(s); by_id[rid] = s
+    hub = by_id[hub_id]
+    bottom_at = 1 if west_exit else 8
+    s["world_pos"] = [hub["world_pos"][0] + 19 - bottom_at, hub["world_pos"][1] - s["size"][1]]
+    link(hub_id, "top", 19, 3, rid)
+    link(rid, "bottom", bottom_at, 3, hub_id)
+    return rid
+
+def branch(hub_id, slug, west, end_hub=False):
+    key = REGION_INFO[slug][0]
+    sid = shaft_up(hub_id, f"{slug}_shaft", key, west)
+    (last, _), last_id = build_region(slug, sid, 1, west, end_hub)
+    return last_id
+
+# the main line east of the Press; Ash, Seal and Concordance end in a climbing hub
+(last, ex), ash_hub = build_region("ash", "drying_lofts", 8, False, end_hub=True)
+(last, ex), seal_hub = build_region("seal", last, ex, False, end_hub=True)
+(last, ex), _ = build_region("clock", last, ex, False)
+(last, ex), conc_hub = build_region("concordance", last, ex, False, end_hub=True)
+(last, ex), _ = build_region("theatre", last, ex, False)
+(last, ex), _ = build_region("draft", last, ex, False)
+# branches: each climbs from a hub and runs a level higher, some of them ending in a hub again
+h = branch(ash_hub, "garden", True, end_hub=True)      # west, above the Press and the Archive
+h = branch(h, "wind", True, end_hub=True)               # further west and higher
+h = branch(h, "bindery", False, end_hub=True)           # back east, higher still
+branch(h, "footnote", False)
+h = branch(seal_hub, "tower", False, end_hub=True)      # east above the Seal Vaults
+h = branch(h, "glass", False, end_hub=True)
+h = branch(h, "edge", True, end_hub=True)               # turns back west
+branch(h, "gutter", False)
+h = branch(conc_hub, "sea", False, end_hub=True)        # east above the Concordance
+h = branch(h, "calligraphy", False, end_hub=True)
+branch(h, "desk", True)
 
 # check every opening lines up with its partner, tile for tile
 def world_tiles(room, l):

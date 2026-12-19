@@ -34,7 +34,10 @@ func build(p_data: Dictionary) -> void:
 
 	_background()
 	art = RoomArt.new()
-	art.modulate = REGION_WALL.get(String(data.get("region", "city")), Color.WHITE)
+	var region := String(data.get("region", "city"))
+	art.wall_folder = RegionLook.ART.get(region, "")
+	if region == "city" or not ResourceLoader.exists("res://Assets/Art/Environment/%s/wall_tile.png" % art.wall_folder):
+		art.modulate = RegionLook.WALL.get(region, Color.WHITE)   # no own material: tint the city stone
 	add_child(art)
 	var solids_body := StaticBody2D.new()
 	solids_body.collision_layer = WorldPhysics.LAYER_WORLD
@@ -90,6 +93,12 @@ func build(p_data: Dictionary) -> void:
 			lt.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - LeadLetter.HALF.y - 2.0)
 			add_child(lt)
 			puzzle.register_enemy(lt)
+		elif Creature.KINDS.has(String(e["type"])):
+			var cr := Creature.new()
+			cr.setup(String(e["type"]))
+			cr.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - (0.0 if cr.flies() else Creature.HALF.y + 2.0))
+			add_child(cr)
+			puzzle.register_enemy(cr)
 		elif String(e["type"]) == "wisp":
 			var w := PageWisp.new()
 			w.position = Vector2(float(e["x"]) * T, float(e["y"]) * T)
@@ -275,8 +284,6 @@ func _art_scale(tex: Texture2D) -> float:
 ## through deep ink water, cold teal and darker, so the regions read apart at a glance.
 const REGION_TINT := {"city": Color.WHITE, "archive": Color.WHITE, "press": Color.WHITE}
 ## Regions with their own painted layers (Assets/Art/Environment/<folder>); others use the city's.
-const REGION_ART := {"city": "CityOfMargins", "archive": "DrownedArchive", "press": "LeadPress"}
-const REGION_WALL := {"city": Color.WHITE, "archive": Color(0.52, 0.78, 0.84), "press": Color(0.92, 0.66, 0.52)}
 var _tint := Color.WHITE
 
 
@@ -287,7 +294,7 @@ func _background() -> void:
 	var pb := ParallaxBackground.new()
 	pb.scroll_ignore_camera_zoom = true   # painted layers keep their size when the arena camera zooms out
 	add_child(pb)
-	var folder: String = REGION_ART.get(String(data.get("region", "city")), "CityOfMargins")
+	var folder: String = RegionLook.ART.get(String(data.get("region", "city")), "CityOfMargins")
 	if ArtLibrary.texture("Environment/%s/bg_far.png" % folder) == null:
 		folder = "CityOfMargins"
 	var far_tex := ArtLibrary.texture("Environment/%s/bg_far.png" % folder)

@@ -12,6 +12,7 @@ var flash := 0.0
 
 
 func _ready() -> void:
+	InkMaterial.apply(self)   # painterly texture on the body
 	z_index = 40
 	telegraphs = TelegraphLayer.new()
 	telegraphs.boss = boss

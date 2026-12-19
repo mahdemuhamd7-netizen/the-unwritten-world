@@ -191,4 +191,7 @@ def near_layer():
 
 if __name__ == "__main__":
     far_layer(); mid_layer(); near_layer()
+    from make_textures import texture_layer, ROOT
+    for layer, s in (("bg_far", 0.6), ("bg_mid", 1.0), ("bg_near", 0.8)):
+        texture_layer(f"{ROOT}/DrownedArchive/{layer}.png", s)
     print("archive layers done")

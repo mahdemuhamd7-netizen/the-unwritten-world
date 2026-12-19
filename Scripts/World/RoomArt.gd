@@ -14,6 +14,7 @@ var _opening := false
 var _t := 0.0
 
 
+var wall_folder := ""   ## region folder with its own wall material (Assets/Art/Environment/<folder>/wall_tile.png)
 var _wall: Texture2D
 var _edge: Texture2D
 
@@ -21,7 +22,10 @@ var _edge: Texture2D
 func _ready() -> void:
 	z_index = 0
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	_wall = ArtLibrary.texture("Environment/wall_tile.png")
+	if wall_folder != "":
+		_wall = ArtLibrary.texture("Environment/%s/wall_tile.png" % wall_folder)
+	if _wall == null:
+		_wall = ArtLibrary.texture("Environment/wall_tile.png")
 	_edge = ArtLibrary.texture("Environment/surface_edge.png")
 
 

@@ -1,0 +1,117 @@
+{
+ "id": "concordance_1",
+ "order": 93,
+ "title": "الفهرس المفقود 1",
+ "region": "concordance",
+ "size": [
+  26,
+  12
+ ],
+ "spawn": [
+  3,
+  9
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   26,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   6
+  ],
+  [
+   0,
+   9,
+   1,
+   3
+  ],
+  [
+   25,
+   0,
+   1,
+   6
+  ],
+  [
+   25,
+   9,
+   1,
+   3
+  ],
+  [
+   0,
+   9,
+   26,
+   3
+  ],
+  [
+   9,
+   7,
+   3,
+   2
+  ],
+  [
+   15,
+   5,
+   3,
+   1
+  ],
+  [
+   19,
+   7,
+   3,
+   2
+  ]
+ ],
+ "seams": [],
+ "links": [
+  {
+   "side": "left",
+   "at": 6,
+   "len": 3,
+   "to": "clock_7"
+  },
+  {
+   "side": "right",
+   "at": 6,
+   "len": 3,
+   "to": "concordance_2",
+   "sealed": false
+  }
+ ],
+ "lecterns": [
+  {
+   "x": 4,
+   "y": 9
+  }
+ ],
+ "enemies": [
+  {
+   "type": "dust_reader",
+   "x": 21,
+   "y": 7
+  },
+  {
+   "type": "dust_reader",
+   "x": 13,
+   "y": 9
+  },
+  {
+   "type": "cross_ref",
+   "x": 15,
+   "y": 3
+  }
+ ],
+ "world_pos": [
+  1260,
+  -20
+ ]
+}

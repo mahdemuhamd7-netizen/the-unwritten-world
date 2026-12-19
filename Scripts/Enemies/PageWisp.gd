@@ -27,6 +27,7 @@ var _trail_t := 0.0
 
 
 func _ready() -> void:
+	InkMaterial.apply(self)   # painterly texture on the body
 	home = position
 	_seed = randf() * TAU
 	_t = _seed

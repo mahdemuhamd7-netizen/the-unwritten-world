@@ -27,6 +27,7 @@ var _squash := Vector2.ONE   ## code-side squash and stretch layered on top of t
 
 
 func _ready() -> void:
+	InkMaterial.apply(self)   # painterly texture on the body
 	z_index = 55   # stays visible in the boss's dark phase (fairness rule: the player always sees itself)
 	EventBus.player_landed.connect(_on_landed)
 	EventBus.player_died.connect(func() -> void: _dead = true)

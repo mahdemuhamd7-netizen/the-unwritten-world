@@ -16,6 +16,9 @@ var has_quill := false           ## ريشة الهامش: +50% attack damage
 var visited_rooms: Array = []     ## rooms revealed on the world map
 var last_room := "movement"       ## where "continue" puts you
 var last_pos := Vector2.INF       ## player position in last_room (INF = its spawn point)
+var lost_coins := 0               ## golden ink left where the hero last fell
+var lost_room := ""
+var lost_pos := Vector2.INF
 var coins := 0                    ## الحبر الذهبي: dropped by enemies, found in caches, spent at the cartographer
 var has_map := false              ## bought from the cartographer; until then the map can't be opened
 
@@ -82,6 +85,23 @@ func refill_tools() -> void:
 	EventBus.tools_changed.emit()
 
 
+## The hero fell: all carried golden ink stays here as a pool. A pool left from an earlier death
+## that was never reached is gone for good.
+func drop_coins_at(room_id: String, pos: Vector2) -> void:
+	lost_coins = coins
+	lost_room = room_id if coins > 0 else ""
+	lost_pos = pos
+	coins = 0
+	EventBus.coins_changed.emit(coins)
+
+
+func recover_coins() -> void:
+	add_coins(lost_coins)
+	lost_coins = 0
+	lost_room = ""
+	lost_pos = Vector2.INF
+
+
 func add_coins(n: int) -> void:
 	coins += n
 	EventBus.coins_changed.emit(coins)
@@ -146,6 +166,9 @@ func save_game() -> void:
 		"ink_vessels": ink_vessels,
 		"has_quill": has_quill,
 		"coins": coins,
+		"lost_coins": lost_coins,
+		"lost_room": lost_room,
+		"lost_pos": [lost_pos.x, lost_pos.y] if lost_pos != Vector2.INF else [],
 		"tools_owned": tools_owned,
 		"belt": belt,
 		"belt_active": belt_active,
@@ -210,6 +233,10 @@ func load_game() -> void:
 	ink_vessels = int(d.get("ink_vessels", 0))
 	has_quill = bool(d.get("has_quill", false))
 	coins = int(d.get("coins", 0))
+	lost_coins = int(d.get("lost_coins", 0))
+	lost_room = String(d.get("lost_room", ""))
+	var lsp: Array = d.get("lost_pos", [])
+	lost_pos = Vector2(float(lsp[0]), float(lsp[1])) if lsp.size() == 2 else Vector2.INF
 	tools_owned = d.get("tools_owned", [])
 	belt = d.get("belt", ["", ""])
 	belt_active = int(d.get("belt_active", 0))
@@ -235,6 +262,9 @@ func reset_progress() -> void:
 	ink_vessels = 0
 	has_quill = false
 	coins = 0
+	lost_coins = 0
+	lost_room = ""
+	lost_pos = Vector2.INF
 	has_map = false
 	tools_owned = []
 	belt = ["", ""]

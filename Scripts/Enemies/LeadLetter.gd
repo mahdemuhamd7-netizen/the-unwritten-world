@@ -30,6 +30,7 @@ var _cool := 0.0
 
 
 func _ready() -> void:
+	InkMaterial.apply(self)   # painterly texture on the body
 	collision_layer = WorldPhysics.LAYER_ENEMIES
 	collision_mask = WorldPhysics.LAYER_WORLD
 	var cs := CollisionShape2D.new()

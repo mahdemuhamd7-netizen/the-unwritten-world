@@ -16,6 +16,7 @@ var _near := false
 
 
 func setup(pos: Vector2) -> void:
+	InkMaterial.apply(self)   # painterly texture on the body
 	position = pos
 	z_index = 5
 	var area := WorldObjects.area_for(Rect2(-180, -260, 360, 260), WorldPhysics.LAYER_PLAYER)
