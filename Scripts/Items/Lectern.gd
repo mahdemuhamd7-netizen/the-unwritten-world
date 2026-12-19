@@ -43,7 +43,11 @@ func _on_body(b: Node) -> void:
 
 func _draw() -> void:
 	var glow := 0.5 + 0.5 * sin(_t * 9.0) * sin(_t * 3.3)
-	draw_circle(Vector2(26, -186), 70.0 + glow * 10.0, Color(1.0, 0.8, 0.45, 0.10 + 0.05 * glow))
+	# candle glow: soft rings centred on the flame (one flat disc read as a grey blot on cold skies)
+	var flame := Vector2(37, -152)
+	for i in range(5):
+		var rr := (16.0 + i * 15.0) * (1.0 + glow * 0.08)
+		draw_circle(flame, rr, Color(1.0, 0.78, 0.4, (0.09 + 0.03 * glow) * (1.0 - i / 5.0)))
 	if _used > 0.0:
 		draw_circle(Vector2(0, -90), 90.0 * (1.0 - _used / 3.0) + 40.0, Color(1.0, 0.9, 0.6, _used / 6.0))
 	if _frames.is_empty():

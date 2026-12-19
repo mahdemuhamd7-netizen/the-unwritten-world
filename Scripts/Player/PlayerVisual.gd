@@ -104,11 +104,18 @@ func _draw() -> void:
 	var flip := float(player.facing)
 	var half := PlayerController.HALF
 	var blink := player.invuln > 0.0 and int(_time * 20.0) % 2 == 0
-	# dark red shadow: always readable on any background
+	# a soft contact shadow under the feet, on the ground below: dark ink, never red. In the air it
+	# stays on the ground and grows smaller and fainter with height, so jumps read clearly.
 	var feet := g * half.y
-	draw_set_transform(feet, up.angle() + PI / 2.0, Vector2(1.0, 0.25))
-	draw_circle(Vector2.ZERO, 34.0, Color(0.45, 0.05, 0.05, 0.6))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var drop := _ground_distance(g, half.y)
+	if drop >= 0.0:
+		var k := clampf(1.0 - drop / 420.0, 0.0, 1.0)
+		if k > 0.02:
+			draw_set_transform(feet + g * drop, up.angle() + PI / 2.0, Vector2(1.0, 0.22))
+			for i in range(4):   # stacked ellipses make a soft edge
+				var rr := (30.0 + i * 7.0) * (0.55 + 0.45 * k)
+				draw_circle(Vector2.ZERO, rr, Color(0.02, 0.02, 0.07, 0.16 * k))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if _draw_frames(blink):
 		_draw_slash(float(player.facing))
 		return
@@ -148,3 +155,16 @@ func _draw_slash(flip: float) -> void:
 			var start := -PI * 0.5 if flip > 0.0 else PI * 0.5
 			draw_arc(_slash_off - Vector2(30.0 * flip, 0.0), r.size.x * 0.55, start - 1.2 * flip, start + 1.2 * flip, 16, Color(1.0, 0.78, 0.3, a * 0.55), 16.0)
 			draw_arc(_slash_off - Vector2(30.0 * flip, 0.0), r.size.x * 0.55, start - 1.2 * flip, start + 1.2 * flip, 16, Color(1.0, 0.96, 0.8, a), 6.0)
+
+
+## How far below the feet the ground is, along gravity (0 when standing; -1 if nothing within reach).
+func _ground_distance(g: Vector2, half_h: float) -> float:
+	if player.is_on_floor():
+		return 0.0
+	var from := player.global_position + g * half_h
+	var q := PhysicsRayQueryParameters2D.create(from, from + g * 420.0)
+	q.exclude = [player.get_rid()]
+	var hit := player.get_world_2d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return -1.0
+	return (hit["position"] as Vector2 - from).dot(g)

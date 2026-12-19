@@ -77,13 +77,15 @@ func _draw() -> void:
 ## eye, an ivory hood-cloak at the shoulders and a gold thread.
 func _hero_head(c: Vector2, k: float, t: float) -> void:
 	var ivory := Color(0.93, 0.88, 0.76)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-46, 64) * k, c + Vector2(-30, 18) * k, c + Vector2(30, 18) * k,
-		c + Vector2(48, 64) * k, c + Vector2(0, 74) * k]), ivory)
-	draw_line(c + Vector2(-30, 30) * k, c + Vector2(30, 30) * k, UIStyle.GOLD, 4.0 * k, true)
+	# the cloak stays inside the diamond frame
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-26, 50) * k, c + Vector2(-26, 18) * k, c + Vector2(26, 18) * k,
+		c + Vector2(28, 50) * k, c + Vector2(0, 62) * k]), ivory)
+	draw_line(c + Vector2(-26, 28) * k, c + Vector2(26, 28) * k, UIStyle.GOLD, 4.0 * k, true)
 	draw_circle(c + Vector2(0, -2) * k, 36.0 * k, Color(0.08, 0.07, 0.15))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-14, -34) * k, c + Vector2(10, -66) * k, c + Vector2(30, -62) * k,
 		c + Vector2(18, -54) * k, c + Vector2(14, -30) * k]), Color(0.08, 0.07, 0.15))
-	draw_arc(c + Vector2(0, -2) * k, 36.0 * k, PI * 1.05, PI * 1.45, 10, Color(0.35, 0.33, 0.55, 0.6), 3.0 * k, true)
+	draw_arc(c + Vector2(0, -2) * k, 36.0 * k, 0.0, TAU, 40, Color(0.42, 0.4, 0.66), 2.5 * k, true)   # rim light: reads on the dark frame
+	draw_arc(c + Vector2(0, -2) * k, 30.0 * k, PI * 1.05, PI * 1.45, 10, Color(0.6, 0.58, 0.85, 0.7), 3.0 * k, true)
 	var e := c + Vector2(12, -4) * k
 	draw_circle(e, (15.0 + 2.0 * sin(t * 2.5)) * k, Color(1.0, 0.92, 0.7, 0.22))
 	draw_circle(e, 8.0 * k, Color(1.0, 0.97, 0.88))

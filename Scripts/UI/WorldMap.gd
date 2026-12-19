@@ -36,7 +36,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	var view := size
-	draw_rect(Rect2(Vector2.ZERO, view), Color(0.03, 0.05, 0.1, 0.92))
+	draw_rect(Rect2(Vector2.ZERO, view), Color(0.03, 0.03, 0.09, 0.94))
+	var safe := UIStyle.safe_margins(get_viewport())
+	var frame := Rect2(Vector2(safe.x + 40, safe.y + 130), view - Vector2(safe.x + safe.z + 80, safe.y + safe.w + 220))
+	draw_style_box(UIStyle.box(Color(0.05, 0.04, 0.12, 0.9), Color(UIStyle.GOLD, 0.9), 2, 12), frame)
+	UIStyle.ornate_frame(self, frame)
 	# world bounds in tiles
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
@@ -45,11 +49,16 @@ func _draw() -> void:
 		var s := Vector2(float(r["size"][0]), float(r["size"][1]))
 		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
 		hi = Vector2(maxf(hi.x, p.x + s.x), maxf(hi.y, p.y + s.y))
-	var margin := Vector2(80, 160)
+	var margin := Vector2(maxf(140.0, safe.x + 100.0), 230)
 	var scale_f := minf((view.x - margin.x * 2.0) / (hi.x - lo.x), (view.y - margin.y * 2.0) / (hi.y - lo.y))
 	var origin := (view - (hi - lo) * scale_f) * 0.5 - lo * scale_f
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(0, 90), "خريطة مدينة الهوامش", HORIZONTAL_ALIGNMENT_CENTER, view.x, 48, Color(0.95, 0.88, 0.7))
+	font = get_theme_default_font()
+	var cart := Rect2(view.x * 0.5 - 260, safe.y + 40, 520, 72)
+	draw_style_box(UIStyle.box(Color(0.05, 0.04, 0.12), UIStyle.GOLD, 2, 30), cart)
+	UIStyle.bead(self, Vector2(cart.position.x - 14, cart.get_center().y), 10.0)
+	UIStyle.bead(self, Vector2(cart.end.x + 14, cart.get_center().y), 10.0)
+	draw_string(font, Vector2(cart.position.x, cart.position.y + 50), "خريطة مدينة الهوامش", HORIZONTAL_ALIGNMENT_CENTER, cart.size.x, 40, UIStyle.PALE)
 	for r in RoomData.ROOMS:
 		var rid := String(r["id"])
 		var visited := GameState.visited_rooms.has(rid) or rid == current_room
@@ -59,19 +68,20 @@ func _draw() -> void:
 		var s := Vector2(float(r["size"][0]), float(r["size"][1]))
 		var rect := Rect2(origin + p * scale_f, s * scale_f)
 		var here := rid == current_room
-		var fill := Color(0.93, 0.87, 0.72) if not here else Color(1.0, 0.92, 0.66)
-		draw_rect(rect.grow(3.0), Color(0.07, 0.06, 0.1))
+		var fill := Color(0.3, 0.31, 0.43) if not here else Color(0.36, 0.4, 0.6)
+		draw_rect(rect.grow(3.0), Color(0.02, 0.02, 0.06))
 		draw_rect(rect, fill)
+		draw_rect(rect, Color(UIStyle.GOLD, 0.55), false, 2.0)
 		# solids drawn as ink so the map shows the real shape of each room
 		for so in r["solids"]:
 			var sr := Rect2(origin + (p + Vector2(float(so[0]), float(so[1]))) * scale_f, Vector2(float(so[2]), float(so[3])) * scale_f)
-			draw_rect(sr, Color(0.16, 0.13, 0.22))
+			draw_rect(sr, Color(0.12, 0.11, 0.2))
 		if GameState.is_room_completed(rid):
 			draw_circle(rect.position + Vector2(rect.size.x - 14, 14), 7.0, Color(0.85, 0.65, 0.2))
 		if here:
 			var a := 0.5 + 0.5 * sin(_t * 4.0)
 			draw_rect(rect.grow(6.0), Color(1.0, 0.8, 0.35, 0.4 + 0.4 * a), false, 4.0)
 			var pp := rect.position + player_pos / WorldPhysics.TILE * scale_f
-			draw_circle(pp, 9.0 + 2.0 * a, Color(0.1, 0.12, 0.3))
-			draw_circle(pp, 5.0, Color(1, 1, 1))
-	draw_string(font, Vector2(0, view.y - 50), "اضغط بأي مكان للإغلاق", HORIZONTAL_ALIGNMENT_CENTER, view.x, 28, Color(0.8, 0.78, 0.7))
+			draw_circle(pp, 20.0 + 4.0 * a, Color(0.35, 0.6, 1.0, 0.25))
+			UIStyle.diamond(self, pp, 13.0, Color(0.45, 0.7, 1.0), Color(0.9, 0.95, 1.0), 2.0)
+	draw_string(font, Vector2(0, view.y - safe.w - 40), "اضغط بأي مكان للإغلاق", HORIZONTAL_ALIGNMENT_CENTER, view.x, 28, UIStyle.MUTED)

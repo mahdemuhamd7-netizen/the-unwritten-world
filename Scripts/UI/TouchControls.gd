@@ -217,9 +217,10 @@ func _draw() -> void:
 	if active and knob.distance_to(base) > 8.0:
 		var dir := (knob - base).normalized()
 		draw_arc(base, R + 6.0, dir.angle() - 0.4, dir.angle() + 0.4, 12, Color(GOLD, minf(1.0, alpha + 0.4)), 6.0)
-	draw_circle(knob, 46.0 * s, Color(GLASS, minf(1.0, alpha + 0.25)))
-	draw_arc(knob, 46.0 * s, 0.0, TAU, 40, Color(GOLD, minf(1.0, alpha + 0.3)), 4.0)
-	draw_circle(knob + Vector2(-12, -12) * s, 9.0 * s, Color(PALE, alpha * 0.5))
+	var ka := 1.0 if active else 0.35   # at rest the knob is only a hint, so it never hides the hero
+	draw_circle(knob, 46.0 * s, Color(GLASS, minf(1.0, alpha + 0.25) * ka))
+	draw_arc(knob, 46.0 * s, 0.0, TAU, 40, Color(GOLD, minf(1.0, alpha + 0.3) * ka), 4.0)
+	draw_circle(knob + Vector2(-12, -12) * s, 9.0 * s, Color(PALE, alpha * 0.5 * ka))
 	for btn in DEFAULTS.keys():
 		var c := button_center(btn)
 		var pressed := _finger_button.values().has(btn)
