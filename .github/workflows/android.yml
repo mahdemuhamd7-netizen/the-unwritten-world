@@ -52,6 +52,13 @@ jobs:
           echo "--- the area each error appeared in:"
           awk '/SMOKE: entering/{room=$3} /ERROR/{print room}' smoke.log | sort | uniq -c | head -60 || true
           grep -q "SMOKE RESULT: DONE" smoke.log
+          if grep -q "SCRIPT ERROR" smoke.log; then echo "a script error appeared while playing the rooms"; exit 1; fi
+
+      - name: Glitch sweep of every room (stuck in rock, out of the room, runaway enemies)
+        run: |
+          timeout 2700 godot --headless --path . res://Tests/GlitchBot.tscn > glitch.log 2>&1 || true
+          grep -E "^GLITCH|SCRIPT ERROR" glitch.log | head -80 || true
+          grep -q "GLITCH RESULT: 0 issue" glitch.log
 
       - name: Screenshots on several phone shapes (virtual display)
         continue-on-error: true

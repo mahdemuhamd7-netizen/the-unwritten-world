@@ -148,10 +148,9 @@ def near_layer():
         pts_r = [(x + w / 2 + math.sin(s * 3) * 10, s * L) for s in np.linspace(1, 0, 12)]
         tip = [(x + w / 2 + 4, L), (x + r.uniform(-6, 6), L + r.uniform(30, 60)), (x - w / 2 - 4, L)]
         wrap_poly(m, [(-0.0 + p[0], p[1] - 10) for p in pts_l + tip + pts_r])
-    # a fringe of ink-moss along the very bottom edge
+    # (no fringe along the bottom edge: it floated over the floor as a dark stripe)
     for k in range(0, W, 14):
-        hgt = 30 + 30 * math.sin(k * 0.013) + r.uniform(0, 26)
-        wrap_poly(m, [(k - 10, H), (k + 3, H - hgt), (k + 16, H)])
+        r.uniform(0, 26)   # keep the random sequence, so the motes below stay where they were
     mf = cv2.GaussianBlur(m.astype(np.float32) / 255, (0, 0), 6)   # out of focus
     rgb, a = lay(rgb, a, mf, C("060912"), 0.96)
     # floating dust motes (warm and cool) in front
