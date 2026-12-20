@@ -2,7 +2,7 @@ extends Node2D
 ## A still sheet of creatures for art review: each kind at rest and in its warning pose, enlarged.
 ## Usage: godot --path . res://Tests/CreatureSheet.tscn -- out=<file.png> kinds=a,b
 var out_file := "shots/creatures.png"
-var kinds: Array = ["stitch_spider", "thorn_crawler", "key_crab", "tick_beetle"]
+var kinds: Array = ["stitch_spider", "thorn_crawler", "key_crab", "tick_beetle", "draft_crab", "footnote_mite"]
 
 
 func _ready() -> void:
@@ -12,13 +12,13 @@ func _ready() -> void:
 		elif a.begins_with("kinds="):
 			kinds = Array(a.substr(6).split(","))
 	RenderingServer.set_default_clear_color(Color(0.16, 0.2, 0.28))
-	var x := 260.0
+	var x := 180.0
 	for k in kinds:
 		for pose in [0, 1]:
 			var c := Creature.new()
 			c.setup(String(k))
 			c.position = Vector2(x, 300.0 + pose * 420.0)
-			c.scale = Vector2(4.0, 4.0)
+			c.scale = Vector2(3.0, 3.0)
 			add_child(c)
 			c.set_physics_process(false)
 			c.dir = 1
@@ -26,7 +26,7 @@ func _ready() -> void:
 			if pose == 1:
 				c.state = Creature.S.WINDUP
 			c.queue_redraw()
-		x += 470.0
+		x += 310.0
 	_run.call_deferred()
 
 

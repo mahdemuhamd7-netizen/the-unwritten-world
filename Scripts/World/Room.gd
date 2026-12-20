@@ -406,15 +406,21 @@ func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> 
 	var layer := ParallaxLayer.new()
 	layer.motion_scale = Vector2(motion, motion)
 	var k := _art_scale(tex)
-	layer.motion_mirroring = Vector2(tex.get_width() * k, 0)
+	var w := tex.get_width() * k
+	# A layer narrower than the screen left an empty band (half the screen dark on wide phones) when
+	# the camera moved, because the engine repeats a layer only once. Lay enough copies side by side
+	# to cover the widest phone (and the arena camera zoomed out) before it repeats.
+	var copies := maxi(1, int(ceil(3200.0 / w)))
+	layer.motion_mirroring = Vector2(w * copies, 0)
 	pb.add_child(layer)
-	var spr := Sprite2D.new()
-	spr.texture = tex
-	spr.centered = false
-	spr.position = Vector2(0, y)
-	spr.scale = Vector2(k, k)
-	spr.modulate = _tint
-	layer.add_child(spr)
+	for i in range(copies):
+		var spr := Sprite2D.new()
+		spr.texture = tex
+		spr.centered = false
+		spr.position = Vector2(w * i, y)
+		spr.scale = Vector2(k, k)
+		spr.modulate = _tint
+		layer.add_child(spr)
 	return layer
 
 
