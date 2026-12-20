@@ -335,13 +335,8 @@ func _draw() -> void:
 	var eye := Vector2(14 * f, -12)
 	match shape:
 		"spiky":
-			for i in range(9):
-				var a := PI + i * PI / 8.0
-				var b := Vector2(cos(a), sin(a) * 0.8)
-				draw_colored_polygon(PackedVector2Array([b * 20.0 + Vector2(cos(a + 0.3), 0) * 6.0, b * 20.0 - Vector2(cos(a + 0.3), 0) * 6.0, b * (36.0 + sin(_t * 4.0 + i) * 3.0)]), dk)
-			_ellipse(Vector2(0, 4), Vector2(30, 22), c)
-			_ellipse(Vector2(-6, -4), Vector2(14, 8), lt)
-			_legs(4, walk, dk)
+			eye = _draw_bramble(f, walk, c, dk, lt)
+			eye_r *= 0.7
 		"flower":
 			draw_line(Vector2(0, 28), Vector2(0, 0), dk, 6.0)
 			for i in range(6):
@@ -372,12 +367,8 @@ func _draw() -> void:
 			eye = Vector2(4 * f, bob)
 			eye_r += 2.0
 		"insect":
-			_legs(6, walk, dk)
-			_ellipse(Vector2(-6 * f, 4), Vector2(24, 15), c)
-			_ellipse(Vector2(18 * f, -2), Vector2(12, 11), dk)
-			draw_line(Vector2(24 * f, -8), Vector2(36 * f, -24 + walk * 3.0), dk, 2.0)
-			_ellipse(Vector2(-10 * f, -2), Vector2(10, 5), lt)
-			eye = Vector2(22 * f, -4)
+			eye = _draw_spider(f, walk, c, dk, lt)
+			eye_r *= 0.55
 		"needle":
 			_legs(2, walk, dk)
 			draw_colored_polygon(PackedVector2Array([Vector2(-26 * f, -6), Vector2(-26 * f, 10), Vector2(40 * f, 2)]), c)
@@ -497,3 +488,148 @@ func _legs(n: int, walk: float, color: Color) -> void:
 		var lx := -22.0 + i * (44.0 / maxf(1.0, n - 1.0))
 		var ph := walk * (1.0 if i % 2 == 0 else -1.0)
 		draw_line(Vector2(lx, 16), Vector2(lx + ph * 6.0, 28), color, 3.0, true)
+
+
+# ---------------------------------------------------------- detailed bodies (second art pass)
+const OUTLINE := Color(0.05, 0.035, 0.07)
+
+
+## An ellipse with an ink rim, a shadowed underside, a lit top and a small glint: reads as a round
+## hard body under a light from the upper left, not a flat disc.
+func _shell(c: Vector2, r: Vector2, base: Color, shade: Color, lit: Color, rot := 0.0) -> void:
+	_ellipse_rot(c, r + Vector2(3.5, 3.5), OUTLINE, rot)
+	_ellipse_rot(c, r, shade, rot)
+	_ellipse_rot(c + Vector2(-r.x * 0.06, -r.y * 0.12).rotated(rot), r * Vector2(0.94, 0.8), base, rot)
+	_ellipse_rot(c + Vector2(-r.x * 0.3, -r.y * 0.42).rotated(rot), r * Vector2(0.42, 0.24), Color(lit, 0.75), rot)
+	draw_circle(c + Vector2(-r.x * 0.42, -r.y * 0.5).rotated(rot), maxf(1.5, r.y * 0.1), Color(1, 1, 1, 0.55))
+
+
+func _ellipse_rot(c: Vector2, r: Vector2, color: Color, rot: float) -> void:
+	var pts := PackedVector2Array()
+	for i in range(24):
+		var a := i * TAU / 24.0
+		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y).rotated(rot))
+	draw_colored_polygon(pts, color)
+
+
+## A jointed leg from [param hip] to [param foot], its knee lifted [param lift] above the middle:
+## an ink line under a coloured line, a darker shin and a small claw at the foot.
+func _joint_leg(hip: Vector2, foot: Vector2, lift: float, upper: Color, lower: Color, w: float) -> void:
+	# three segments: up and out to the knee, down to the ankle, a short hooked foot
+	var reach := foot - hip
+	var knee := hip + Vector2(reach.x * 0.38, -lift)
+	var ankle := foot + Vector2(-reach.x * 0.08, -9.0)
+	for seg in [[hip, knee, w, upper], [knee, ankle, w * 0.8, lower], [ankle, foot, w * 0.55, lower]]:
+		draw_line(seg[0], seg[1], OUTLINE, float(seg[2]) + 3.0, true)
+	for seg in [[hip, knee, w, upper], [knee, ankle, w * 0.8, lower], [ankle, foot, w * 0.55, lower]]:
+		draw_line(seg[0], seg[1], seg[3], float(seg[2]), true)
+	draw_circle(knee, w * 0.55, OUTLINE)
+	draw_circle(knee, w * 0.3, upper.lightened(0.25))
+	draw_circle(ankle, w * 0.4, OUTLINE)
+
+
+## Thread spider of the Bindery (and its cousins): a stitched abdomen, a plated thorax, a head with a
+## cluster of eyes and two fangs that open wide during the tell; eight jointed legs with a real gait
+## (two alternating groups), far legs darker behind the body.
+func _draw_spider(f: float, walk: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var lean := -0.18 * f if tell else 0.0
+	var gait := _t * (10.0 if state == S.IDLE else 18.0)
+	var ground := 28.0
+	var hip_y := 0.0
+	for side: int in [0, 1]:   # 0 = far legs (behind), 1 = near legs (in front)
+		var far := side == 0
+		for i in range(4):
+			var hx := (-6.0 + i * 7.0) * f
+			var spread := (-1.6 + i * 1.07)   # back legs reach back, front legs reach forward
+			var ph := gait + i * PI * 0.5 + (PI if far else 0.0)
+			var step := sin(ph) * 7.0 if state != S.DAZED else 0.0
+			var lift := maxf(0.0, cos(ph)) * 6.0
+			var fx := hx + (spread * 24.0 + step) * f + (4.0 if far else 0.0) * f
+			var foot := Vector2(fx, ground - lift)
+			if tell and i == 3:
+				foot = Vector2(hx + 30.0 * f, -22.0)   # the front pair rears up: the warning
+			var hip := Vector2(hx * 0.6, hip_y - 4.0)
+			var col_u := dk.darkened(0.35) if far else dk
+			var col_l := dk.darkened(0.5) if far else dk.darkened(0.2)
+			_joint_leg(hip, foot, 20.0 - i * 1.5, col_u, col_l, 2.6 if far else 3.4)
+		if far:
+			# abdomen, thorax, head
+			_shell(Vector2(-22.0 * f, -6.0), Vector2(24, 19), c, dk, lt, lean)
+			for k in range(4):   # the stitched seam down its back
+				var a := Vector2((-34.0 + k * 7.0) * f, -16.0 + absf(k - 1.5) * 2.0)
+				draw_line(a + Vector2(-3, -3), a + Vector2(3, 3), lt.lightened(0.2), 2.0, true)
+				draw_line(a + Vector2(3, -3), a + Vector2(-3, 3), lt.lightened(0.2), 2.0, true)
+			draw_arc(Vector2(-22.0 * f, -6.0), 15.0, 0.6, 2.5, 12, Color(dk, 0.8), 2.0, true)
+			_shell(Vector2(2.0 * f, -6.0), Vector2(13, 10), dk.lightened(0.15), dk.darkened(0.3), lt, lean)
+	var head := Vector2(18.0 * f, -10.0) + (Vector2(4.0 * f, -6.0) if tell else Vector2.ZERO)
+	_shell(head, Vector2(11, 9), c, dk, lt, lean)
+	# fangs: open wide in the tell, chewing slowly otherwise
+	var open := 0.9 if tell else 0.25 + 0.15 * sin(_t * 5.0)
+	for s: float in [-1.0, 1.0]:
+		var root := head + Vector2(8.0 * f, 4.0 + s * 2.0)
+		var tip := root + Vector2(10.0 * f, 6.0 * s * open + 6.0).rotated(-0.3 * s * open * f)
+		draw_line(root, tip, OUTLINE, 5.0, true)
+		draw_line(root, tip, lt, 2.5, true)
+	# small eyes around the main one
+	for k in range(3):
+		draw_circle(head + Vector2((3.0 + k * 3.5) * f, -5.0 + absf(k - 1.0) * 2.0), 1.8, Color(eye_col, 0.8))
+	return head + Vector2(5.0 * f, -1.0)
+
+
+## Bramble crawler of the Garden: a low armoured body under rows of curved thorns that rise and
+## splay during the tell, four jointed legs, and a long snout that sniffs the ground.
+func _draw_bramble(f: float, walk: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var bristle := 1.35 if tell else 1.0 + 0.05 * sin(_t * 3.0)
+	var gait := _t * (8.0 if state == S.IDLE else 16.0)
+	for i in range(2):   # far legs
+		var hx := (-14.0 + i * 24.0) * f
+		var ph := gait + i * PI + PI
+		_joint_leg(Vector2(hx + 4.0 * f, 6.0), Vector2(hx + (sin(ph) * 8.0 + 6.0) * f, 28.0 - maxf(0.0, cos(ph)) * 5.0), 12.0, dk.darkened(0.4), dk.darkened(0.55), 5.0)
+	# back rows of thorns behind the body
+	for row in range(2):
+		var n := 7 - row
+		for k in range(n):
+			var a := PI + 0.25 + (PI - 0.5) * float(k) / float(n - 1)
+			var base := Vector2(cos(a) * (26.0 - row * 6.0), sin(a) * (18.0 - row * 5.0) + 4.0)
+			var dirv := Vector2(cos(a - 0.35 * f), sin(a - 0.35 * f))
+			var length := (18.0 + 6.0 * sin(k * 2.3 + row)) * bristle
+			var tip := base + dirv * length
+			var side := dirv.orthogonal() * 4.5
+			var pts := PackedVector2Array([base - side, tip, base + side])
+			var outline := PackedVector2Array([base - side * 1.5, tip + dirv * 2.0, base + side * 1.5])
+			draw_colored_polygon(outline, OUTLINE)
+			draw_colored_polygon(pts, dk if row == 0 else c.darkened(0.15))
+			draw_line(base.lerp(tip, 0.55), tip, Color(lt, 0.8), 1.5, true)
+	_shell(Vector2(-2.0 * f, 6.0), Vector2(30, 19), c, dk, lt)
+	# bark plates on the flank
+	for k in range(3):
+		draw_arc(Vector2((-14.0 + k * 11.0) * f, 10.0), 7.0, PI * 0.1, PI * 0.9, 8, Color(dk, 0.9), 2.0, true)
+	# front row of thorns over the body
+	for k in range(5):
+		var a := PI + 0.6 + (PI - 1.2) * float(k) / 4.0
+		var base := Vector2(cos(a) * 20.0 - 2.0 * f, sin(a) * 12.0 + 4.0)
+		var dirv := Vector2(cos(a - 0.5 * f), sin(a - 0.5 * f))
+		var tip := base + dirv * 14.0 * bristle
+		var side := dirv.orthogonal() * 3.5
+		draw_colored_polygon(PackedVector2Array([base - side * 1.5, tip + dirv * 2.0, base + side * 1.5]), OUTLINE)
+		draw_colored_polygon(PackedVector2Array([base - side, tip, base + side]), lt.darkened(0.15))
+	for i in range(2):   # near legs
+		var hx := (-14.0 + i * 24.0) * f
+		var ph := gait + i * PI
+		_joint_leg(Vector2(hx, 10.0), Vector2(hx + (sin(ph) * 8.0 + 4.0) * f, 28.0 - maxf(0.0, cos(ph)) * 5.0), 12.0, dk, dk.darkened(0.25), 6.0)
+	# head: low and heavy, snout to the ground while walking, raised with jaws open in the tell
+	var sniff := sin(_t * 6.0) * 1.5
+	var head := Vector2(30.0 * f, (0.0 if tell else 10.0) + sniff)
+	_shell(head, Vector2(13, 10), c.darkened(0.1), dk, lt, (-0.3 if tell else 0.25) * f)
+	var snout := head + Vector2(12.0 * f, 4.0)
+	_shell(snout, Vector2(7, 5), c.darkened(0.2), dk, lt)
+	draw_circle(snout + Vector2(5.0 * f, 0.0), 1.6, OUTLINE)
+	if tell:   # jaws: two hooked mandibles open toward the hero
+		for s: float in [-1.0, 1.0]:
+			var r0 := snout + Vector2(2.0 * f, 3.0 * s)
+			var r1 := r0 + Vector2(9.0 * f, 8.0 * s)
+			draw_line(r0, r1, OUTLINE, 4.0, true)
+			draw_line(r0, r1, lt, 2.0, true)
+	return head + Vector2(4.0 * f, -4.0)
