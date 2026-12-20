@@ -5,6 +5,7 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  pull_request:          # checks, smoke test, screenshots and the APK for review; publishes nothing
   workflow_dispatch:
 
 permissions:
@@ -69,6 +70,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish screenshots to the screenshots branch
+        if: github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
           [ -d shots ] || exit 0
@@ -154,12 +156,14 @@ jobs:
           path: build/android/*.apk
 
       - name: Move the demo tag to this build
+        if: github.ref == 'refs/heads/main'
         run: |
           git config --global --add safe.directory "$PWD"
           git tag -f demo
           git push -f origin refs/tags/demo
 
       - name: Publish the demo (one release, always the newest build)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: demo
