@@ -63,7 +63,7 @@ static func scraps(parent: Node, pos: Vector2, amount := 8, col := Color(0.93, 0
 
 
 ## A very short freeze so blows land with weight (real time, so it never sticks).
-static func hit_stop(tree: SceneTree, seconds := 0.045) -> void:
+static func hit_stop(tree: SceneTree, seconds := 0.075) -> void:
 	if Engine.time_scale < 0.99:
 		return   # already slowed (reading or a parry)
 	Engine.time_scale = 0.05

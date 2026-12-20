@@ -152,10 +152,16 @@ static func move_axis(g: Vector2) -> Vector2:
 	return Vector2(0.0, -g.x)
 
 
+## True only when the stick points clearly toward the feet. A thumb that slides a little down while
+## running or jumping must not turn the cut into a downward strike, so "down" has to be strong and
+## well ahead of the sideways push (within about 35 degrees of straight down).
 func down_held() -> bool:
 	var g := traveler.gravity_dir
-	var axis_down := Input.get_axis("move_up", "move_down")
-	return axis_down * signf(g.y) > 0.5 if absf(g.y) > 0.5 else false
+	if absf(g.y) <= 0.5:
+		return false
+	var down := Input.get_axis("move_up", "move_down") * signf(g.y)
+	var side := absf(Input.get_axis("move_left", "move_right"))
+	return down > 0.7 and down > side * 1.45
 
 
 func _handle_attack(delta: float) -> void:
@@ -188,10 +194,47 @@ func _handle_attack(delta: float) -> void:
 	var hits := CombatSystem.strike(self, center, size, "player", tuning.attack_damage * GameState.damage_multiplier(), global_position)
 	visual.show_slash(center - global_position, size, pogo)
 	AudioManager.play("attack", 1.0 + combo * 0.08)
+	if hits > 0 and camera:
+		camera.shake(7.0, 0.12)
 	if pogo and hits > 0:
 		var v_g := velocity.dot(g)
 		velocity -= g * (v_g + tuning.pogo_velocity)
 		jumping = false
+	var cut := 0
+	for f in get_tree().get_nodes_in_group(Foliage.GROUP):
+		cut += (f as Foliage).cut(Rect2(center - size * 0.5, size))
+	if cut > 0:
+		AudioManager.play("scrape", 1.5, -10.0)
+	if hits == 0:
+		_strike_stone(g, pogo)
+
+
+## The blade meets the wall or floor it was swung into: sparks and chips at the point of contact, a
+## stone ring, a small shake and a push back from the rock, so walls feel solid under the sword.
+func _strike_stone(g: Vector2, pogo: bool) -> void:
+	var dir := g if pogo else move_axis(g) * float(facing)
+	var reach := (HALF.y + 105.0) if pogo else (HALF.x + 120.0)
+	var space := get_world_2d().direct_space_state
+	var hit := {}
+	for side in [-0.6, 0.0, 0.6]:   # three rays across the blade's width
+		var off := dir.orthogonal() * float(side) * (HALF.x if pogo else HALF.y * 0.6)
+		var q := PhysicsRayQueryParameters2D.create(global_position + off, global_position + off + dir * reach, WorldPhysics.LAYER_WORLD)
+		q.exclude = [get_rid()]
+		var h := space.intersect_ray(q)
+		if not h.is_empty() and (hit.is_empty() or (h["position"] as Vector2).distance_to(global_position) < (hit["position"] as Vector2).distance_to(global_position)):
+			hit = h
+	if hit.is_empty():
+		return
+	var spark := TerrainSpark.new()
+	get_parent().add_child(spark)
+	spark.setup(hit["position"], hit["normal"], g)
+	AudioManager.play("clang", 0.62, -5.0)
+	MobileInputManager.buzz(22)
+	if camera:
+		camera.shake(5.0, 0.08)
+	if not pogo:
+		velocity -= dir * 320.0
+		controls_locked = maxf(controls_locked, 0.06)   # long enough for the push back to show
 
 
 func _check_brittle(pre_velocity: Vector2) -> void:
@@ -217,6 +260,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	velocity = Vector2(side * 520.0, 0.0) - traveler.gravity_dir * 620.0
 	AudioManager.play("hurt")
 	MobileInputManager.buzz(70)
+	InkFX.hit_stop(get_tree(), 0.13)   # the world holds its breath for a moment: the blow lands
 	if camera:
 		camera.shake(14.0, 0.25)
 	return true

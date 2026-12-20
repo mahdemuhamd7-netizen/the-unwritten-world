@@ -8,9 +8,9 @@ extends CharacterBody2D
 signal defeated
 
 const HALF := Vector2(34, 30)
-const CRAWL := 70.0
+const CRAWL := 55.0
 const SIGHT := 6.0 * WorldPhysics.TILE
-const HOP := Vector2(430.0, -820.0)
+const HOP := Vector2(340.0, -780.0)
 enum S { PATROL, CROUCH, HOP, STUNNED, DEAD }
 
 const LEAD := Color(0.42, 0.41, 0.46)
@@ -32,7 +32,7 @@ var _cool := 0.0
 func _ready() -> void:
 	InkMaterial.apply(self)   # painterly texture on the body
 	collision_layer = WorldPhysics.LAYER_ENEMIES
-	collision_mask = WorldPhysics.LAYER_WORLD
+	collision_mask = WorldPhysics.LAYER_WORLD | WorldPhysics.LAYER_ENEMY_WALL
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = HALF * 2.0

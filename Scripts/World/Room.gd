@@ -115,8 +115,10 @@ func build(p_data: Dictionary) -> void:
 	if data.has("boss"):
 		_boss(data["boss"])
 	_seal_exit()
+	_enemy_walls()
 	_pickups()
 	_surround()
+	_foliage(region)
 	if data.has("guide"):
 		var g := LinkGuide.new()
 		g.room = self
@@ -170,14 +172,35 @@ func _surround() -> void:
 		match String(l["side"]):
 			"left": cut = Rect2(-M, o.position.y, M + T, o.size.y)
 			"right": cut = Rect2(o.position.x, o.position.y, M + T, o.size.y)
-			"top": cut = Rect2(o.position.x, -M, o.size.x, M + T)
-			_: cut = Rect2(o.position.x, o.position.y, o.size.x, M + T)
+			"top":
+				cut = Rect2(o.position.x, -M, o.size.x, M + T)
+				art.shafts.append(Rect2(o.position.x, -1400.0, o.size.x, 1400.0))
+			_:
+				cut = Rect2(o.position.x, o.position.y, o.size.x, M + T)
+				art.shafts.append(Rect2(o.position.x, room_size.y, o.size.x, 1400.0))
 		var next: Array[Rect2] = []
 		for r in parts:
 			next.append_array(_subtract(r, cut))
 		parts = next
 	for r in parts:
 		art.solids.append(r)
+
+
+## Tufts on every open walkable top, kept clear of hazards and the sealed exits.
+func _foliage(region: String) -> void:
+	if art.terrain == null:
+		return
+	var f := Foliage.new()
+	f.region = region
+	for top in art.terrain.open_tops(Rect2(Vector2.ZERO, room_size)):
+		var clear := true
+		for sp in art.spikes:
+			if sp.grow(24.0).intersects(Rect2(float(top["x0"]), float(top["y"]) - 30.0, float(top["x1"]) - float(top["x0"]), 40.0)):
+				clear = false
+		if clear:
+			f.tops.append(top)
+	add_child(f)
+	f.grow()
 
 
 func _subtract(r: Rect2, c: Rect2) -> Array[Rect2]:
@@ -225,6 +248,23 @@ func _seal_exit() -> void:
 		else:
 			art.gates.append(rect)
 			# no words: the gate's own colour says which relation opens it
+
+
+## Every opening of the room gets a wall only enemies feel: they stop at the threshold and never
+## wander into the next room. The hero passes as if it were not there.
+func _enemy_walls() -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = WorldPhysics.LAYER_ENEMY_WALL
+	body.collision_mask = 0
+	add_child(body)
+	for l in links():
+		var r := opening_rect(l)
+		match String(l["side"]):
+			"left": r = r.grow_individual(T, 0.0, -T * 0.5, 0.0)
+			"right": r = r.grow_individual(-T * 0.5, 0.0, T, 0.0)
+			"top": r = r.grow_individual(0.0, T, 0.0, -T * 0.5)
+			_: r = r.grow_individual(0.0, -T * 0.5, 0.0, T)
+		body.add_child(WorldObjects.rect_shape_node(r))
 
 
 func _pickups() -> void:

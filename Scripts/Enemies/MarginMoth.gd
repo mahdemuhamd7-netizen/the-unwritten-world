@@ -6,8 +6,8 @@ extends CharacterBody2D
 signal defeated
 
 const HALF := Vector2(48, 24)
-const CRAWL := 90.0
-const ROLL := 520.0
+const CRAWL := 70.0
+const ROLL := 400.0
 const SIGHT := 5.0 * WorldPhysics.TILE
 const SMELL := 6.0 * WorldPhysics.TILE
 enum S { PATROL, SEEK, EAT, CURL, ROLL, FLIPPED, DEAD }
@@ -29,7 +29,7 @@ var _squash := Vector2.ONE   ## squash and stretch, springs back to one
 func _ready() -> void:
 	InkMaterial.apply(self)   # painterly texture on the body
 	collision_layer = WorldPhysics.LAYER_ENEMIES
-	collision_mask = WorldPhysics.LAYER_WORLD
+	collision_mask = WorldPhysics.LAYER_WORLD | WorldPhysics.LAYER_ENEMY_WALL
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = HALF * 2.0

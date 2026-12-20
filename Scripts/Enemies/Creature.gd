@@ -127,7 +127,7 @@ func _ready() -> void:
 	if spec.is_empty():
 		setup(kind)
 	collision_layer = WorldPhysics.LAYER_ENEMIES
-	collision_mask = WorldPhysics.LAYER_WORLD
+	collision_mask = WorldPhysics.LAYER_WORLD | WorldPhysics.LAYER_ENEMY_WALL
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = HALF * 2.0
@@ -170,7 +170,8 @@ func _physics_process(delta: float) -> void:
 func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 	match state:
 		S.IDLE:
-			var speed := 80.0 if arch != "shooter" else 40.0
+			var speed := 58.0 if arch != "shooter" else 32.0
+			speed *= 0.85 + 0.15 * sin(_t * 1.3)   # an unhurried, uneven gait, not a conveyor belt
 			velocity.x = dir * speed
 			if is_on_wall() or _edge_ahead():
 				dir = -dir
@@ -178,19 +179,19 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 				dir = 1 if to_p.x > 0.0 else -1
 				_aim = to_p.normalized()
 				state = S.WINDUP
-				timer = 0.55
+				timer = 0.7
 		S.WINDUP:   # the tell: it stops, shivers and its eye flares
 			velocity.x = 0.0
-			var k := 1.0 - maxf(timer, 0.0) / 0.55
+			var k := 1.0 - maxf(timer, 0.0) / 0.7
 			_squash = Vector2(1.0 + 0.18 * k + sin(_t * 70.0) * 0.03, 1.0 - 0.22 * k)
 			if timer <= 0.0:
 				state = S.ACT
 				match arch:
 					"charger":
-						timer = 1.4
+						timer = 1.0
 						AudioManager.play("transit", 0.8, -6.0)
 					"hopper":
-						velocity = Vector2(dir * 440.0, -820.0)
+						velocity = Vector2(dir * 330.0, -760.0)
 						_squash = Vector2(0.75, 1.3)
 						AudioManager.play("jump", 0.8, -4.0)
 					"shooter":
@@ -200,7 +201,7 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 		S.ACT:
 			match arch:
 				"charger":
-					velocity.x = dir * 560.0
+					velocity.x = move_toward(velocity.x, dir * 400.0, 1600.0 * get_physics_process_delta_time())   # builds up speed
 					if is_on_wall() or timer <= 0.0 or _edge_ahead():
 						_squash = Vector2(1.3, 0.7)
 						state = S.DAZED if is_on_wall() else S.RECOVER
@@ -221,7 +222,7 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
 			if timer <= 0.0:
 				state = S.IDLE
-				cool = 1.2
+				cool = 1.6
 	velocity.y = minf(velocity.y + WorldPhysics.GRAVITY_FALL * delta, 1800.0)
 	move_and_slide()
 
@@ -234,17 +235,17 @@ func _fly(delta: float, p: PlayerController, sees: bool, to_p: Vector2) -> void:
 			velocity = velocity.lerp(want * 2.0, minf(1.0, delta * 3.0))
 			if sees and cool <= 0.0:
 				state = S.WINDUP
-				timer = 0.5
+				timer = 0.65
 		S.WINDUP:
 			velocity = velocity.lerp(-to_p.normalized() * 120.0, minf(1.0, delta * 6.0))
 			_squash = Vector2(1.0 + sin(_t * 60.0) * 0.05, 1.0)
 			if timer <= 0.0 and p != null:
 				_aim = (p.global_position - global_position).normalized()
 				state = S.ACT
-				timer = 0.9
+				timer = 0.8
 				AudioManager.play("transit", 1.3, -7.0)
 		S.ACT:
-			velocity = velocity.lerp(_aim * 640.0, minf(1.0, delta * 5.0))
+			velocity = velocity.lerp(_aim * 420.0, minf(1.0, delta * 4.0))
 			if timer <= 0.0:
 				state = S.RECOVER
 				timer = 1.2
@@ -253,7 +254,7 @@ func _fly(delta: float, p: PlayerController, sees: bool, to_p: Vector2) -> void:
 			velocity = velocity.lerp(want.normalized() * 220.0, minf(1.0, delta * 2.0))
 			if timer <= 0.0 or want.length() < 30.0:
 				state = S.IDLE
-				cool = 1.0
+				cool = 1.5
 	move_and_slide()
 	if is_on_wall() or is_on_ceiling() or is_on_floor():
 		if state == S.ACT:
