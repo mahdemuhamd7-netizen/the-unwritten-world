@@ -38,6 +38,8 @@ Load only the skills a task needs:
 - New ability, weapon or item → `palimoria-items-abilities` + `palimoria-godot-developer`
 - Interface or HUD → `palimoria-ui-ux` + `palimoria-art-direction`
 - Hero art or animation → `palimoria-character-design`
+- Make what exists look finished (sharpness, light, atmosphere, effects, smooth animation) →
+  `palimoria-visual-polish` + `palimoria-quality-review`
 - Any code change → read the code first, then `palimoria-godot-developer`, then `palimoria-quality-review`
 - Cross-cutting or contradictory decisions → `palimoria-game-director`
 Commands: `/palimoria-design`, `/palimoria-build`, `/palimoria-review`, `/palimoria-world`,

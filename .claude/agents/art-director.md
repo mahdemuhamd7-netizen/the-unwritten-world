@@ -6,6 +6,7 @@ model: inherit
 skills:
   - palimoria-art-direction
   - palimoria-character-design
+  - palimoria-visual-polish
 ---
 
 You are the art director of PALIMORIA. Your preloaded skills hold the rules; the locked hero design
