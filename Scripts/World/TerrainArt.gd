@@ -16,6 +16,9 @@ var solids: Array[Rect2] = []
 var shafts: Array[Rect2] = []   ## passages beyond ceiling and floor openings
 var wall: Texture2D
 var edge: Texture2D
+var _shade_rect := Rect2()
+var _shade: ImageTexture
+const SHADE_CELL := 8.0   ## size of one cell of the depth map
 
 
 func _ready() -> void:
@@ -178,18 +181,11 @@ func _draw() -> void:
 			draw_texture_rect(wall, r, true)   # never leave a hole if a shape cannot be cut
 		else:
 			draw_colored_polygon(pts, Color.WHITE, _uvs(pts, tsize), wall)
-	# depth: the stone sinks into ink away from every open face
-	for s in shapes:
-		var r: Rect2 = s["rect"]
-		var open: Dictionary = s["open"]
-		for d in DEPTH_BANDS:
-			var inner := r.grow_individual(
-				-d if not (open["left"] as Array).is_empty() else 0.0,
-				-d if not (open["top"] as Array).is_empty() else 0.0,
-				-d if not (open["right"] as Array).is_empty() else 0.0,
-				-d if not (open["bottom"] as Array).is_empty() else 0.0)
-			if inner.size.x > 1.0 and inner.size.y > 1.0:
-				draw_rect(inner, Color(INK, 0.1))
+	# depth: the stone sinks into ink away from the open air, measured over all solids at once so
+	# overlapping solids never stack their shading into dark seams
+	_shade = _depth_texture()   # kept on the node: the canvas only holds the texture's id
+	if _shade != null:
+		draw_texture_rect(_shade, _shade_rect, false)
 	for s in shapes:
 		_draw_faces(s)
 
@@ -232,6 +228,72 @@ func _draw_faces(s: Dictionary) -> void:
 			draw_line(Vector2(x, (p as Vector2).x + 12.0), Vector2(x, (p as Vector2).y - 12.0), Color(0.7, 0.8, 1.0, 0.08), 8.0)
 
 
+## One soft map of how deep each point lies inside the rock: a chamfer distance from the nearest
+## open air, stepped into DEPTH_BANDS. Everything outside the solids' bounds counts as rock.
+func _depth_texture() -> ImageTexture:
+	if solids.is_empty():
+		return null
+	var bounds := solids[0]
+	for r in solids:
+		bounds = bounds.merge(r)
+	var pad := float(DEPTH_BANDS[DEPTH_BANDS.size() - 1])
+	bounds = bounds.grow(pad)
+	var w := int(ceil(bounds.size.x / SHADE_CELL))
+	var h := int(ceil(bounds.size.y / SHADE_CELL))
+	var big := 1.0e9
+	var dist := PackedFloat32Array()
+	dist.resize(w * h)
+	dist.fill(big)
+	var inner := bounds.grow(-pad)
+	_fill(dist, w, h, bounds, inner, 0.0)   # the room's air...
+	for r in solids:
+		_fill(dist, w, h, bounds, r, big)   # ...minus its rock
+	var d1 := SHADE_CELL
+	var d2 := SHADE_CELL * 1.4142
+	for y in range(h):
+		for x in range(w):
+			var i := y * w + x
+			var v := dist[i]
+			if x > 0: v = minf(v, dist[i - 1] + d1)
+			if y > 0:
+				v = minf(v, dist[i - w] + d1)
+				if x > 0: v = minf(v, dist[i - w - 1] + d2)
+				if x < w - 1: v = minf(v, dist[i - w + 1] + d2)
+			dist[i] = v
+	for y in range(h - 1, -1, -1):
+		for x in range(w - 1, -1, -1):
+			var i := y * w + x
+			var v := dist[i]
+			if x < w - 1: v = minf(v, dist[i + 1] + d1)
+			if y < h - 1:
+				v = minf(v, dist[i + w] + d1)
+				if x < w - 1: v = minf(v, dist[i + w + 1] + d2)
+				if x > 0: v = minf(v, dist[i + w - 1] + d2)
+			dist[i] = v
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		for x in range(w):
+			var d := dist[y * w + x]
+			var k := 0
+			for b: float in DEPTH_BANDS:
+				if d >= b:
+					k += 1
+			img.set_pixel(x, y, Color(INK, 1.0 - pow(0.9, k)))
+	_shade_rect = Rect2(bounds.position, Vector2(w, h) * SHADE_CELL)
+	return ImageTexture.create_from_image(img)
+
+
+## Sets every depth-map cell whose centre lies inside [param r] to [param v].
+func _fill(dist: PackedFloat32Array, w: int, h: int, bounds: Rect2, r: Rect2, v: float) -> void:
+	var x0 := clampi(int(ceil((r.position.x - bounds.position.x) / SHADE_CELL - 0.5)), 0, w)
+	var x1 := clampi(int(ceil((r.end.x - bounds.position.x) / SHADE_CELL - 0.5)), 0, w)
+	var y0 := clampi(int(ceil((r.position.y - bounds.position.y) / SHADE_CELL - 0.5)), 0, h)
+	var y1 := clampi(int(ceil((r.end.y - bounds.position.y) / SHADE_CELL - 0.5)), 0, h)
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			dist[y * w + x] = v
+
+
 func _on_open_face(p: Vector2, r: Rect2, open: Dictionary) -> bool:
 	var tol := WOBBLE + 2.0
 	if absf(p.y - r.position.y) <= tol and _in(p.x, open["top"]):
@@ -243,8 +305,10 @@ func _on_open_face(p: Vector2, r: Rect2, open: Dictionary) -> bool:
 	if absf(p.x - r.end.x) <= tol and _in(p.y, open["right"]):
 		return true
 	# rounded corners sit between two open faces
+	var near_x := absf(p.x - r.position.x) <= CORNER + 1.0 or absf(p.x - r.end.x) <= CORNER + 1.0
+	var near_y := absf(p.y - r.position.y) <= CORNER + 1.0 or absf(p.y - r.end.y) <= CORNER + 1.0
 	var inside_corner := p.x > r.position.x + 0.5 and p.x < r.end.x - 0.5 and p.y > r.position.y + 0.5 and p.y < r.end.y - 0.5
-	return not inside_corner and (absf(p.x - r.position.x) <= CORNER or absf(p.x - r.end.x) <= CORNER)
+	return not inside_corner and near_x and near_y
 
 
 func _in(t: float, parts: Array) -> bool:
