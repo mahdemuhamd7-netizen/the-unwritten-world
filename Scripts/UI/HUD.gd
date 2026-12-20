@@ -23,6 +23,7 @@ var hurt_shake := 0.0   ## the head that just lost ink shakes for a moment
 var coin_pulse := 0.0   ## a short glow on the gold ink counter after a pickup
 var _msg_time := 0.0
 var _pause_panel: PanelContainer
+var _pause_dim: ColorRect
 var _main_page: VBoxContainer
 var _settings_page: VBoxContainer
 var _tools_page: VBoxContainer
@@ -229,6 +230,10 @@ func toggle_pause() -> void:
 	var p := not get_tree().paused
 	get_tree().paused = p
 	_pause_panel.visible = p
+	_pause_dim.visible = p
+	if touch != null:   # thumbs off the glass while the menu is open
+		touch.modulate.a = 0.0 if p else 1.0
+	_draw_layer.modulate.a = 0.35 if p else 1.0
 	if p:
 		_show_settings(false)
 
@@ -236,10 +241,17 @@ func toggle_pause() -> void:
 func _build_pause_menu() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var h := minf(860.0, view.y - safe.y - safe.w - 60.0)
+	_pause_dim = ColorRect.new()   # the world sinks into night behind the menu
+	_pause_dim.color = Color(0.015, 0.015, 0.04, 0.78)
+	_pause_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_pause_dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pause_dim.visible = false
+	add_child(_pause_dim)
 	_pause_panel = PanelContainer.new()
 	_place(_pause_panel, Control.PRESET_CENTER, Vector2(-400, -h * 0.5), Vector2(800, h))
 	_pause_panel.visible = false
-	_pause_panel.draw.connect(func() -> void: UIStyle.ornate_frame(_pause_panel, Rect2(Vector2.ZERO, _pause_panel.size)))
+	_pause_panel.theme = UIStyle.theme()   # a CanvasLayer does not pass the window's theme down
+	_pause_panel.draw.connect(func() -> void: UIStyle.arch_frame(_pause_panel, Rect2(Vector2.ZERO, _pause_panel.size)))
 	add_child(_pause_panel)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 14)
@@ -502,10 +514,10 @@ func _build_shop() -> void:
 	_shop_btn.pressed.connect(_open_shop)
 	add_child(_shop_btn)
 	_shop_panel = PanelContainer.new()
-	_place(_shop_panel, Control.PRESET_CENTER, Vector2(-380, -260), Vector2(760, 520))
+	_place(_shop_panel, Control.PRESET_CENTER, Vector2(-380, -330), Vector2(760, 660))
 	_shop_panel.visible = false
-	_shop_panel.add_theme_stylebox_override("panel", UIStyle.box(Color(0.04, 0.035, 0.1, 1.0), UIStyle.GOLD, 2, 12, Vector2(44, 34)))
-	_shop_panel.draw.connect(func() -> void: UIStyle.ornate_frame(_shop_panel, Rect2(Vector2.ZERO, _shop_panel.size)))
+	_shop_panel.theme = UIStyle.theme()
+	_shop_panel.draw.connect(func() -> void: UIStyle.arch_frame(_shop_panel, Rect2(Vector2.ZERO, _shop_panel.size)))
 	add_child(_shop_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 18)

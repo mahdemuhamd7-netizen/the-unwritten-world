@@ -9,6 +9,10 @@ config/name="PALIMORIA"
 config/description="Prototype of the PALIMPSEST surface-relation system."
 run/main_scene="res://Scenes/Main.tscn"
 config/icon="res://icon.png"
+boot_splash/bg_color=Color(0.043, 0.051, 0.098, 1)
+boot_splash/image="res://Assets/Art/UI/logo.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=true
 config/features=PackedStringArray("4.5", "Mobile")
 
 [autoload]
