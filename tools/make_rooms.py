@@ -104,7 +104,7 @@ rooms.append({
         {"id": "W2", "face": "right", "x": 0, "y": 2, "len": 3},
     ],
     "enemies": [{"type": "moth", "x": 12, "y": 8}, {"type": "moth", "x": 17, "y": 8}],
-    "goal": [27, 6, 1, 2], "goal_requires_clear": True,
+    "goal": [27, 6, 1, 2],
 })
 
 rooms.append({
@@ -237,6 +237,13 @@ def link(a, side, at, length, b, extra=None, thick=1):
     if extra: l.update(extra)
     ra["links"].append(l)
 
+_walls = [0]
+def _way_on(prev):
+    """The way on from a room with a goal: open, or behind a breakable wall in every second one."""
+    if "goal" not in prev: return {}
+    _walls[0] += 1
+    return {"wall": True} if _walls[0] % 2 == 0 else {}
+
 wx, wy = 0, 0
 for i, (rid, entry, exit_, oh, thick) in enumerate(CHAIN):
     r = by_id[rid]
@@ -246,7 +253,7 @@ for i, (rid, entry, exit_, oh, thick) in enumerate(CHAIN):
         wx = prev["world_pos"][0] + prev["size"][0]
         wy = prev["world_pos"][1] + (p_exit + p_h) - (entry + oh)   # floors line up
         link(rid, "left", entry, oh, prev_id, thick=thick)
-        link(prev_id, "right", p_exit, p_h, rid, {"sealed": "goal" in prev})
+        link(prev_id, "right", p_exit, p_h, rid, _way_on(prev))
     r["world_pos"] = [wx, wy]
 
 # vertical branches (world positions by hand)
@@ -300,7 +307,7 @@ archive = [
      "seams": [{"id": "F1", "face": "top", "x": 13, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 13, "y": 0, "len": 3}],
      "enemies": [{"type": "wisp", "x": 10, "y": 4}, {"type": "wisp", "x": 20, "y": 4},
                  {"type": "moth", "x": 15, "y": 9}, {"type": "wisp", "x": 25, "y": 6}],
-     "goal": [27, 7, 1, 2], "goal_requires_clear": True,
+     "goal": [27, 7, 1, 2],
      "lecterns": [{"x": 2, "y": 9}]},
     {"id": "index_hall", "title": "قاعة الفهرس", "region": A,
      "hint": "فهرس كل ما مُحي. فوق السقف برجٌ يحرس آخر السطور.",
@@ -327,7 +334,7 @@ for r in archive + [spire]:
         r.setdefault(key, []).extend(items)
 
 boss = by_id["boss_calligrapher"]
-link("boss_calligrapher", "right", 4, 3, "archive_gate", {"sealed": True})
+link("boss_calligrapher", "right", 4, 3, "archive_gate", {"wall": True})   # cracks when he falls
 CHAIN2 = [("archive_gate", 6, 6), ("archive_stacks", 8, 2), ("ink_pools", 6, 6), ("inverted_reading", 6, 6),
           ("page_storm", 6, 6), ("index_hall", 8, 8)]
 prev_id, p_exit, prev = "boss_calligrapher", 4, boss
@@ -336,7 +343,7 @@ for rid, entry, exit_ in CHAIN2:
     r["world_pos"] = [prev["world_pos"][0] + prev["size"][0], prev["world_pos"][1] + (p_exit + 3) - (entry + 3)]
     link(rid, "left", entry, 3, prev_id)
     if prev_id != "boss_calligrapher":
-        link(prev_id, "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+        link(prev_id, "right", p_exit, 3, rid, _way_on(prev))
     prev_id, p_exit, prev = rid, exit_, r
 hall = by_id["index_hall"]
 spire["world_pos"] = [hall["world_pos"][0] + 19 - 1, hall["world_pos"][1] - 22]
@@ -392,7 +399,7 @@ press = [
      "seams": [{"id": "F1", "face": "top", "x": 14, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 14, "y": 0, "len": 3}],
      "enemies": [{"type": "letter", "x": 12, "y": 9}, {"type": "letter", "x": 18, "y": 9},
                  {"type": "letter", "x": 26, "y": 9}, {"type": "wisp", "x": 16, "y": 4}],
-     "goal": [29, 7, 1, 2], "goal_requires_clear": True,
+     "goal": [29, 7, 1, 2],
      "lecterns": [{"x": 2, "y": 9}]},
     {"id": "drying_lofts", "title": "سقائف التجفيف", "region": P,
      "hint": "الأوراق المطبوعة معلّقة لتجف. في الأعلى سطر لم يُطبع.",
@@ -424,7 +431,7 @@ for rid, entry, exit_ in CHAIN3:
     r = by_id[rid]
     r["world_pos"] = [prev["world_pos"][0] + prev["size"][0], prev["world_pos"][1] + (p_exit + 3) - (entry + 3)]
     link(rid, "left", entry, 3, prev_id)
-    link(prev_id, "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+    link(prev_id, "right", p_exit, 3, rid, _way_on(prev))
     prev_id, p_exit, prev = rid, exit_, r
 foundry = by_id["type_foundry"]
 flue["world_pos"] = [foundry["world_pos"][0] + 17 - 1, foundry["world_pos"][1] - 22]
@@ -536,7 +543,6 @@ def make_area(slug, n, kind, rng, west):
             "links": []}
     for k in ("spikes", "anchors", "reach_extra", "goal", "lecterns"):
         if k in t: room[k] = t[k]
-    if "goal" in t: room["goal_requires_clear"] = True
     walkers = [k for k in kinds if k not in FLYERS]; flyers = [k for k in kinds if k in FLYERS]
     en = [{"type": rng.choice(walkers), "x": x, "y": y} for x, y in t["ground"]]
     en += [{"type": rng.choice(flyers or walkers), "x": x, "y": y} for x, y in t["air"]]
@@ -548,7 +554,7 @@ def make_area(slug, n, kind, rng, west):
     if pk: room["pickups"] = pk
     if "coin" in t: room["coins"] = [{"id": f"gold_{rid}", "x": t["coin"][0], "y": t["coin"][1], "value": 12}]
     left, right = t["rows"]
-    if west and kind in ("gate", "arena"):   # mirrored so the arena seal and the first rest face the way in
+    if west and kind in ("gate", "arena"):   # mirrored so the way on and the first rest face the way in
         _mirror(room)
     rooms.append(room); by_id[rid] = room
     return rid, left, right
@@ -567,7 +573,7 @@ def chain(prev_id, p_exit, items, west):
         x = prev["world_pos"][0] - r["size"][0] if west else prev["world_pos"][0] + prev["size"][0]
         r["world_pos"] = [x, prev["world_pos"][1] + p_exit - entry]
         link(rid, "right" if west else "left", entry, 3, prev_id)
-        link(prev_id, "left" if west else "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+        link(prev_id, "left" if west else "right", p_exit, 3, rid, _way_on(prev))
         prev_id, p_exit, prev = rid, exit_, r
     return prev_id, p_exit
 

@@ -9,7 +9,7 @@ const SETTING := "fine_graphics"
 ## Regions painted on white or sky: they are only touched lightly, or the paper would turn grey.
 const BRIGHT: Array[String] = ["edge", "draft", "glacier", "wind", "tower"]
 const LAMP := Color(1.0, 0.74, 0.42)
-const MAX_LAMPS := 10   # Godot lights one item with at most 16 lights, and the terrain is one item
+const REACH := 1700.0   # only lamps this near the hero are lit: Godot lights one item with at most 16
 
 static var _soft: GradientTexture2D = null
 
@@ -104,14 +104,15 @@ func _process(delta: float) -> void:
 		return
 	_t += delta
 	_hero.position = _hero.position.lerp(player.position, minf(1.0, delta * 9.0)) if _t > delta else player.position
-	if _lamps.is_empty() and architecture != null:   # the lanterns are known once the arches are drawn
-		for g in architecture.lamp_positions():
-			if _lamps.size() == MAX_LAMPS:
-				break
-			var l := PointLight2D.new()
-			_setup_light(l, LAMP, 0.0, 560.0)
-			l.position = g
-			l.add_child(_halo())
-			_lamps.append(l)
+	if architecture == null:
+		return
+	var at := architecture.lamp_positions()
+	while _lamps.size() < at.size():   # the lanterns are known once the arches are drawn
+		var l := PointLight2D.new()
+		_setup_light(l, LAMP, 0.0, 560.0)
+		l.add_child(_halo())
+		_lamps.append(l)
 	for i in range(_lamps.size()):   # a flame, not a bulb: each flickers on its own beat
+		_lamps[i].position = at[i]
+		_lamps[i].enabled = absf(at[i].x - player.position.x) < REACH
 		_lamps[i].energy = 0.75 + 0.1 * sin(_t * 2.1 + i * 1.7) + 0.05 * sin(_t * 9.0 + i * 2.9)

@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "edge_2",
-   "sealed": false
+   "to": "edge_2"
   }
  ],
  "lecterns": [

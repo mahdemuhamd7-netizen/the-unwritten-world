@@ -97,8 +97,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "type_foundry",
-   "sealed": false
+   "to": "type_foundry"
   }
  ],
  "world_pos": [

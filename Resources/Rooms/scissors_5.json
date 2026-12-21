@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "scissors_6",
-   "sealed": false
+   "to": "scissors_6"
   }
  ],
  "enemies": [

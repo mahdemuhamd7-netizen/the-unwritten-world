@@ -98,8 +98,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "archive_stacks",
-   "sealed": false
+   "to": "archive_stacks"
   }
  ],
  "coins": [

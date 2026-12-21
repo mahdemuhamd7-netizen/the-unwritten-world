@@ -101,8 +101,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "draft_1",
-   "sealed": false
+   "to": "draft_1"
   }
  ],
  "lecterns": [

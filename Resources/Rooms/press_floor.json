@@ -128,8 +128,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "printing_line",
-   "sealed": false
+   "to": "printing_line"
   }
  ],
  "world_pos": [

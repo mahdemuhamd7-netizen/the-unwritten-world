@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "stapler_4",
-   "sealed": false
+   "to": "stapler_4"
   }
  ],
  "spikes": [

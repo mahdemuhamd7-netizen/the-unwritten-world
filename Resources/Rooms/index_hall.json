@@ -135,8 +135,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "press_gate",
-   "sealed": false
+   "to": "press_gate"
   }
  ],
  "coins": [

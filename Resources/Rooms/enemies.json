@@ -139,7 +139,6 @@
   1,
   2
  ],
- "goal_requires_clear": true,
  "lecterns": [
   {
    "x": 3,
@@ -157,8 +156,7 @@
    "side": "right",
    "at": 5,
    "len": 3,
-   "to": "boss_calligrapher",
-   "sealed": true
+   "to": "boss_calligrapher"
   },
   {
    "side": "top",

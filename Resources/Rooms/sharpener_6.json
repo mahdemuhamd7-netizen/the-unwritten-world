@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "sharpener_7",
-   "sealed": false
+   "to": "sharpener_7"
   }
  ],
  "enemies": [

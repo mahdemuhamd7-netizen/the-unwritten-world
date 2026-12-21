@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "highlighter_4",
-   "sealed": false
+   "to": "highlighter_4"
   }
  ],
  "spikes": [

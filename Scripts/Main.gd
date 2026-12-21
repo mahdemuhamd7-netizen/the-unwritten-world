@@ -24,7 +24,7 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.room_completed.connect(_on_room_completed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
-	EventBus.lectern_rested.connect(func(pos: Vector2) -> void:
+	EventBus.rested.connect(func(pos: Vector2) -> void:
 		entry_pos = pos
 		_entry_safe = true
 		GameState.visit(current_id, pos))
@@ -97,6 +97,7 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	pos.y = clampf(pos.y, half.y + 2.0, room.room_size.y - half.y - 2.0)
 	player.position = pos
 	player.velocity = vel
+	room.clear_way(pos)
 	entry_pos = pos
 	_entry_safe = false
 	GameState.visit(room_id, pos)
@@ -233,4 +234,4 @@ func _on_boss_defeated(_boss_id: String) -> void:
 
 
 func _on_room_completed(room_id: String) -> void:
-	GameState.mark_room_completed(room_id)   # the seal opening in the wall says it; no words
+	GameState.mark_room_completed(room_id)

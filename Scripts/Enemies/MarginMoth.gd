@@ -23,6 +23,7 @@ var target_seam: SeamNode2D = null
 var roll_dir := 1
 var visual_t := 0.0
 var _hurt_flash := 0.0
+var _push := 0.0   ## what is left of the last blow's shove
 var _squash := Vector2.ONE   ## squash and stretch, springs back to one
 
 
@@ -50,6 +51,8 @@ func exposed() -> bool:
 func _physics_process(delta: float) -> void:
 	if state == S.DEAD:
 		return
+	if state != S.ROLL:   # a rolling coil is not stopped by a blow
+		_push = CombatSystem.knock(self, _push, HALF, delta)
 	visual_t += delta
 	_hurt_flash = maxf(_hurt_flash - delta, 0.0)
 	_squash = _squash.lerp(Vector2.ONE, minf(1.0, delta * 10.0))
@@ -240,7 +243,7 @@ func take_hit(damage: float, _from_pos: Vector2, _kind := "body", _source := "me
 	health.damage(amount)
 	_hurt_flash = 0.15
 	_squash = Vector2(1.3, 0.7)
-	velocity += (global_position - _from_pos).normalized() * 260.0
+	_push = signf(global_position.x - _from_pos.x + 0.01) * 400.0
 	InkFX.splash(get_parent(), position, position - (global_position - _from_pos), 12)
 	InkFX.hit_stop(get_tree())
 	AudioManager.play("hit")

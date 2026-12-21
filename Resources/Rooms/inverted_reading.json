@@ -128,8 +128,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "page_storm",
-   "sealed": false
+   "to": "page_storm"
   }
  ],
  "world_pos": [

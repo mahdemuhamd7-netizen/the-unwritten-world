@@ -5,12 +5,15 @@ extends Node2D
 ## pointed arches between them; some arches hold a lit window (warm lamplight that breathes), some a
 ## hanging banner in the region's colour, some a chained lantern. Tall rooms get a second storey of
 ## arches and a gallery rail. Everything is drawn once, sunk toward the fog colour so the gameplay
-## layer stays the clearest thing on screen (art bible: depth layers). Seeded by the room id, so a
+## layer stays the clearest thing on screen (art bible: depth layers); what hangs or turns is handed to
+## HangingProps, which keeps it moving. Seeded by the room id, so a
 ## room always looks the same.
 ## Each region builds in its own way (STYLE): the city's gothic stone, bookcase columns in the
 ## libraries, iron trusses and gears in the works, living branches in the gardens, leaded glass,
 ## a stage of curtains, ruins where the world burnt or drowned, a tower hung upside down, and bare
 ## pencil construction lines where the world is still a draft.
+
+signal built   ## the arches are drawn and the lanterns hang: lamp_positions() is ready
 
 const INK := Color(0.035, 0.025, 0.06)
 const LAMP := Color(1.0, 0.81, 0.48)
@@ -33,6 +36,7 @@ var _stone := Color(0.2, 0.18, 0.3)
 var _banner := Color(0.5, 0.2, 0.25)
 var _glows: Array[Vector2] = []
 var _glow_node: Node2D
+var _props := HangingProps.new()
 var _style := "gothic"
 var _light := Color.WHITE
 
@@ -46,6 +50,9 @@ func _ready() -> void:
 	_light = light
 	_stone = dark.lerp(light, 0.18).lerp(Color(0.12, 0.12, 0.17), 0.5)   # darker than the fog, so it reads as a silhouette
 	_banner = light.lerp(Color(0.55, 0.12, 0.16), 0.55).darkened(0.25)
+	_props.banner_color = _banner
+	_props.iron_color = _iron()
+	add_child(_props)
 	_glow_node = Node2D.new()
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -72,7 +79,19 @@ func _floor_y() -> float:
 	return best
 
 
+## Where a column at [param cx] meets the ground: the first rock at or under [param y]. One floor
+## height for the whole room left columns hanging in the air wherever the ground is lower.
+func _foot(cx: float, y: float) -> float:
+	var best := room_size.y + T
+	for r in solids:
+		if r.position.x <= cx and r.end.x > cx and r.end.y > y + 1.0:
+			best = minf(best, maxf(r.position.y, y))
+	return best
+
+
 func _draw() -> void:
+	_glows.clear()
+	_props.clear()
 	if room_size == Vector2.ZERO:
 		return
 	var r := _rng()
@@ -88,14 +107,26 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0, top + floor_y), 0.0, Vector2(1, -1))
 		_glow_node.position.y = top + floor_y
 		_glow_node.scale.y = -1.0
+		_props.position = _glow_node.position
+		_props.scale = _glow_node.scale
 	for s in storeys:
 		var tops: Array[float] = []   # where each column ends: broken short in a ruin
 		for i in range(n):
 			tops.append(s.x if _style != "ruin" or r.randf() < 0.45 else r.randf_range(lerpf(s.x, s.y, 0.25), lerpf(s.x, s.y, 0.7)))
 		for i in range(n - 1):
-			_bay_styled(i * bay, (i + 1) * bay, s.x, s.y, r, tops[i] == s.x and tops[i + 1] == s.x)
+			var hem := s.y
+			if s.y == floor_y and _style in ["glass", "curtain"]:   # panes and drapes reach the ground too
+				hem = maxf(_foot(i * bay + T, s.y), _foot((i + 1) * bay - T, s.y))
+			_bay_styled(i * bay, (i + 1) * bay, s.x, hem, r, tops[i] == s.x and tops[i + 1] == s.x)
 		for i in range(n):
-			_column_styled(i * bay, tops[i], s.y, r, tops[i] != s.x)
+			var y0 := tops[i]
+			var y1 := s.y
+			if _style == "inverted":   # mirrored: the end that stands on the ground is the upper one
+				if s.x == top:
+					y0 = top + floor_y - _foot(i * bay, floor_y)
+			elif s.y == floor_y:
+				y1 = _foot(i * bay, s.y)
+			_column_styled(i * bay, y0, y1, r, tops[i] != s.x)
 		if _style == "sketch":
 			_pencil(PackedVector2Array([Vector2(0, s.x), Vector2(room_size.x, s.x)]), 1.5, 0.35)
 			_pencil(PackedVector2Array([Vector2(0, s.y), Vector2(room_size.x, s.y)]), 1.5, 0.35)
@@ -108,7 +139,7 @@ func _draw() -> void:
 			while x2 < room_size.x:
 				draw_rect(Rect2(x2, s.y - T * 0.7, T * 0.1, T * 0.55), Color(_stone.darkened(0.35), 0.75))
 				x2 += T * 0.45
-	_glow_node.queue_redraw()
+	built.emit.call_deferred()
 
 
 ## One bay of the arcade: the masonry above a pointed arch (the arch itself stays open, so the
@@ -206,13 +237,7 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 		var bw := w * 0.2
 		var by0 := apex_y + T * 0.25
 		var by1 := by0 + (y1 - by0) * r.randf_range(0.3, 0.45)
-		draw_line(Vector2(cxm - bw * 0.7, by0), Vector2(cxm + bw * 0.7, by0), Color(INK, 0.9), 5.0)
-		var ban := PackedVector2Array([Vector2(cxm - bw * 0.5, by0), Vector2(cxm + bw * 0.5, by0), Vector2(cxm + bw * 0.5, by1),
-			Vector2(cxm + bw * 0.15, by1 - T * 0.35), Vector2(cxm - bw * 0.1, by1 - T * 0.1), Vector2(cxm - bw * 0.5, by1 - T * 0.4)])
-		draw_colored_polygon(ban, Color(_banner, 0.9))
-		draw_polyline(ban + PackedVector2Array([ban[0]]), Color(INK, 0.7), 2.5, true)
-		var m := Vector2(cxm, by0 + (by1 - by0) * 0.38)   # the Writer's mark: a quill nib
-		draw_colored_polygon(PackedVector2Array([m + Vector2(0, -T * 0.3), m + Vector2(T * 0.12, 0), m + Vector2(0, T * 0.26), m + Vector2(-T * 0.12, 0)]), Color(LAMP, 0.6))
+		_props.hang("banner", Vector2(cxm, by0), by1 - by0, bw)
 	elif what < 0.55:
 		_lantern(cxm, apex_y + 4.0, apex_y + r.randf_range(T * 1.0, T * 2.2))
 
@@ -242,27 +267,24 @@ func _column(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> void:
 ## Where the lit lamps and windows hang, in this node's space (known once it has drawn).
 func lamp_positions() -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for g in _glows:
+	for g in _glows + _props.lantern_lights():
 		out.append(_glow_node.transform * g)
 	return out
 
 
+func _process(_delta: float) -> void:
+	_glow_node.queue_redraw()   # the lit air follows the swinging lanterns
+
+
 func _draw_glows() -> void:
-	for g in _glows:
+	for g in _glows + _props.lantern_lights():
 		for k in range(4):
 			_glow_node.draw_circle(g, 30.0 + k * 34.0, Color(LAMP, 0.07 - k * 0.012))
 
 
 ## A lantern on a chain from y_from down to y_to.
 func _lantern(cx: float, y_from: float, ly: float) -> void:
-	var y := y_from
-	while y < ly - 8.0:
-		draw_arc(Vector2(cx, y), 5.0, 0, TAU, 8, Color(INK, 0.8), 2.0)
-		y += 12.0
-	draw_colored_polygon(PackedVector2Array([Vector2(cx - 16, ly + 6), Vector2(cx, ly - 8), Vector2(cx + 16, ly + 6)]), Color(INK, 0.9))
-	draw_rect(Rect2(cx - 13, ly + 6, 26, 32), Color(INK, 0.9))
-	draw_rect(Rect2(cx - 8, ly + 11, 16, 22), Color(LAMP, 0.9))
-	_glows.append(Vector2(cx, ly + 22))
+	_props.hang("lantern", Vector2(cx, y_from), ly + 22.0 - y_from)
 
 
 ## The arch geometry every style shares: [a0, a1, spring, squash, apex_y] (see _bay).
@@ -434,35 +456,12 @@ func _bay_iron(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenera
 	var hang := yb + T * 0.28
 	if region == "clock" or r.randf() < 0.35:
 		var rad := minf((x1 - x0) * 0.3, (y1 - hang) * 0.3)
-		_gear(Vector2(cx + r.randf_range(-T, T), lerpf(hang, y1, 0.42)), rad, 10 + r.randi() % 6, r.randf() * TAU)
+		_props.add_gear(Vector2(cx + r.randf_range(-T, T), lerpf(hang, y1, 0.42)), rad, 10 + r.randi() % 6, r.randf() * TAU)
 	elif r.randf() < 0.6:
 		_lantern(cx, hang, hang + r.randf_range(T * 1.0, T * 2.5))
 	else:   # a chain with a crane hook
 		var hy := hang + r.randf_range(T * 1.5, T * 3.0)
-		var y := hang
-		while y < hy:
-			draw_arc(Vector2(cx, y), 5.0, 0, TAU, 8, Color(INK, 0.8), 2.0)
-			y += 12.0
-		draw_arc(Vector2(cx, hy + 18.0), 16.0, -PI * 0.1, PI * 1.2, 12, Color(INK, 0.9), 7.0)
-		draw_arc(Vector2(cx, hy + 18.0), 16.0, -PI * 0.1, PI * 1.2, 12, c.lightened(0.2), 3.0)
-
-
-func _gear(at: Vector2, rad: float, teeth: int, turn: float) -> void:
-	var pts := PackedVector2Array()
-	var d := TAU / float(teeth)
-	for i in range(teeth):
-		var a := turn + i * d
-		pts.append(at + Vector2.from_angle(a) * rad * 0.84)
-		pts.append(at + Vector2.from_angle(a + d * 0.2) * rad)
-		pts.append(at + Vector2.from_angle(a + d * 0.5) * rad)
-		pts.append(at + Vector2.from_angle(a + d * 0.7) * rad * 0.84)
-	var c := _iron().lerp(LAMP.darkened(0.5), 0.25)
-	draw_colored_polygon(pts, c)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(INK, 0.9), 2.5, true)
-	draw_arc(at, rad * 0.62, 0, TAU, 32, Color(INK, 0.6), 3.0)
-	for i in range(5):
-		draw_line(at, at + Vector2.from_angle(turn + i * TAU / 5.0) * rad * 0.62, Color(INK, 0.7), 6.0)
-	draw_circle(at, rad * 0.14, Color(INK, 0.9))
+		_props.hang("hook", Vector2(cx, hang), hy + 18.0 - hang)
 
 
 func _column_iron(cx: float, y0: float, y1: float) -> void:
@@ -508,8 +507,8 @@ func _bay_branch(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGene
 		draw_circle(Vector2(lx, y0 + T * 0.7), r.randf_range(T * 0.25, T * 0.45), Color(_leafc().darkened(0.45), 0.95))
 		lx += T * 0.45
 	for side in [-1.0, 1.0]:   # two boughs that bend toward each other and meet at the apex
-		var foot := Vector2(cx + side * (g[1] - g[0]) * 0.5, g[2] + T * 0.6)
-		var ctrl := Vector2(foot.x, g[4] - T * 0.1)
+		var foot := Vector2(cx + side * ((g[1] - g[0]) * 0.5 + T * 0.4), g[2] + T * 0.6)   # rooted in the trunk
+		var ctrl := Vector2(foot.x - side * T * 0.4, g[4] - T * 0.1)
 		var pts := PackedVector2Array()
 		for k in range(17):
 			var t := float(k) / 16.0

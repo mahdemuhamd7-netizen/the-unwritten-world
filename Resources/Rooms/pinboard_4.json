@@ -149,8 +149,7 @@
    "side": "left",
    "at": 2,
    "len": 3,
-   "to": "pinboard_5",
-   "sealed": false
+   "to": "pinboard_5"
   }
  ],
  "enemies": [

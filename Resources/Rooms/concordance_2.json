@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "concordance_3",
-   "sealed": false
+   "to": "concordance_3"
   }
  ],
  "spikes": [

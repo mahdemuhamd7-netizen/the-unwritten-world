@@ -106,7 +106,7 @@
    "at": 6,
    "len": 3,
    "to": "typewriter_8",
-   "sealed": true
+   "wall": true
   }
  ],
  "goal": [
@@ -121,7 +121,6 @@
    "y": 9
   }
  ],
- "goal_requires_clear": true,
  "enemies": [
   {
    "type": "type_hammer",

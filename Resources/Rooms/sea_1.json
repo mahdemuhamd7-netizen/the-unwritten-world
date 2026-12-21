@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "sea_2",
-   "sealed": false
+   "to": "sea_2"
   }
  ],
  "lecterns": [

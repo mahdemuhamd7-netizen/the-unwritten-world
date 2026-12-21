@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "seal_3",
-   "sealed": false
+   "to": "seal_3"
   }
  ],
  "spikes": [

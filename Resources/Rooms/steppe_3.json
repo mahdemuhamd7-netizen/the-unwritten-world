@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "steppe_4",
-   "sealed": false
+   "to": "steppe_4"
   }
  ],
  "spikes": [

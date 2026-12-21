@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "tower_4",
-   "sealed": false
+   "to": "tower_4"
   }
  ],
  "spikes": [

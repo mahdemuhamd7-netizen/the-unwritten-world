@@ -14,7 +14,7 @@ var link_layer: LinkLayer
 var dark_overlay: Polygon2D
 var architecture: Architecture
 var boss: BossController
-var seal_body: StaticBody2D   ## blocks the right opening until the room's puzzle is solved
+var walls: Array[BreakWall] = []   ## stone across a passage (breakable, or solid for now)
 
 
 func build(p_data: Dictionary) -> void:
@@ -30,7 +30,6 @@ func build(p_data: Dictionary) -> void:
 		ink += GameState.ink_vessels   # extra ink only where it cannot short-cut a puzzle
 	SeamManager.reset_room(ink, kinds)
 	puzzle.room_id = String(data["id"])
-	puzzle.goal_requires_clear = bool(data.get("goal_requires_clear", false))
 	add_child(puzzle)
 
 	_background()
@@ -115,7 +114,7 @@ func build(p_data: Dictionary) -> void:
 	add_child(dark_overlay)
 	if data.has("boss"):
 		_boss(data["boss"])
-	_seal_exit()
+	_walls()
 	_enemy_walls()
 	_pickups()
 	_surround()
@@ -127,7 +126,7 @@ func build(p_data: Dictionary) -> void:
 		add_child(g)
 
 
-## The openings of this room: Array of {side, at, len, to, sealed?, requires?} (tools/make_rooms.py).
+## The openings of this room: Array of {side, at, len, to, wall?, requires?} (tools/make_rooms.py).
 func links() -> Array:
 	return data.get("links", [])
 
@@ -210,6 +209,42 @@ func _foliage(region: String) -> void:
 			f.tops.append(top)
 	add_child(f)
 	f.grow()
+	_life(region, f.tops)
+
+
+## Everything that lives, stands about or blows through the room.
+func _life(region: String, tops: Array[Dictionary]) -> void:
+	var weather := Weather.new()
+	weather.region = region
+	add_child(weather)
+	var inside: Array[Dictionary] = []
+	for t in tops:
+		if float(t["y"]) > T * 2.0:   # not the ledge above the ceiling
+			inside.append(t)
+	var clutter := Clutter.new()
+	clutter.region = region
+	clutter.tops = inside
+	for s in data["seams"]:
+		for k in range(int(float(s["len"])) + 1):
+			clutter.keep_clear.append((float(s["x"]) + k) * T)
+	for key in ["lecterns", "vendors", "pickups", "coins"]:
+		for o in data.get(key, []):
+			clutter.keep_clear.append((float(o["x"]) + 0.5) * T)
+	clutter.keep_clear.append(float(data["spawn"][0]) * T)
+	if not data.has("boss"):
+		add_child(clutter)
+		clutter.place(String(data["id"]))
+	else:
+		clutter.free()   # the arena floor is his: nothing may hide a telegraph
+	var life := Wildlife.new()
+	life.region = region
+	life.tops = inside
+	life.air = Rect2(Vector2(T, T), room_size - Vector2(T, T) * 3.0)
+	add_child(life)
+	# the lanterns are known once the arches have drawn themselves
+	architecture.built.connect(func() -> void:
+		life.lamps = architecture.lamp_positions()
+		life.populate(String(data["id"])), CONNECT_ONE_SHOT)
 
 
 func _subtract(r: Rect2, c: Rect2) -> Array[Rect2]:
@@ -235,28 +270,31 @@ func world_origin() -> Vector2:
 	return Vector2(float(wp[0]), float(wp[1])) * T
 
 
-func _seal_exit() -> void:
+## Passages closed by stone (link keys "wall" and "requires"): see BreakWall.
+func _walls() -> void:
+	var beaten := data.has("boss") and GameState.is_room_completed(String(data["id"]))
 	for l in links():
-		var rect := opening_rect(l)
-		var why := ""
-		if bool(l.get("sealed", false)) and not GameState.is_room_completed(String(data["id"])):
-			why = "goal"
-		elif l.has("requires") and not GameState.is_unlocked(WorldPhysics.kind_from_name(String(l["requires"]))):
-			why = String(l["requires"])
-		if why == "":
+		var id := "%s>%s" % [data["id"], l["to"]]
+		var waits: bool = l.has("requires") and not GameState.is_unlocked(WorldPhysics.kind_from_name(String(l["requires"])))
+		var stands: bool = bool(l.get("wall", false)) and not beaten and not GameState.broken_walls.has(id)
+		if not waits and not stands:
 			continue
-		var body := StaticBody2D.new()
-		body.collision_layer = WorldPhysics.LAYER_WORLD
-		body.collision_mask = 0
-		body.add_child(WorldObjects.rect_shape_node(rect))
-		add_child(body)
-		if why == "goal":
-			seal_body = body
-			art.seal = rect
-			EventBus.room_completed.connect(_on_completed)
-		else:
-			art.gates.append(rect)
-			# no words: the gate's own colour says which relation opens it
+		var w := BreakWall.new()
+		w.setup(opening_rect(l), waits or data.has("boss"))
+		w.tex = art._wall
+		w.tint = art.modulate
+		w.broken.connect(func() -> void: GameState.break_wall(id))
+		add_child(w)
+		walls.append(w)
+
+
+## Whoever comes in from the far side of a wall is already through it.
+func clear_way(at: Vector2) -> void:
+	for w in walls:
+		if w.rect.grow(T).has_point(at):
+			w.broken.emit()   # remembered, so it is open from now on
+			w.queue_free()
+	walls = walls.filter(func(w: BreakWall) -> bool: return not w.is_queued_for_deletion())
 
 
 ## Every opening of the room gets a wall only enemies feel: they stop at the threshold and never
@@ -298,17 +336,9 @@ func _pickups() -> void:
 		v.setup(Vector2(float(vd["x"]) * T + T * 0.5, float(vd["y"]) * T))
 		add_child(v)
 	for lc in data.get("lecterns", []):
-		var l := Lectern.new()
+		var l := SavePoint.new()
 		l.setup(Vector2(float(lc["x"]) * T + T * 0.5, float(lc["y"]) * T))
 		add_child(l)
-
-
-func _on_completed(room_id: String) -> void:
-	if room_id != String(data["id"]) or seal_body == null:
-		return
-	seal_body.queue_free()
-	seal_body = null
-	art.open_seal()
 
 
 func spawn_position() -> Vector2:
@@ -357,6 +387,12 @@ func _background() -> void:
 		return
 	var view_h := 1080.0
 	_layer(pb, far_tex, 0.12, -60.0 + 0.12 * maxf(room_size.y - view_h, 0.0) * 0.5)
+	var sky := ParallaxLayer.new()
+	sky.motion_scale = Vector2(0.2, 0.2)
+	pb.add_child(sky)
+	var far_life := FarLife.new()
+	far_life.region = String(data.get("region", "city"))
+	sky.add_child(far_life)
 	var mid_tex := ArtLibrary.texture("Environment/%s/bg_mid.png" % folder)
 	if mid_tex != null:
 		_layer(pb, mid_tex, 0.4, view_h - mid_tex.get_height() * _art_scale(mid_tex) + 140.0 + 0.4 * maxf(room_size.y - view_h, 0.0))
@@ -461,8 +497,7 @@ func _goal(rect: Rect2) -> void:
 	a.body_entered.connect(func(b: Node) -> void:
 		if b is PlayerController:
 			puzzle.reach_goal())
-	add_child(a)
-	art.goal = rect
+	add_child(a)   # nothing is drawn: the room just remembers that it was crossed
 
 
 func _boss(spec: Dictionary) -> void:
@@ -477,7 +512,9 @@ func _boss(spec: Dictionary) -> void:
 	boss = BossController.new()
 	boss.position = Vector2(float(spec["x"]) * T, float(spec["y"]) * T - BossController.HALF.y - 2.0)
 	boss.arena = arena
+	boss.defeated.connect(func() -> void:
+		for w in walls:
+			w.crack())
 	arena.boss = boss
 	add_child(boss)
-	puzzle.goal_requires_clear = true
 	puzzle.register_enemy(boss)

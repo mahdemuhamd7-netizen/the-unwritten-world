@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "footnote_3",
-   "sealed": false
+   "to": "footnote_3"
   }
  ],
  "spikes": [

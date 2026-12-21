@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "quarry_2",
-   "sealed": false
+   "to": "quarry_2"
   }
  ],
  "lecterns": [

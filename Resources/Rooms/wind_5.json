@@ -92,8 +92,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "wind_6",
-   "sealed": false
+   "to": "wind_6"
   }
  ],
  "anchors": [

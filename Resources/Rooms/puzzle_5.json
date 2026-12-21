@@ -140,7 +140,7 @@
    "at": 5,
    "len": 3,
    "to": "enemies",
-   "sealed": true
+   "wall": true
   }
  ],
  "world_pos": [

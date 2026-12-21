@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "clock_3",
-   "sealed": false
+   "to": "clock_3"
   }
  ],
  "anchors": [

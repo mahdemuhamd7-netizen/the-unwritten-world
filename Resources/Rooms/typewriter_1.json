@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "typewriter_2",
-   "sealed": false
+   "to": "typewriter_2"
   }
  ],
  "lecterns": [

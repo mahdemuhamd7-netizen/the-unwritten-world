@@ -113,8 +113,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "steppe_6",
-   "sealed": false
+   "to": "steppe_6"
   }
  ],
  "spikes": [

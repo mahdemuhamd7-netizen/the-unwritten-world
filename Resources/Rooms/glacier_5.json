@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "glacier_6",
-   "sealed": false
+   "to": "glacier_6"
   }
  ],
  "spikes": [

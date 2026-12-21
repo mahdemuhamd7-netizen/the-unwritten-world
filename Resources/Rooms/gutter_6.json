@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "gutter_7",
-   "sealed": false
+   "to": "gutter_7"
   }
  ],
  "enemies": [

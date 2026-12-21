@@ -15,8 +15,8 @@ Visual reference: Docs/ArtDirection/ui_reference.png (gold filigree, diamonds, d
 ## HUD (Scripts/UI/HudDraw.gd, HUD.gd)
 Portrait in a gold diamond with an ink-count badge; health as ink heads shaped like the hero's head;
 ink gauge in the colour of the chosen relation; reading meter; three relation diamonds; golden ink
-counter; pause and map as gold diamonds top-right; boss gauge top-centre. Context buttons (rest at a
-lectern, shop at the cartographer) are gold-edged pills with a diamond icon.
+counter; pause and map as gold diamonds top-right; no boss gauge, only his name
+for three seconds. The context button (shop at the cartographer) is a gold-edged pill with a diamond icon.
 
 ## Touch (Scripts/UI/TouchControls.gd)
 Corner-anchored thumb arc, no labels: jump (biggest, corner), sword left of it, eye above the sword

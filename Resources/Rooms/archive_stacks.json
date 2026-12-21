@@ -116,8 +116,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "ink_pools",
-   "sealed": false
+   "to": "ink_pools"
   }
  ],
  "world_pos": [

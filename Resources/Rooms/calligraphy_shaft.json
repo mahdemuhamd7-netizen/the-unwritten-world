@@ -216,8 +216,7 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "calligraphy_1",
-   "sealed": false
+   "to": "calligraphy_1"
   }
  ],
  "world_pos": [

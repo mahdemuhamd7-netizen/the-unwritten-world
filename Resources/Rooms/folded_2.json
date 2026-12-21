@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "folded_3",
-   "sealed": false
+   "to": "folded_3"
   }
  ],
  "spikes": [

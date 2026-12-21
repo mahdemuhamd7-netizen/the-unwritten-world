@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "wind_7",
-   "sealed": false
+   "to": "wind_7"
   }
  ],
  "enemies": [

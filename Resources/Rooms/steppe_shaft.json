@@ -216,8 +216,7 @@
    "side": "left",
    "at": 1,
    "len": 3,
-   "to": "steppe_1",
-   "sealed": false
+   "to": "steppe_1"
   }
  ],
  "world_pos": [

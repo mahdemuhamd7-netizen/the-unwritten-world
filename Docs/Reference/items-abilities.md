@@ -35,7 +35,7 @@ button is hidden and the map can't open.
 ## Tools (الأدوات): the player's own loadout
 The owner wants the player to build his own way of playing, so tools are a **custom loadout**:
 every tool found joins the satchel, and the player chooses which go into the **2 belt slots**
-(a third slot is a later upgrade). Charges refill when resting at a lectern.
+(a third slot is a later upgrade). Charges refill at the hidden save points.
 
 | Question | Answer |
 |---|---|

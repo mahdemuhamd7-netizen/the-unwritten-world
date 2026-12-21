@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "steppe_3",
-   "sealed": false
+   "to": "steppe_3"
   }
  ],
  "enemies": [

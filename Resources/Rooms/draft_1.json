@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "draft_2",
-   "sealed": false
+   "to": "draft_2"
   }
  ],
  "lecterns": [

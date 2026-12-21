@@ -120,8 +120,7 @@
    "side": "right",
    "at": 12,
    "len": 2,
-   "to": "puzzle_5",
-   "sealed": true
+   "to": "puzzle_5"
   }
  ],
  "world_pos": [

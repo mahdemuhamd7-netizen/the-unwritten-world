@@ -128,8 +128,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "ash_1",
-   "sealed": false
+   "to": "ash_1"
   }
  ],
  "world_pos": [

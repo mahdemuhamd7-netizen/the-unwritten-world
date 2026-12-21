@@ -9,6 +9,9 @@ var boss: BossController
 var telegraphs: TelegraphLayer
 var _t := 0.0
 var flash := 0.0
+var _push := Vector2.ZERO   ## the lurch of a blow, on a spring
+var _push_vel := Vector2.ZERO
+var _bleed := 0.0
 
 
 func _ready() -> void:
@@ -22,7 +25,23 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	flash = maxf(flash - delta, 0.0)
+	var dt := minf(delta, 1.0 / 30.0)   # a stiff spring blows up on a long frame
+	_push_vel += (-_push * 420.0 - _push_vel * 17.0) * dt
+	_push += _push_vel * dt
+	# no gauge on screen: his wound tells how far he is, ink runs from the cracked head ever faster
+	var lost := 1.0 - boss.health_sys.ratio()
+	_bleed -= delta
+	if lost > 0.15 and boss.fsm.state != "dead" and _bleed <= 0.0:
+		_bleed = lerpf(1.1, 0.14, lost)
+		var head := boss.position + boss.inkwell_pos() - boss.global_position + Vector2(randf_range(-40.0, 40.0), 30.0)
+		InkFX.splash(boss.get_parent(), head, head - Vector2(0, 30), 2 + int(lost * 4.0), Color(0.07, 0.06, 0.24), 200.0)
 	queue_redraw()
+
+
+## A blow lands: he flashes, is knocked away from it and squashes for an instant.
+func recoil(from: Vector2) -> void:
+	flash = 0.12
+	_push_vel = Vector2(signf(boss.global_position.x - from.x + 0.01) * 520.0, 420.0)
 
 
 ## Frames from Assets/Art/Bosses/BlindCalligrapher: 640x880, shown at 0.5, feet at y = 870.
@@ -63,7 +82,8 @@ func _draw_frames() -> bool:
 	if tex == null:
 		return false
 	var o := ArtLibrary.orient(boss.traveler.gravity_dir, boss.facing)
-	draw_set_transform(Vector2.ZERO, o.x, Vector2(o.y, 1.0) * 0.5)
+	var squash := clampf(_push.y * 0.006, -0.08, 0.12)
+	draw_set_transform(Vector2(_push.x, BossController.HALF.y * squash), o.x, Vector2(o.y * (1.0 + squash), 1.0 - squash) * 0.5)
 	var mod := Color(1, 1, 1) if flash <= 0.0 else Color(2.0, 2.0, 2.0)
 	draw_texture(tex, Vector2(-320.0, BossController.HALF.y / 0.5 - 870.0), mod)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

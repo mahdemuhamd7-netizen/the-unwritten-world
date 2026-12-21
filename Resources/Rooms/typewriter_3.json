@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "typewriter_4",
-   "sealed": false
+   "to": "typewriter_4"
   }
  ],
  "enemies": [

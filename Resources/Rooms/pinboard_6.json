@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "pinboard_7",
-   "sealed": false
+   "to": "pinboard_7"
   }
  ],
  "spikes": [

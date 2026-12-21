@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "desk_4",
-   "sealed": false
+   "to": "desk_4"
   }
  ],
  "spikes": [

@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "sharpener_3",
-   "sealed": false
+   "to": "sharpener_3"
   }
  ],
  "anchors": [

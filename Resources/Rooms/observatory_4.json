@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "observatory_5",
-   "sealed": false
+   "to": "observatory_5"
   }
  ],
  "enemies": [

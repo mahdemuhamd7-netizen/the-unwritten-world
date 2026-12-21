@@ -216,8 +216,7 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "glass_1",
-   "sealed": false
+   "to": "glass_1"
   }
  ],
  "world_pos": [

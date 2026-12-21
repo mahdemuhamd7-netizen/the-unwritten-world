@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "theatre_3",
-   "sealed": false
+   "to": "theatre_3"
   }
  ],
  "anchors": [

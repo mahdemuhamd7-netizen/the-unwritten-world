@@ -92,8 +92,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "steppe_7",
-   "sealed": false
+   "to": "steppe_7"
   }
  ],
  "anchors": [

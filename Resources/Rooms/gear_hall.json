@@ -116,8 +116,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "composing_room",
-   "sealed": false
+   "to": "composing_room"
   }
  ],
  "world_pos": [

@@ -216,8 +216,7 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "bindery_1",
-   "sealed": false
+   "to": "bindery_1"
   }
  ],
  "world_pos": [

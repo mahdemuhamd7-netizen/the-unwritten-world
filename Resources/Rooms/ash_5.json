@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "ash_6",
-   "sealed": false
+   "to": "ash_6"
   }
  ],
  "enemies": [

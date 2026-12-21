@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "scissors_4",
-   "sealed": false
+   "to": "scissors_4"
   }
  ],
  "spikes": [

@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "sea_3",
-   "sealed": false
+   "to": "sea_3"
   }
  ],
  "anchors": [

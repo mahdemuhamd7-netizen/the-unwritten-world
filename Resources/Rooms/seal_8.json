@@ -107,8 +107,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "clock_1",
-   "sealed": false
+   "to": "clock_1"
   },
   {
    "side": "top",

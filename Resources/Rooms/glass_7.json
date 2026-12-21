@@ -105,8 +105,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "glass_8",
-   "sealed": true
+   "to": "glass_8"
   }
  ],
  "goal": [
@@ -121,7 +120,6 @@
    "y": 9
   }
  ],
- "goal_requires_clear": true,
  "enemies": [
   {
    "type": "glass_hopper",

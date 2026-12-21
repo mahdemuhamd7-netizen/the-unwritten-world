@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "quarry_7",
-   "sealed": false
+   "to": "quarry_7"
   }
  ],
  "spikes": [

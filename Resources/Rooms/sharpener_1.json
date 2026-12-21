@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "sharpener_2",
-   "sealed": false
+   "to": "sharpener_2"
   }
  ],
  "lecterns": [

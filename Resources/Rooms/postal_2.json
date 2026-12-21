@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "postal_3",
-   "sealed": false
+   "to": "postal_3"
   }
  ],
  "enemies": [

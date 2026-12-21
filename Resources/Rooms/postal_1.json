@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "postal_2",
-   "sealed": false
+   "to": "postal_2"
   }
  ],
  "lecterns": [

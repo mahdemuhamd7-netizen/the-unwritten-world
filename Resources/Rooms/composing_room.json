@@ -132,8 +132,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "press_floor",
-   "sealed": false
+   "to": "press_floor"
   }
  ],
  "world_pos": [

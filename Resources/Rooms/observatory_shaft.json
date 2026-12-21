@@ -216,8 +216,7 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "observatory_1",
-   "sealed": false
+   "to": "observatory_1"
   }
  ],
  "world_pos": [

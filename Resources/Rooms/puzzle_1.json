@@ -131,7 +131,7 @@
    "at": 5,
    "len": 3,
    "to": "puzzle_2",
-   "sealed": true
+   "wall": true
   }
  ],
  "world_pos": [

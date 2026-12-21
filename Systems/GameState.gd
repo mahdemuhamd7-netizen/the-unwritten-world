@@ -10,6 +10,7 @@ var bosses_defeated: Array = []
 var original_lines := 0   ## "السطور الأصلية" collected
 var current_room_id := ""
 var collected: Array = []        ## ids of every item picked up in the world
+var broken_walls: Array = []     ## passages opened by the sword (BreakWall), as "room>room"
 var heart_shards := 0            ## four shards = one extra mask
 var ink_vessels := 0             ## +1 ink each, in rooms that are not puzzles
 var has_quill := false           ## ريشة الهامش: +50% attack damage
@@ -23,7 +24,7 @@ var coins := 0                    ## الحبر الذهبي: dropped by enemies
 var has_map := false              ## bought from the cartographer; until then the map can't be opened
 
 const MAP_PRICE := 20
-const REFILL_PRICE := 6   ## the cartographer re-stocks the belt between lecterns
+const REFILL_PRICE := 6   ## the cartographer re-stocks the belt between save points
 
 
 ## How much of the whole game is done, 0..100. The owner (Dec 21): exploring does not count; 100%
@@ -130,7 +131,7 @@ func add_coins(n: int) -> void:
 	EventBus.coins_changed.emit(coins)
 
 
-## Belt tools refilled away from a lectern, for golden ink. False if none are owned, none are
+## Belt tools refilled away from a save point, for golden ink. False if none are owned, none are
 ## spent, or the ink is short.
 func buy_refill() -> bool:
 	if tools_owned.is_empty() or coins < REFILL_PRICE:
@@ -203,6 +204,7 @@ func save_game() -> void:
 		"original_lines": original_lines,
 		"visited_rooms": visited_rooms,
 		"collected": collected,
+		"broken_walls": broken_walls,
 		"heart_shards": heart_shards,
 		"ink_vessels": ink_vessels,
 		"has_quill": has_quill,
@@ -218,6 +220,12 @@ func save_game() -> void:
 		"last_room": last_room,
 		"last_pos": [last_pos.x, last_pos.y] if last_pos != Vector2.INF else [],
 	})
+
+
+func break_wall(id: String) -> void:
+	if not broken_walls.has(id):
+		broken_walls.append(id)
+		save_game()
 
 
 func collect(pickup_id: String, kind := "line") -> void:
@@ -270,6 +278,7 @@ func load_game() -> void:
 	original_lines = int(d.get("original_lines", 0))
 	visited_rooms = d.get("visited_rooms", [])
 	collected = d.get("collected", [])
+	broken_walls = d.get("broken_walls", [])
 	heart_shards = int(d.get("heart_shards", 0))
 	ink_vessels = int(d.get("ink_vessels", 0))
 	has_quill = bool(d.get("has_quill", false))
@@ -299,6 +308,7 @@ func reset_progress() -> void:
 	original_lines = 0
 	visited_rooms = []
 	collected = []
+	broken_walls = []
 	heart_shards = 0
 	ink_vessels = 0
 	has_quill = false

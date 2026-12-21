@@ -2,6 +2,8 @@ class_name HudDraw
 extends Control
 ## Draws the HUD gauges. Kept in the top-left corner and the top edge.
 
+const CARD_TIME := 3.2   ## seconds the name of a boss stays on screen
+
 var hud: HUD
 
 
@@ -13,8 +15,8 @@ func _ready() -> void:
 ## The status block (top-left, inside the safe area), after Docs/ArtDirection/ui_reference.png:
 ## the hero's portrait in a gold diamond with the ink left in a small badge, a red health gauge,
 ## an ink gauge in the colour of the chosen relation, the reading meter, and three diamonds for the
-## three relations (dim while still locked, glowing when chosen). The boss gauge runs along the top
-## centre and the pause button is a gold diamond in the top-right corner.
+## three relations (dim while still locked, glowing when chosen). A boss shows
+## his name for a moment and no gauge; the pause button is a gold diamond in the top-right corner.
 func _draw() -> void:
 	var o := Vector2(hud.safe.x, hud.safe.y)
 	var t := Time.get_ticks_msec() / 1000.0
@@ -73,18 +75,26 @@ func _draw() -> void:
 	UIStyle.diamond(self, pp, 42.0, Color(0.05, 0.04, 0.13, 0.85), UIStyle.GOLD, 3.0)
 	draw_rect(Rect2(pp + Vector2(-11, -13), Vector2(7, 26)), UIStyle.PALE)
 	draw_rect(Rect2(pp + Vector2(4, -13), Vector2(7, 26)), UIStyle.PALE)
-	# boss gauge along the top centre
-	if hud.boss_ratio >= 0.0:
-		var bw := size.x * 0.42
-		var bp := Vector2((size.x - bw) * 0.5, o.y + 74)
-		UIStyle.gauge(self, bp, bw, 24.0, hud.boss_ratio, Color(0.62, 0.1, 0.18), 1)
-		for f in [0.6, 0.25]:   # phase marks
-			UIStyle.bead(self, bp + Vector2(bw * f, -4), 7.0)
-		UIStyle.diamond(self, bp + Vector2(-18, 12), 22.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
-		draw_circle(bp + Vector2(-18, 12), 6.0, Color(0.9, 0.3, 0.3))
-		draw_string(get_theme_default_font(), Vector2(bp.x, bp.y - 16), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 32, UIStyle.GOLD)
+	if hud.boss_name_left > 0.0:
+		_boss_card()
 	if hud.reading:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.07))
+
+
+## The boss's name when he is met: it fades in between two drawn gold strokes and is gone again.
+func _boss_card() -> void:
+	var t := CARD_TIME - hud.boss_name_left
+	var a := minf(clampf(t / 0.5, 0.0, 1.0), clampf(hud.boss_name_left / 0.8, 0.0, 1.0))
+	var open := 1.0 - pow(1.0 - clampf(t / 0.9, 0.0, 1.0), 3.0)
+	var c := Vector2(size.x * 0.5, size.y * 0.3)
+	var gold := Color(UIStyle.GOLD, a)
+	var font := get_theme_default_font()
+	for o in [Vector2(3, 3), Vector2.ZERO]:   # a dark shadow keeps it readable on any background
+		draw_string(font, Vector2(0, c.y) + o, hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, size.x, 76, Color(0.03, 0.02, 0.07, a * 0.85) if o != Vector2.ZERO else Color(UIStyle.PALE, a))
+	var y := c.y + 44.0
+	for s in [-1.0, 1.0]:
+		draw_line(Vector2(c.x + s * 26.0, y), Vector2(c.x + s * (26.0 + 300.0 * open), y), gold, 3.0, true)
+	UIStyle.diamond(self, Vector2(c.x, y), 12.0, Color(gold, a * 0.6), gold, 2.5)
 
 
 ## The outline of the hero's head: a round drop with a hooked tip leaning forward.

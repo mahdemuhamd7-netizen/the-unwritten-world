@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "glacier_7",
-   "sealed": false
+   "to": "glacier_7"
   }
  ],
  "anchors": [

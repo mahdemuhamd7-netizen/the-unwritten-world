@@ -158,8 +158,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "gear_hall",
-   "sealed": false
+   "to": "gear_hall"
   },
   {
    "side": "top",

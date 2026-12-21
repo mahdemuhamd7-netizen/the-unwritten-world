@@ -1,6 +1,6 @@
 class_name HUD
 extends CanvasLayer
-## Health, ink, current relation, reading meter, boss bar, messages, hints and the pause menu.
+## Health, ink, current relation, reading meter, boss name card, messages, hints and the pause menu.
 ## Kept to the screen edges so it never covers attacks (fairness rule).
 
 var main: Node
@@ -12,8 +12,8 @@ var ink_used := 0
 var ink_max := 1
 var reading := false
 var read_ratio := 1.0
-var boss_ratio := -1.0
 var boss_name := ""
+var boss_name_left := 0.0     ## seconds the name card still shows; there is no boss health bar
 var _draw_layer: Control
 var _message: Label
 var _hint: Label
@@ -68,8 +68,6 @@ func _ready() -> void:
 	EventBus.ink_changed.connect(_on_ink)
 	EventBus.relation_type_changed.connect(_on_kind)
 	EventBus.reading_changed.connect(_on_reading)
-	EventBus.boss_health_changed.connect(_on_boss_health)
-	EventBus.boss_defeated.connect(_on_boss_defeated)
 	EventBus.message.connect(show_message)
 	EventBus.link_rejected.connect(_on_rejected)
 	EventBus.item_collected.connect(_on_item)
@@ -149,14 +147,6 @@ func _on_reading(on: bool, r: float) -> void:
 	read_ratio = r
 
 
-func _on_boss_health(c: float, m: float) -> void:
-	boss_ratio = c / m
-
-
-func _on_boss_defeated(_id: String) -> void:
-	boss_ratio = -1.0
-
-
 func _on_rejected(reason: String) -> void:
 	show_message(reason, 1.6)
 
@@ -173,6 +163,7 @@ func setup(data: Dictionary, player: PlayerController, p_touch: TouchControls) -
 	ink_max = SeamManager.ink_total()
 	if data.has("boss"):
 		boss_name = Lang.t("boss_calligrapher")
+		boss_name_left = HudDraw.CARD_TIME
 	_on_kind(SeamManager.current_kind)
 
 
@@ -214,6 +205,7 @@ func _process(delta: float) -> void:
 	coin_pulse = maxf(coin_pulse - real_dt, 0.0)
 	_tick_say(real_dt)
 	hurt_shake = maxf(hurt_shake - real_dt, 0.0)
+	boss_name_left = maxf(boss_name_left - real_dt, 0.0)
 	if _msg_time > 0.0:
 		_msg_time -= real_dt
 		_message.modulate.a = clampf(_msg_time / 0.5, 0.0, 1.0)
@@ -426,9 +418,9 @@ func _menu_restart() -> void:
 	main.restart_room()
 
 
-## A context button (rest at a lectern, shop at the cartographer): a dark pill with a gold edge, a
+## A context button (shop at the cartographer): a dark pill with a gold edge, a
 ## gold diamond holding a small drawing on the leading side, and a slow breathing glow.
-func _prompt_button(text: String, glyph: String) -> Button:
+func _prompt_button(text: String) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.add_theme_font_size_override("font_size", 36)
@@ -446,16 +438,10 @@ func _prompt_button(text: String, glyph: String) -> Button:
 		var c := Vector2(48, b.size.y * 0.5)
 		b.draw_circle(c, 40.0 + 3.0 * sin(tt * 2.5), Color(1.0, 0.8, 0.4, 0.12 + 0.06 * sin(tt * 2.5)))
 		UIStyle.diamond(b, c, 32.0, Color(0.06, 0.05, 0.14), UIStyle.GOLD, 2.5)
-		if glyph == "candle":
-			b.draw_rect(Rect2(c + Vector2(-6, -4), Vector2(12, 18)), UIStyle.PALE)
-			var fl := 1.0 + 0.15 * sin(tt * 11.0)
-			b.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -20 * fl), c + Vector2(6, -8), c + Vector2(0, -4), c + Vector2(-6, -8)]), Color(1.0, 0.75, 0.3))
-			b.draw_circle(c + Vector2(0, -10), 10.0, Color(1.0, 0.85, 0.4, 0.3))
-		else:
-			b.draw_rect(Rect2(c + Vector2(-14, -9), Vector2(26, 18)), UIStyle.PALE)
-			b.draw_circle(c + Vector2(-14, 0), 9.0, UIStyle.PALE.darkened(0.1))
-			b.draw_arc(c + Vector2(-14, 0), 9.0, 0.0, TAU, 14, Color(0.08, 0.07, 0.15), 2.0, true)
-			b.draw_polyline(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(2, -3), c + Vector2(8, 2)]), Color(0.8, 0.25, 0.2), 2.0, true)
+		b.draw_rect(Rect2(c + Vector2(-14, -9), Vector2(26, 18)), UIStyle.PALE)
+		b.draw_circle(c + Vector2(-14, 0), 9.0, UIStyle.PALE.darkened(0.1))
+		b.draw_arc(c + Vector2(-14, 0), 9.0, 0.0, TAU, 14, Color(0.08, 0.07, 0.15), 2.0, true)
+		b.draw_polyline(PackedVector2Array([c + Vector2(-4, 4), c + Vector2(2, -3), c + Vector2(8, 2)]), Color(0.8, 0.25, 0.2), 2.0, true)
 		# gold beads at both ends of the pill
 		UIStyle.bead(b, Vector2(b.size.x - 4, b.size.y * 0.5), 6.0))
 	b.set_process(true)
@@ -475,7 +461,6 @@ func _switch_language() -> void:
 	_pause_panel.visible = true
 	_show_settings(true)
 	_shop_btn.text = Lang.t("shop")
-	_rest_btn.text = Lang.t("rest")
 
 
 func _menu_map() -> void:
@@ -494,8 +479,6 @@ var _say_lines := PackedStringArray()
 var _say_i := 0
 var _say_t := 0.0
 var _met_cartographer := false
-var _rest_btn: Button
-var _lectern: Node = null
 var _player: PlayerController
 
 
@@ -519,7 +502,7 @@ func _tick_say(dt: float) -> void:
 
 
 func _build_shop() -> void:
-	_shop_btn = _prompt_button(Lang.t("shop"), "map")
+	_shop_btn = _prompt_button(Lang.t("shop"))
 	_place(_shop_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -160 - safe.w), Vector2(320, 92))
 	_shop_btn.visible = false
 	_shop_btn.pressed.connect(_open_shop)
@@ -598,17 +581,6 @@ func _build_shop() -> void:
 	_shop_buy = _shop_rows[0]
 	box.add_child(_menu_button(Lang.t("back"), _close_shop, 80.0))
 	EventBus.vendor_near.connect(func(near: bool) -> void: _shop_btn.visible = near and not _shop_panel.visible)
-	_rest_btn = _prompt_button(Lang.t("rest"), "candle")
-	_place(_rest_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -160 - safe.w), Vector2(320, 92))
-	_rest_btn.visible = false
-	_rest_btn.pressed.connect(func() -> void:
-		if _lectern != null and is_instance_valid(_lectern) and _player != null:
-			_lectern.call("rest", _player)
-			_rest_btn.visible = false)
-	add_child(_rest_btn)
-	EventBus.lectern_near.connect(func(l: Node) -> void:
-		_lectern = l
-		_rest_btn.visible = l != null)
 
 
 func _refresh_shop() -> void:

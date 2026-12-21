@@ -216,8 +216,7 @@
    "side": "left",
    "at": 1,
    "len": 3,
-   "to": "scissors_1",
-   "sealed": false
+   "to": "scissors_1"
   }
  ],
  "world_pos": [

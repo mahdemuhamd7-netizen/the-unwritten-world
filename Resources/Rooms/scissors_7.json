@@ -105,8 +105,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "scissors_8",
-   "sealed": true
+   "to": "scissors_8"
   }
  ],
  "goal": [
@@ -121,7 +120,6 @@
    "y": 9
   }
  ],
- "goal_requires_clear": true,
  "enemies": [
   {
    "type": "walking_scissors",

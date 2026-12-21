@@ -21,6 +21,7 @@ var jumping := false
 var attack_cooldown := 0.0
 var parry_window := 0.0   ## a blow from the front landing inside this window after a swing is parried
 var swing_lock := 0.0     ## while > 0 the hero keeps facing the side he is cutting
+const RECOIL := 380.0   ## step back when the sword lands on a body
 const PARRY_TIME := 0.18
 var combo := 0
 var combo_window := 0.0
@@ -201,13 +202,17 @@ func _handle_attack(delta: float) -> void:
 	AudioManager.play("attack", 1.0 + combo * 0.08)
 	if hits > 0 and camera:
 		camera.shake(7.0, 0.12)
+	if hits > 0 and not pogo:   # the blow pushes back on the arm too
+		var axis := move_axis(g)
+		velocity += axis * (-float(facing) * RECOIL - velocity.dot(axis))
+		controls_locked = maxf(controls_locked, 0.07)
 	if pogo and hits > 0:
 		var v_g := velocity.dot(g)
 		velocity -= g * (v_g + tuning.pogo_velocity)
 		jumping = false
 	var cut := 0
 	for f in get_tree().get_nodes_in_group(Foliage.GROUP):
-		cut += (f as Foliage).cut(Rect2(center - size * 0.5, size))
+		cut += int(f.call("cut", Rect2(center - size * 0.5, size)))   # tufts and breakables
 	if cut > 0:
 		AudioManager.play("scrape", 1.5, -10.0)
 	if hits == 0:

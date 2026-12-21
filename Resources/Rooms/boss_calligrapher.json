@@ -200,7 +200,7 @@
    "at": 4,
    "len": 3,
    "to": "archive_gate",
-   "sealed": true
+   "wall": true
   }
  ],
  "world_pos": [

@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "glacier_2",
-   "sealed": false
+   "to": "glacier_2"
   }
  ],
  "lecterns": [

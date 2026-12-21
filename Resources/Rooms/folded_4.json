@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "folded_5",
-   "sealed": false
+   "to": "folded_5"
   }
  ],
  "enemies": [

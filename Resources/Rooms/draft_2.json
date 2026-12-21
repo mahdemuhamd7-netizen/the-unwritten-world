@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "draft_3",
-   "sealed": false
+   "to": "draft_3"
   }
  ],
  "anchors": [

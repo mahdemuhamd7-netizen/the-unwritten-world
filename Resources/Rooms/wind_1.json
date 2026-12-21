@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "wind_2",
-   "sealed": false
+   "to": "wind_2"
   }
  ],
  "lecterns": [

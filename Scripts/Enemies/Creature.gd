@@ -153,6 +153,7 @@ var cool := 0.0
 var home := Vector2.ZERO
 var _t := 0.0
 var _flash := 0.0
+var _push := 0.0   ## what is left of the last blow's shove
 var _squash := Vector2.ONE
 var _aim := Vector2.RIGHT
 
@@ -208,6 +209,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if state == S.DEAD:
 		return
+	_push = CombatSystem.knock(self, _push, HALF * size, delta, not flies())
 	_t += delta
 	timer -= delta
 	cool = maxf(cool - delta, 0.0)
@@ -357,7 +359,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	health.damage(damage * (2.0 if state == S.DAZED else 1.0))
 	_flash = 0.14
 	_squash = Vector2(1.25, 0.8)
-	velocity += (global_position - from_pos).normalized() * 220.0
+	_push = signf(global_position.x - from_pos.x + 0.01) * 430.0 / size
 	InkFX.splash(get_parent(), position, from_pos, 8, dark, 400.0)
 	InkFX.hit_stop(get_tree())
 	AudioManager.play("hit")

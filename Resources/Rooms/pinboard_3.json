@@ -92,8 +92,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "pinboard_4",
-   "sealed": false
+   "to": "pinboard_4"
   }
  ],
  "anchors": [

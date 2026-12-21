@@ -1,17 +1,12 @@
 class_name RoomArt
 extends Node2D
-## Room markers (seals, gates, spikes, anchors, goal). The rock itself is drawn by TerrainArt.
+## Room markers (spikes, anchors). The rock itself is drawn by TerrainArt.
 ## Falls back to flat ink blocks if the textures are missing.
 
 var solids: Array[Rect2] = []
 var spikes: Array[Rect2] = []
 var anchors: Array[Rect2] = []
-var goal := Rect2()
-var seal := Rect2()        ## a sealed page across the exit; burns away when the puzzle is solved
-var gates: Array[Rect2] = []   ## ability gates: a red-ink seal that waits for a relation
 var shafts: Array[Rect2] = []  ## the passage beyond a ceiling or floor opening (drawn as a stone shaft)
-var _seal_fade := 1.0
-var _opening := false
 var _t := 0.0
 
 
@@ -40,17 +35,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _opening:
-		_seal_fade = maxf(0.0, _seal_fade - delta * 1.5)
-		if _seal_fade <= 0.0:
-			seal = Rect2()
-			_opening = false
-	if not anchors.is_empty() or goal.size != Vector2.ZERO or seal.size != Vector2.ZERO or not gates.is_empty():
+	if not anchors.is_empty():
 		queue_redraw()
-
-
-func open_seal() -> void:
-	_opening = true
 
 
 func _draw() -> void:
@@ -70,61 +56,7 @@ func _draw() -> void:
 	_draw_markers()
 
 
-func _draw_seal() -> void:
-	if seal.size == Vector2.ZERO:
-		return
-	var a := _seal_fade
-	var r := seal.grow_individual(-18.0, 0.0, -18.0, 0.0)
-	draw_rect(r, Color(0.94, 0.88, 0.72, a))
-	draw_rect(r, Color(0.07, 0.06, 0.11, a), false, 4.0)
-	var k := 0.0
-	while k < r.size.y - 20.0:   # written lines on the sealing page
-		draw_line(r.position + Vector2(10, 18 + k), r.position + Vector2(r.size.x - 10, 22 + k), Color(0.3, 0.25, 0.3, 0.7 * a), 2.0)
-		k += 22.0
-	var c := r.get_center()
-	var pulse := 0.5 + 0.5 * sin(_t * 3.0)
-	draw_circle(c, 26.0 + pulse * 4.0, Color(1.0, 0.78, 0.3, 0.25 * a))
-	draw_circle(c, 18.0, Color(0.72, 0.16, 0.14, a))
-	draw_arc(c, 18.0, 0.0, TAU, 24, Color(0.95, 0.75, 0.35, a), 3.0)
-
-
-func _draw_gates_and_pickups() -> void:
-	for g in gates:
-		var pulse := 0.5 + 0.5 * sin(_t * 2.0)
-		# a living membrane of red ink stretched across the passage, not a flat box: torn wavering
-		# rims, darker folds, veins that run to the sigil, and the sigil's glow breathing in its heart
-		var c := g.get_center()
-		var pts := PackedVector2Array()
-		var n := 28
-		for i in range(n):
-			var a := TAU * float(i) / float(n)
-			var dir := Vector2(cos(a), sin(a))
-			var k := minf(g.size.x * 0.5 / maxf(absf(dir.x), 0.001), g.size.y * 0.5 / maxf(absf(dir.y), 0.001))
-			var wob := 1.0 + 0.04 * sin(a * 5.0 + _t * 1.3) + 0.03 * sin(a * 11.0 - _t * 0.9)
-			pts.append(c + dir * k * 0.98 * wob)
-		draw_colored_polygon(pts, Color(0.32, 0.04, 0.07, 0.94))
-		var inner := PackedVector2Array()
-		for p in pts:
-			inner.append(c + (p - c) * 0.72)
-		draw_colored_polygon(inner, Color(0.5, 0.08, 0.1, 0.55 + 0.15 * pulse))
-		for i in range(0, n, 3):   # veins
-			var q := pts[i]
-			draw_line(q, c + (q - c) * 0.25, Color(0.12, 0.01, 0.03, 0.75), 3.0, true)
-		var rim := pts.duplicate()
-		rim.append(pts[0])
-		draw_polyline(rim, Color(0.07, 0.03, 0.06), 6.0, true)
-		draw_circle(c, 34.0 + pulse * 6.0, Color(0.95, 0.25, 0.2, 0.16))
-		# the inversion seal itself, the same sigil you will be given by the boss
-		var tex := ArtLibrary.frame_at(ArtLibrary.frames("Items", "seal_inversion"), _t, 4.0)
-		if tex != null:
-			draw_set_transform(c, 0.0, Vector2(0.45, 0.45) / ArtLibrary.K)
-			draw_texture(tex, Vector2(-80, -80) * ArtLibrary.K, Color(1, 1, 1, 0.75 + 0.25 * pulse))
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
 func _draw_markers() -> void:
-	_draw_seal()
-	_draw_gates_and_pickups()
 	for r in spikes:
 		var x2 := r.position.x
 		while x2 < r.end.x:
@@ -134,7 +66,3 @@ func _draw_markers() -> void:
 		var c := r.get_center()
 		draw_arc(c, 30.0, 0.0, TAU, 24, Color(0.15, 0.55, 0.35), 4.0)
 		draw_arc(c, 18.0 + sin(_t * 3.0) * 4.0, 0.0, TAU, 20, Color(0.15, 0.55, 0.35, 0.7), 3.0)
-	if goal.size != Vector2.ZERO:
-		var a := 0.5 + 0.3 * sin(_t * 2.0)
-		draw_rect(goal, Color(0.95, 0.85, 0.45, a * 0.4))
-		draw_rect(goal, Color(0.85, 0.6, 0.15, a), false, 4.0)

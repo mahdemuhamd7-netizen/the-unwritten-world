@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "pinboard_2",
-   "sealed": false
+   "to": "pinboard_2"
   }
  ],
  "lecterns": [

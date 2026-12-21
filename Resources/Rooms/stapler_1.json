@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "stapler_2",
-   "sealed": false
+   "to": "stapler_2"
   }
  ],
  "lecterns": [

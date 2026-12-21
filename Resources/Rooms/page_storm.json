@@ -122,7 +122,6 @@
   1,
   2
  ],
- "goal_requires_clear": true,
  "lecterns": [
   {
    "x": 2,
@@ -142,7 +141,7 @@
    "at": 6,
    "len": 3,
    "to": "index_hall",
-   "sealed": true
+   "wall": true
   }
  ],
  "world_pos": [

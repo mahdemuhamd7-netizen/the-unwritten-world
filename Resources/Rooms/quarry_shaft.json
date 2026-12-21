@@ -216,8 +216,7 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "quarry_1",
-   "sealed": false
+   "to": "quarry_1"
   }
  ],
  "world_pos": [

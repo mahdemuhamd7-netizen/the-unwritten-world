@@ -92,8 +92,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "desk_6",
-   "sealed": false
+   "to": "desk_6"
   }
  ],
  "anchors": [

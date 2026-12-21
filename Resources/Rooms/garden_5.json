@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "garden_6",
-   "sealed": false
+   "to": "garden_6"
   }
  ],
  "spikes": [

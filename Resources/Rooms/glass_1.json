@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "glass_2",
-   "sealed": false
+   "to": "glass_2"
   }
  ],
  "lecterns": [

@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "sharpener_6",
-   "sealed": false
+   "to": "sharpener_6"
   }
  ],
  "spikes": [

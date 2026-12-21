@@ -125,8 +125,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "inverted_reading",
-   "sealed": false
+   "to": "inverted_reading"
   }
  ],
  "world_pos": [

@@ -95,8 +95,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "tower_6",
-   "sealed": false
+   "to": "tower_6"
   }
  ],
  "enemies": [

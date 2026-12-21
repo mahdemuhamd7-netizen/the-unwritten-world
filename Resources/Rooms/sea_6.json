@@ -95,8 +95,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "sea_7",
-   "sealed": false
+   "to": "sea_7"
   }
  ],
  "enemies": [

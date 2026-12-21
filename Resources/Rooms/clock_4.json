@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "clock_5",
-   "sealed": false
+   "to": "clock_5"
   }
  ],
  "enemies": [

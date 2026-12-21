@@ -122,7 +122,6 @@
   1,
   2
  ],
- "goal_requires_clear": true,
  "lecterns": [
   {
    "x": 2,
@@ -141,8 +140,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "drying_lofts",
-   "sealed": true
+   "to": "drying_lofts"
   }
  ],
  "world_pos": [

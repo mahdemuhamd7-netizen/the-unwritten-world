@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "garden_7",
-   "sealed": false
+   "to": "garden_7"
   }
  ],
  "enemies": [

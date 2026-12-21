@@ -95,8 +95,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "edge_6",
-   "sealed": false
+   "to": "edge_6"
   }
  ],
  "enemies": [

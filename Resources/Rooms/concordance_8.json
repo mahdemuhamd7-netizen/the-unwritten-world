@@ -107,8 +107,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "theatre_1",
-   "sealed": false
+   "to": "theatre_1"
   },
   {
    "side": "top",

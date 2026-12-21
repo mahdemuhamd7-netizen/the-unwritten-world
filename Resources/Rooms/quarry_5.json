@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "quarry_6",
-   "sealed": false
+   "to": "quarry_6"
   }
  ],
  "enemies": [

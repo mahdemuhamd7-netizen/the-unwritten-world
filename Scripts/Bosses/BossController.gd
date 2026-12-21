@@ -41,6 +41,7 @@ var sink_from: SeamNode2D = null
 var sink_to: SeamNode2D = null
 var write_timer := 5.0
 var contact_cd := 0.0
+var _push := 0.0   ## what is left of the last blow's shove
 
 
 func _ready() -> void:
@@ -76,7 +77,11 @@ func _ready() -> void:
 	EventBus.entity_transited.connect(_on_transit)
 	fsm.change("intro", 1.8)
 	audio.start()
-	EventBus.message.emit(Lang.t("boss_calligrapher"), 2.0)
+
+
+## The middle of the inkwell he wears for a head, as painted (it hangs forward of his body).
+func inkwell_pos() -> Vector2:
+	return global_position + Vector2(facing * 66.0, -HALF.y + 148.0)
 
 
 func floor_y() -> float:
@@ -105,6 +110,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(velocity.y + WorldPhysics.GRAVITY_FALL * delta, WorldPhysics.TERMINAL)
 		move_and_slide()
 		return
+	_push = CombatSystem.knock(self, _push, HALF, delta)
 	traveler.tick(delta)
 	deaf = maxf(deaf - delta, 0.0)
 	contact_cd = maxf(contact_cd - delta, 0.0)
@@ -185,7 +191,7 @@ func _start_attack() -> void:
 	fsm.change("telegraph", current_attack.telegraph)
 
 
-func take_hit(_damage: float, _from_pos: Vector2, kind := "body", source := "melee") -> bool:
+func take_hit(_damage: float, from_pos: Vector2, kind := "body", source := "melee") -> bool:
 	if fsm.is_in(["dead", "intro", "transition"]):
 		AudioManager.play("clang", 0.7)
 		return false
@@ -196,9 +202,20 @@ func take_hit(_damage: float, _from_pos: Vector2, kind := "body", source := "mel
 		amount = RETURNED_DAMAGE
 	if amount <= 0.0:
 		AudioManager.play("clang")
+		var spark := TerrainSpark.new()   # steel on a hard robe: it shows that this is not where he bleeds
+		get_parent().add_child(spark)
+		var side := Vector2(signf(from_pos.x - global_position.x), 0.0)
+		spark.setup(global_position + Vector2(side.x * HALF.x * 0.8, clampf(from_pos.y - global_position.y, -HALF.y * 0.6, HALF.y * 0.8)), side, traveler.gravity_dir)
 		return true   # the quill bounces off his body (pogo still works)
-	anim.flash = 0.12
+	var at := inkwell_pos() if kind == "head" else global_position
+	HitBurst.spawn(get_parent(), at - (get_parent() as Node2D).global_position, from_pos - (get_parent() as Node2D).global_position, 1.25 if kind == "head" else 1.0)
+	anim.recoil(from_pos)
+	_push = signf(global_position.x - from_pos.x + 0.01) * 300.0
+	InkFX.hit_stop(get_tree(), 0.09)
+	shake(13.0)
+	MobileInputManager.buzz(45)
 	AudioManager.play("hit", 0.7)
+	AudioManager.play("brittle", 0.7, -6.0)
 	health_sys.apply(amount)
 	if fsm.state == "dead":
 		return true

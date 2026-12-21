@@ -95,8 +95,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "glass_6",
-   "sealed": false
+   "to": "glass_6"
   }
  ],
  "enemies": [

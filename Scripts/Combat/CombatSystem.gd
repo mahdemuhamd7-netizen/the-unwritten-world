@@ -37,3 +37,18 @@ static func strike(attacker: Node2D, center: Vector2, size: Vector2, team: Strin
 ## Rectangle overlap test used for contact damage between bodies.
 static func rects_touch(a_center: Vector2, a_half: Vector2, b_center: Vector2, b_half: Vector2) -> bool:
 	return absf(a_center.x - b_center.x) < a_half.x + b_half.x and absf(a_center.y - b_center.y) < a_half.y + b_half.y
+
+
+## Slides a struck body back by [param push] (pixels per second) and returns what is left of the push
+## for the next frame. Its own velocity is not used, because the walking code rewrites that every
+## frame. Walls stop it, and [param on_ground] keeps a walker from being shoved off its ledge.
+static func knock(body: CharacterBody2D, push: float, half: Vector2, delta: float, on_ground := true) -> float:
+	if absf(push) < 1.0:
+		return 0.0
+	if on_ground:
+		var foot := body.global_position + Vector2(signf(push) * (half.x + absf(push) * delta), half.y - 6.0)
+		var q := PhysicsRayQueryParameters2D.create(foot, foot + Vector2(0, 60), WorldPhysics.LAYER_WORLD)
+		if body.get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+			return 0.0
+	body.move_and_collide(Vector2(push * delta, 0.0))
+	return move_toward(push, 0.0, 1900.0 * delta)

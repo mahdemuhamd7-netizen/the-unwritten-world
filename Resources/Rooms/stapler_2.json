@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "stapler_3",
-   "sealed": false
+   "to": "stapler_3"
   }
  ],
  "anchors": [

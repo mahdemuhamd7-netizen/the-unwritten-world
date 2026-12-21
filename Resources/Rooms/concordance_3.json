@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "concordance_4",
-   "sealed": false
+   "to": "concordance_4"
   }
  ],
  "enemies": [

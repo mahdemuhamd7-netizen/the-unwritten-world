@@ -113,8 +113,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "desk_7",
-   "sealed": false
+   "to": "desk_7"
   }
  ],
  "spikes": [

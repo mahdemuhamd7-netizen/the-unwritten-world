@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "postal_7",
-   "sealed": false
+   "to": "postal_7"
   }
  ],
  "spikes": [
