@@ -36,6 +36,20 @@ for n in range(1, 33):
 cnt = collections.Counter(e[0] for v in CR.values() for e in v['enemies'] + [v['rare']])
 for k, c in cnt.items():
     if c > 1: probs.append(f'duplicate enemy name {k}')
+# story pass: new enemies must not clash with any enemy, boss or NPC name, and every boss has a story
+import story_a, story_b, story_c, story_d
+ST = {}
+for m in (story_a, story_b, story_c, story_d): ST.update(m.S)
+allnames = collections.Counter(e[0] for v in CR.values() for e in v['enemies'] + [v['rare']] + v['bosses'] + v['npcs'])
+for n, v in ST.items():
+    for e in v['new'] + ([v['newrare']] if 'newrare' in v else []): allnames[e[0]] += 1
+    if len(v['boss']) != len(CR[n]['bosses']): probs.append(f'region {n} boss stories {len(v["boss"])} != bosses')
+    if len(v['lore']) != 5: probs.append(f'region {n} lore lines {len(v["lore"])}')
+    want = 6 if n <= 8 else 8 if n <= 16 else 10 if n <= 24 else 12
+    if len(CR[n]['enemies']) + len(v['new']) != want: probs.append(f'region {n} regular enemies != {want}')
+    if (n >= 17) != ('newrare' in v): probs.append(f'region {n} extra rare mismatch')
+for k, c in allnames.items():
+    if c > 1: probs.append(f'name used twice across enemies/bosses/NPCs: {k}')
 bn = collections.Counter(b[0] for v in CR.values() for b in v['bosses'])
 for k, c in bn.items():
     if c > 1: probs.append(f'duplicate boss name {k}')

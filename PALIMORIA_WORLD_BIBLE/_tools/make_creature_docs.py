@@ -1,9 +1,20 @@
 """Write per-region Enemies.md, Bosses.md, NPCs.md and the three world databases (phase 4, docs only)."""
 import sys, os, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import world_data as w, crea_a, crea_b, crea_c, crea_d
+import world_data as w, crea_a, crea_b, crea_c, crea_d, story_a, story_b, story_c, story_d
 R = {}
 for m in (crea_a, crea_b, crea_c, crea_d): R.update(m.R)
+S = {}
+for m in (story_a, story_b, story_c, story_d): S.update(m.S)
+def dot(t): return t if t.endswith(('.', '؟', '!')) else t + '.'
+def all_regular(n):
+    d, s = R[n], S[n]
+    return [(e[0], e[1], e[2], dot(s['lore'][i])) for i, e in enumerate(d['enemies'])] + [(a, b, c, dot(l)) for a, b, c, l in s['new']]
+def all_rare(n):
+    d, s = R[n], S[n]
+    out = [(d['rare'][0], d['rare'][1], d['rare'][2], dot(s['lore'][4]))]
+    if 'newrare' in s: a, b, c, l = s['newrare']; out.append((a, b, c, dot(l)))
+    return out
 ar = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'); A = lambda v: str(v).translate(ar)
 ROOT = os.path.dirname(HERE)
 KIND = {"رئيسي": "رئيسي على الطريق", "رئيسية": "رئيسي على الطريق", "اختياري": "اختياري", "اختيارية": "اختياري",
@@ -16,19 +27,19 @@ def hp(n, kind):
 for n, d in R.items():
     name = w.REGIONS[n][0]
     # Enemies
-    rows = '\n'.join(f"| {e[0]} | {e[1]} | {e[2]} |" for e in d['enemies'])
-    r = d['rare']
+    rows = '\n'.join(f"| {e[0]} | {e[1]} | {e[2]} | {e[3]} |" for e in all_regular(n))
+    rares = '\n'.join(f"- **{r[0]}** (مستلهم من {r[1]}): {r[2]}. {r[3]}" for r in all_rare(n))
     md = f"""# المنطقة {A(n)}: {name}: الأعداء والكائنات
 
 > المرحلة الرابعة. كل عدو مستلهم من أداة كتابة أو قرطاسية تخص حكاية المنطقة. قواعد الشكل والسلوك بـ`CREATURE_BIBLE.md`.
 
-## الأعداء العاديين
-| العدو | مستلهم من | السلوك |
-|---|---|---|
+## الأعداء العاديين ({A(len(all_regular(n)))})
+| العدو | مستلهم من | السلوك | حكايته |
+|---|---|---|---|
 {rows}
 
-## العدو النادر
-**{r[0]}** (مستلهم من {r[1]}): {r[2]}.
+## الأعداء النادرين
+{rares}
 
 ## الكائنات المسالمة
 {chr(10).join(f'- **{p[0]}:** {p[1]}.' for p in d['peaceful'])}
@@ -44,10 +55,11 @@ for n, d in R.items():
     open(os.path.join(folder(n), 'Enemies.md'), 'w', encoding='utf-8').write(md)
     # Bosses
     parts = []
-    for b in d['bosses']:
+    for bi, b in enumerate(d['bosses']):
         bname, kind, look, phases, ult, arena = b
         ph = '\n'.join(f"  - المرحلة {A(i+1)}: {p}" for i, p in enumerate(phases))
         parts.append(f"""## {bname} ({KIND.get(kind, kind)})
+- **حكايته:** {S[n]['boss'][bi]}
 - **الشكل:** {look}.
 - **الساحة:** {arena}.
 - **الصحة التقريبية:** {A(hp(n, kind))} بوحدة ضربة السيف الأساسية؛ ترقيات السيف تنزّلها لحد النص (تنضبط بالتجربة).
@@ -80,11 +92,11 @@ for n, d in R.items():
 # --- world databases
 tbl = []
 for n, d in R.items():
-    for e in d['enemies']: tbl.append(f"| {A(n)} | {e[0]} | عادي | {e[1]} |")
-    tbl.append(f"| {A(n)} | {d['rare'][0]} | نادر | {d['rare'][1]} |")
+    for e in all_regular(n): tbl.append(f"| {A(n)} | {e[0]} | عادي | {e[1]} |")
+    for r in all_rare(n): tbl.append(f"| {A(n)} | {r[0]} | نادر | {r[1]} |")
 open(os.path.join(ROOT, 'CREATURE_BIBLE.md'), 'w', encoding='utf-8').write(f"""# كتاب الكائنات
 
-> المرحلة الرابعة. {A(sum(len(d['enemies']) + 1 for d in R.values()))} عدو بالعالم ({A(32*4)} عادي و{A(32)} نادر)، وكائنات مسالمة وبيئية بكل منطقة.
+> المرحلة الرابعة، ووسّعتها مرحلة القصة. {A(sum(len(all_regular(n)) + len(all_rare(n)) for n in R))} عدو بالعالم ({A(sum(len(all_regular(n)) for n in R))} عادي و{A(sum(len(all_rare(n)) for n in R))} نادر)، وكل عدو إله حكاية بملف أعداء منطقته. العدد يكبر ويا المناطق: ٦ عاديين بالمناطق ١ لـ٨، و٨ بـ٩ لـ١٦، و١٠ بـ١٧ لـ٢٤، و١٢ بـ٢٥ لـ٣٢.
 
 ## الهوية البصرية للكائنات
 الصورة المرجعية اللي ذكرها صاحب اللعبة ما وصلت بعد؛ هذي القواعد من وصفه:
