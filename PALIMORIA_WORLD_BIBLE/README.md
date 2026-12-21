@@ -10,7 +10,7 @@
 | ٣ | البيئات والمباني والعناصر | **مكتملة** (`Environment_Design.md` بكل منطقة) |
 | ٤ | الشخصيات والكائنات والأعداء والزعماء | **مكتملة** (`CREATURE_BIBLE.md`، `BOSS_BIBLE.md`، `NPC_DATABASE.md`، وملفات كل منطقة) |
 | ٥ | الأسلحة والقدرات والأدوات | **مكتملة** (`WEAPONS_AND_ABILITIES.md`، `ITEMS_AND_COLLECTIBLES.md`، `GAMEPLAY_SYSTEMS.md`، و`Items.md` بكل منطقة) |
-| ٦ | الألغاز والمهام والأسرار | لاحقاً |
+| ٦ | الألغاز والمهام والأسرار | **مكتملة** (`PUZZLE_DATABASE.md`، `QUEST_DATABASE.md`، و`Puzzles.md` و`Quests.md` و`Secrets.md` بكل منطقة) |
 | ٧ | التصورات البصرية | لاحقاً |
 | ٨ | مراجعة الترابط والجودة ومنع التكرار | لاحقاً |
 
