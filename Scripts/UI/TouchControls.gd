@@ -283,7 +283,10 @@ func _draw() -> void:
 		if btn == "map" or btn == "bag":   # a diamond, matching the pause diamond beside it
 			UIStyle.diamond(self, c, r, Color(GLASS, minf(1.0, alpha + 0.3)), Color(rim, ra), 3.0)
 		else:   # a glass disc, a gold rim with an outer hairline ring, and four gold studs
+			draw_circle(c + Vector2(0, 7.0 * s), r + 3.0 * s, Color(0, 0, 0, 0.28 * alpha))   # a soft shadow lifts it off bright rooms
 			draw_circle(c, r, Color(GLASS, minf(1.0, alpha + (0.25 if lit else 0.1))))
+			draw_circle(c - Vector2(0, r * 0.22), r * 0.72, Color(PALE, 0.05 * alpha))   # light pooled in the upper glass
+			draw_arc(c, r - 4.0 * s, PI * 0.15, PI * 0.85, 20, Color(0, 0, 0, 0.3 * alpha), 6.0 * s)   # its lower inside in shade
 			draw_arc(c, r, 0.0, TAU, 48, Color(rim, ra), 4.0 if not editing else 8.0)
 			draw_arc(c, r + 7.0 * s, 0.0, TAU, 56, Color(rim, ra * 0.45), 1.5)
 			draw_arc(c, r - 10.0 * s, 0.0, TAU, 48, Color(rim, ra * 0.3), 1.5)
@@ -328,10 +331,10 @@ func _glyph(btn: String, c: Vector2, r: float, col: Color) -> void:
 		"cycle":   # three linked rings: the three relations
 			for i in range(3):
 				var ang := -PI / 2.0 + i * TAU / 3.0
-				draw_arc(c + Vector2(cos(ang), sin(ang)) * 16 * k, 14 * k, 0.0, TAU, 16, col, w * 0.7, true)
+				draw_arc(c + Vector2(cos(ang), sin(ang)) * 21 * k, 18 * k, 0.0, TAU, 20, col, w * 0.75, true)
 		"tool":   # the active belt tool and its charges as gold pips round the lower rim
 			var tool := GameState.active_tool()
-			ToolArt.draw(self, tool, c + Vector2(0, -4) * k, 1.25 * k, col.a, -PI * 0.25 if tool == "nib" else 0.0)
+			ToolArt.draw(self, tool, c + Vector2(0, -8) * k, 2.0 * k, col.a, -PI * 0.25 if tool == "nib" else 0.0)
 			var left := int(GameState.tool_charges.get(tool, 0))
 			var most := GameState.max_charges(tool)
 			for i in range(most):
