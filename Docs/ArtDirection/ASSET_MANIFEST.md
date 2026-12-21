@@ -42,3 +42,8 @@ From now on (owner, Dec 21): no existing asset is changed without before/after i
 - Parts by body: robed robe/arm, floater core/shard, machine frame/head/gear, beast shell/head, blob mass, hand palm/finger.
 - Canvas 160 units; the game draws 2 px a unit before the boss scale K. Drawn and moved by `RegionBoss._sprite`; the old shapes stay as fallback.
 - Status: generated, integrated, checked in Tests/BossPortraits and BossReel (19 of 19 beaten).
+
+## Landmarks and chronicle stones
+- `Assets/Art/Landmarks/<region>.png` (1024 x 1024): each region's great building, far off; `chronicle_stone.png`. Made by `tools/make_landmarks.py`.
+- Drawn by `Room._background` on a parallax layer (motion 0.2) between the far and mid paintings; the stone by `ChronicleStone`, stories in `Scripts/World/Landmarks.gd`.
+- Status: generated, integrated, checked in Tests/KingdomShots (20 of 20 regions have a stone).

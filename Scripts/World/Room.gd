@@ -327,11 +327,61 @@ func _props(region: String, tops: Array[Dictionary]) -> void:
 		keep.append(sp.grow(T))
 	for st in _stashes(tops, keep):
 		keep.append(Rect2(st.position - Vector2(T * 1.5, T * 2.0), Vector2(T * 3.0, T * 2.0)))
+	var stone := _chronicle(tops, keep)
+	if stone != null:
+		keep.append(Rect2(stone.position - Vector2(T * 1.5, T * 2.2), Vector2(T * 3.0, T * 2.2)))
 	var pr := Props.new()
 	pr.region = region
 	pr.z_index = 1
 	pr.place(tops, keep, String(data["id"]))
 	add_child(pr)
+
+
+## The region's chronicle stone, in its first room (with the cartographer if it has one): on clear floor
+## away from the way in, so the hero comes on it while crossing the room.
+func _chronicle(tops: Array[Dictionary], keep: Array[Rect2]) -> ChronicleStone:
+	var reg := String(data.get("region", "city"))
+	if not Landmarks.DATA.has(reg) or _first_room(reg) != String(data["id"]) or data.has("boss"):
+		return null
+	var spawn := spawn_position()
+	var best := Vector2.INF
+	var best_score := -INF
+	for near in [T * 6.0, T * 2.0]:   # a small room: nearer the way in rather than none
+		if best != Vector2.INF:
+			break
+		best_score = -INF
+		best = _chronicle_spot(tops, keep, spawn, near)
+	if best == Vector2.INF:
+		return null
+	var s := ChronicleStone.new()
+	s.setup(best, reg)
+	add_child(s)
+	return s
+
+
+func _chronicle_spot(tops: Array[Dictionary], keep: Array[Rect2], spawn: Vector2, near: float) -> Vector2:
+	var best := Vector2.INF
+	var best_score := -INF
+	for tp in tops:
+		var x0 := float(tp["x0"]) + T * 1.5
+		var x1 := float(tp["x1"]) - T * 1.5
+		var x := x0
+		while x <= x1:
+			var at := Vector2(x, float(tp["y"]))
+			var foot := Rect2(at - Vector2(T * 1.2, T * 2.2), Vector2(T * 2.4, T * 2.2))
+			var clear := true
+			for r in keep:
+				if r.intersects(foot):
+					clear = false
+					break
+			var d := at.distance_to(spawn)
+			if clear and d > near:
+				var score := -absf(d - room_size.x * 0.4) - absf(at.y - spawn.y) * 2.0
+				if score > best_score:
+					best_score = score
+					best = at
+			x += T
+	return best
 
 
 ## The golden pages' hiding places, chosen by the room's shape so they reward looking around:
@@ -473,6 +523,22 @@ static func _cartographer_room(region: String) -> String:
 	return String(_carto.get(region, ""))
 
 
+## The first room of every region (by order, no boss or goal): where its chronicle stone stands.
+static var _first := {}
+
+
+static func _first_room(region: String) -> String:
+	if _first.is_empty():
+		for r in RoomData.ROOMS:
+			var reg := String(r.get("region", "city"))
+			if r.has("boss") or int(r["size"][0]) < 24:   # a small gallery has no floor to spare
+				continue
+			if not _first.has(reg) or int(r.get("order", 0)) < int(RoomData.get_room(_first[reg]).get("order", 0)):
+				_first[reg] = String(r["id"])
+	var c := _cartographer_room(region)
+	return c if c != "" else String(_first.get(region, ""))
+
+
 func _pickups() -> void:
 	for pk in data.get("pickups", []):
 		var pid := String(pk["id"])
@@ -565,6 +631,20 @@ func _background() -> void:
 		return
 	var view_h := 1080.0
 	_layer(pb, far_tex, 0.12, -60.0 + 0.12 * maxf(room_size.y - view_h, 0.0) * 0.5)
+	var lm := ArtLibrary.texture("Landmarks/%s.png" % String(data.get("region", "city")))
+	if lm != null:   # the region's great building, far off, once (it does not repeat like the painted layers)
+		var ll := ParallaxLayer.new()
+		ll.motion_scale = Vector2(0.2, 0.2)
+		pb.add_child(ll)
+		var spr := Sprite2D.new()
+		spr.texture = lm
+		spr.centered = false
+		var k := 1.1
+		spr.scale = Vector2(k, k)
+		spr.position = Vector2(960.0 + 0.2 * maxf(room_size.x * 0.5 - 960.0, 0.0) - lm.get_width() * k * 0.5,
+			view_h * 0.62 - lm.get_height() * k * 0.95 + 0.2 * maxf(room_size.y - view_h, 0.0) * 0.5)   # its foot in the haze above the mid layer
+		spr.modulate = Color(_tint, 0.9)
+		ll.add_child(spr)
 	var mid_tex := ArtLibrary.texture("Environment/%s/bg_mid.png" % folder)
 	if mid_tex != null:
 		_layer(pb, mid_tex, 0.4, view_h - mid_tex.get_height() * _art_scale(mid_tex) + 140.0 + 0.4 * maxf(room_size.y - view_h, 0.0))
