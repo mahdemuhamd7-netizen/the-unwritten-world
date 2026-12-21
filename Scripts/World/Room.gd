@@ -22,8 +22,11 @@ func build(p_data: Dictionary) -> void:
 	var kinds: Array[int] = []
 	for k in data.get("types", []):
 		var id := WorldPhysics.kind_from_name(String(k))
-		if id >= 0:
+		# the basic relation always; the others only once the player has found their seal
+		if id >= 0 and (id == SurfaceResolver.Kind.CONTINUITY or GameState.is_unlocked(id)):
 			kinds.append(id)
+	if kinds.is_empty() and not (data.get("types", []) as Array).is_empty():
+		kinds.append(SurfaceResolver.Kind.CONTINUITY)
 	var ink := int(data.get("ink", 1))
 	if not data.has("goal"):
 		ink += GameState.ink_vessels   # extra ink only where it cannot short-cut a puzzle

@@ -43,6 +43,12 @@ jobs:
           tail -40 tests.log
           grep -q "RESULT: PASS" tests.log
 
+      - name: Opening puzzles open with the basic relation alone
+        run: |
+          timeout 300 godot --headless --path . res://Tests/PuzzleProof.tscn > proof.log 2>&1 || true
+          grep -E "PROOF|RESULT" proof.log
+          grep -q "RESULT: PASS" proof.log
+
       - name: Play every room (smoke test)
         run: |
           timeout 1200 godot --headless --path . res://Tests/SmokeTest.tscn > smoke.log 2>&1 || true

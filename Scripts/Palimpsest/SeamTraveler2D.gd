@@ -68,5 +68,11 @@ func step(body: Node2D, center: Vector2, vel: Vector2, half: Vector2, dt: float)
 		SurfaceResolver.Kind.RECURRENCE:
 			loop_timer = WorldPhysics.LOOP_GRACE
 			recurrence_passes += 1
+		SurfaceResolver.Kind.CONTINUITY:
+			# a fall that comes back out still falling (floor seam to ceiling seam) is a loop too:
+			# the basic relation can build a well, so the main path never needs Recurrence
+			var out_vel: Vector2 = t["vel"]
+			if vel.dot(gravity_dir) > 0.0 and out_vel.dot(gravity_dir) > 0.0:
+				loop_timer = WorldPhysics.LOOP_GRACE
 	SeamManager.after_transit(link, body, self)
 	return t

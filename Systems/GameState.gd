@@ -236,8 +236,9 @@ func collect(pickup_id: String, kind := "line") -> void:
 		"tool_nib", "tool_bomb", "tool_snare":
 			give_tool(kind.substr(5))
 		"seal_recurrence":
-			if not unlocked_kinds.has(SurfaceResolver.Kind.RECURRENCE):
-				unlocked_kinds.append(SurfaceResolver.Kind.RECURRENCE)
+			unlock_kind(SurfaceResolver.Kind.RECURRENCE)
+		"seal_inversion":
+			unlock_kind(SurfaceResolver.Kind.INVERSION)
 	save_game()
 
 

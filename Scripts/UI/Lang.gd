@@ -58,7 +58,7 @@ const TEXT := {
 	"tool_snare": ["خيط المسّاح", "Surveyor's Thread"],
 	"map_title": ["الخريطة", "The Map"],
 	"map_close": ["اضغط بأي مكان للإغلاق", "Tap anywhere to close"],
-	"boss_reward": ["هُزم الخطّاط الأعمى. حصلت على علاقة الانعكاس والسطر الأصلي الأول.", "The Blind Calligrapher has fallen. You gained the Inversion relation and the first original line."],
+	"boss_reward": ["هُزم الخطّاط الأعمى. حصلت على السطر الأصلي الأول.", "The Blind Calligrapher has fallen. You gained the first original line."],
 	"info_line": ["العلاقات المفتوحة: %s   ·   السطور الأصلية: %d", "Relations: %s   ·   Original lines: %d"],
 	"kind_0": ["اتصال", "Continuity"],
 	"kind_1": ["انعكاس", "Inversion"],

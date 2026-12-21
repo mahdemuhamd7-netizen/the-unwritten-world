@@ -64,7 +64,7 @@ func _ready() -> void:
 	attacks.boss = self
 	attacks.load_attacks(ATTACKS)
 	rewards.boss_id = BOSS_ID
-	rewards.unlock_kind = SurfaceResolver.Kind.INVERSION
+	rewards.unlock_kind = -1   # the extra relations are found in hidden places, not given by a boss
 	rewards.reward_text = Lang.t("boss_reward")
 	health_sys.setup(MAX_HEALTH)
 	health_sys.depleted.connect(_die)
