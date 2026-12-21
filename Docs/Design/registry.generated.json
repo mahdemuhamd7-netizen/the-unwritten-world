@@ -1,0 +1,1465 @@
+{
+ "air_slot_kinds": [
+  "cinder_note",
+  "cross_ref",
+  "curtain_bat",
+  "dagger_bat",
+  "gutter_gull",
+  "ink_eel",
+  "kite_scribe",
+  "knot_serpent",
+  "pendulum_bob",
+  "prism_mote",
+  "seed_moth",
+  "sketch_bird",
+  "tear_fly",
+  "vane_bird"
+ ],
+ "boss_rooms": [
+  {
+   "region": "city",
+   "room": "boss_calligrapher"
+  }
+ ],
+ "bosses": {
+  "blind_calligrapher": "Scripts/Bosses/BossController.gd"
+ },
+ "commit": "eea895a",
+ "creatures": {
+  "ash_heap": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "Ash Index",
+   "region_order": 7,
+   "shape": "blob",
+   "shape_tags": [
+    "blob"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "asterisk_spinner": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "Footnote Caverns",
+   "region_order": 9,
+   "shape": "star",
+   "shape_tags": [
+    "star"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "blank_one": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "Edge of the Page",
+   "region_order": 14,
+   "shape": "blob",
+   "shape_tags": [
+    "blob"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "bloom_spitter": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Blooming Margin Garden",
+   "region_order": 4,
+   "shape": "flower",
+   "shape_tags": [
+    "flower"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "blot_spitter": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "The Writer's Desk",
+   "region_order": 15,
+   "shape": "blob",
+   "shape_tags": [
+    "blob"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "bubble_reader": {
+   "arch": "shooter",
+   "hp": 2,
+   "region_name": "Palimpsest Sea",
+   "region_order": 12,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "char_page": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Ash Index",
+   "region_order": 7,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "cinder_note": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Ash Index",
+   "region_order": 7,
+   "shape": "flame",
+   "shape_tags": [
+    "flame"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "comma_guard": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "Inverted Tower",
+   "region_order": 5,
+   "shape": "comma",
+   "shape_tags": [
+    "comma"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "cross_ref": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The Lost Concordance",
+   "region_order": 16,
+   "shape": "star",
+   "shape_tags": [
+    "star"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "curtain_bat": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Theatre of Stories",
+   "region_order": 19,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "dagger_bat": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Footnote Caverns",
+   "region_order": 9,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "date_wheel": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "Clockwork Calendar",
+   "region_order": 13,
+   "shape": "wheel",
+   "shape_tags": [
+    "wheel"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "dot_spitter": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Garden of Calligraphy",
+   "region_order": 18,
+   "shape": "flower",
+   "shape_tags": [
+    "flower"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "draft_crab": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "Palimpsest Sea",
+   "region_order": 12,
+   "shape": "insect",
+   "shape_tags": [
+    "insect_legs"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "dust_reader": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "The Lost Concordance",
+   "region_order": 16,
+   "shape": "blob",
+   "shape_tags": [
+    "blob"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "eraser_crumb": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "footnote_mite": {
+   "arch": "hopper",
+   "hp": 2,
+   "region_name": "Footnote Caverns",
+   "region_order": 9,
+   "shape": "insect",
+   "shape_tags": [
+    "insect_legs"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "glass_hopper": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "Glass Inkwells",
+   "region_order": 8,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "gust_page": {
+   "arch": "charger",
+   "hp": 2,
+   "region_name": "Wind Scriptorium",
+   "region_order": 11,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "gutter_gull": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Gutter of Spilled Ink",
+   "region_order": 17,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "index_hound": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "The Lost Concordance",
+   "region_order": 16,
+   "shape": "hound",
+   "shape_tags": [
+    "hound"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "ink_eel": {
+   "arch": "flyer",
+   "hp": 3,
+   "region_name": "Palimpsest Sea",
+   "region_order": 12,
+   "shape": "serpent",
+   "shape_tags": [
+    "serpent"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "key_crab": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "Seal Vaults",
+   "region_order": 10,
+   "shape": "insect",
+   "shape_tags": [
+    "insect_legs"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "kite_scribe": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Wind Scriptorium",
+   "region_order": 11,
+   "shape": "kite",
+   "shape_tags": [
+    "kite"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "knot_serpent": {
+   "arch": "flyer",
+   "hp": 3,
+   "region_name": "Garden of Calligraphy",
+   "region_order": 18,
+   "shape": "serpent",
+   "shape_tags": [
+    "serpent"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "letter": {
+   "arch": "handmade",
+   "hp": null,
+   "region": "press",
+   "shape": "",
+   "shape_tags": [
+    "letterform",
+    "block"
+   ],
+   "source": "Scripts/Enemies/LeadLetter.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "moth": {
+   "arch": "handmade",
+   "hp": null,
+   "region": "city",
+   "shape": "",
+   "shape_tags": [
+    "round",
+    "winged"
+   ],
+   "source": "Scripts/Enemies/MarginMoth.gd",
+   "verbs": [
+    "walk_patrol",
+    "eat_links"
+   ]
+  },
+  "needle_darter": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "Bindery of Threads",
+   "region_order": 6,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "pendulum_bob": {
+   "arch": "flyer",
+   "hp": 3,
+   "region_name": "Clockwork Calendar",
+   "region_order": 13,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "prism_mote": {
+   "arch": "shooter",
+   "hp": 2,
+   "region_name": "Glass Inkwells",
+   "region_order": 8,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "puppet_player": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "Theatre of Stories",
+   "region_order": 19,
+   "shape": "puppet",
+   "shape_tags": [
+    "puppet_jointed"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "quill_hawk": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Wind Scriptorium",
+   "region_order": 11,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "rain_drop": {
+   "arch": "hopper",
+   "hp": 2,
+   "region_name": "Gutter of Spilled Ink",
+   "region_order": 17,
+   "shape": "blob",
+   "shape_tags": [
+    "blob"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "reed_stalker": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "Garden of Calligraphy",
+   "region_order": 18,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "reflection_twin": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "Glass Inkwells",
+   "region_order": 8,
+   "shape": "shard",
+   "shape_tags": [
+    "shard"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "scribble": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "scribble",
+   "shape_tags": [
+    "scribble_lines"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "seal_drop": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Seal Vaults",
+   "region_order": 10,
+   "shape": "wax",
+   "shape_tags": [
+    "wax_drip"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "seed_moth": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Blooming Margin Garden",
+   "region_order": 4,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "shadow_double": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "Theatre of Stories",
+   "region_order": 19,
+   "shape": "puppet",
+   "shape_tags": [
+    "puppet_jointed"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "sketch_bird": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "sky_eye": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Inverted Tower",
+   "region_order": 5,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "spill_leech": {
+   "arch": "walker",
+   "hp": 3,
+   "region_name": "Gutter of Spilled Ink",
+   "region_order": 17,
+   "shape": "serpent",
+   "shape_tags": [
+    "serpent"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "spool_roller": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "Bindery of Threads",
+   "region_order": 6,
+   "shape": "wheel",
+   "shape_tags": [
+    "wheel"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "stitch_spider": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "Bindery of Threads",
+   "region_order": 6,
+   "shape": "insect",
+   "shape_tags": [
+    "insect_legs"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "stray_stroke": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "The Writer's Desk",
+   "region_order": 15,
+   "shape": "scribble",
+   "shape_tags": [
+    "scribble_lines"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "tear_fly": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Edge of the Page",
+   "region_order": 14,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "thorn_crawler": {
+   "arch": "walker",
+   "hp": 3,
+   "region_name": "Blooming Margin Garden",
+   "region_order": 4,
+   "shape": "spiky",
+   "shape_tags": [
+    "spiky"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "tick_beetle": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "Clockwork Calendar",
+   "region_order": 13,
+   "shape": "insect",
+   "shape_tags": [
+    "insect_legs"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "vane_bird": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "Inverted Tower",
+   "region_order": 5,
+   "shape": "winged",
+   "shape_tags": [
+    "winged"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "void_mouth": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "Edge of the Page",
+   "region_order": 14,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "wax_drip": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The Writer's Desk",
+   "region_order": 15,
+   "shape": "wax",
+   "shape_tags": [
+    "wax_drip"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "wax_golem": {
+   "arch": "walker",
+   "hp": 5,
+   "region_name": "Seal Vaults",
+   "region_order": 10,
+   "shape": "wax",
+   "shape_tags": [
+    "wax_drip"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "wisp": {
+   "arch": "handmade",
+   "hp": null,
+   "region": "archive",
+   "shape": "",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/PageWisp.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  }
+ },
+ "dialogue_keys": [
+  "cartographer_after",
+  "cartographer_greet",
+  "cartographer_poor",
+  "cartographer_thanks"
+ ],
+ "items": {
+  "heart_shard": "شظية قلب الرَّق",
+  "ink_vessel": "قارورة الحبر",
+  "line": "سطرٌ أصلي",
+  "quill": "ريشة الهامش",
+  "seal_inversion": "ختم الانعكاس",
+  "seal_recurrence": "ختم الدوران",
+  "tool_bomb": "قنبلة الحبر",
+  "tool_nib": "سن القلم",
+  "tool_snare": "شَرَك الخيط"
+ },
+ "note": "Generated by build_registry.py from code and room data. Do not edit by hand.",
+ "regions": {
+  "archive": {
+   "coins": 2,
+   "enemies": {
+    "moth": 3,
+    "wisp": 5
+   },
+   "lecterns": 3,
+   "pickups": 7,
+   "rooms": [
+    "archive_gate",
+    "archive_spire",
+    "archive_stacks",
+    "index_hall",
+    "ink_pools",
+    "inverted_reading",
+    "page_storm"
+   ],
+   "vendors": 0
+  },
+  "ash": {
+   "coins": 1,
+   "enemies": {
+    "ash_heap": 6,
+    "char_page": 6,
+    "cinder_note": 8
+   },
+   "lecterns": 3,
+   "pickups": 3,
+   "rooms": [
+    "ash_1",
+    "ash_2",
+    "ash_3",
+    "ash_4",
+    "ash_5",
+    "ash_6",
+    "ash_7"
+   ],
+   "vendors": 0
+  },
+  "bindery": {
+   "coins": 1,
+   "enemies": {
+    "needle_darter": 6,
+    "spool_roller": 5,
+    "stitch_spider": 9
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "bindery_1",
+    "bindery_2",
+    "bindery_3",
+    "bindery_4",
+    "bindery_5",
+    "bindery_6",
+    "bindery_7",
+    "bindery_shaft"
+   ],
+   "vendors": 0
+  },
+  "calligraphy": {
+   "coins": 1,
+   "enemies": {
+    "dot_spitter": 7,
+    "knot_serpent": 9,
+    "reed_stalker": 5
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "calligraphy_1",
+    "calligraphy_2",
+    "calligraphy_3",
+    "calligraphy_4",
+    "calligraphy_5",
+    "calligraphy_6",
+    "calligraphy_7",
+    "calligraphy_shaft"
+   ],
+   "vendors": 0
+  },
+  "city": {
+   "coins": 5,
+   "enemies": {
+    "moth": 2
+   },
+   "lecterns": 3,
+   "pickups": 11,
+   "rooms": [
+    "boss_calligrapher",
+    "echo_tower",
+    "enemies",
+    "first_line_gallery",
+    "movement",
+    "paper_chimney",
+    "puzzle_1",
+    "puzzle_2",
+    "puzzle_3",
+    "puzzle_4",
+    "puzzle_5"
+   ],
+   "vendors": 1
+  },
+  "clock": {
+   "coins": 0,
+   "enemies": {
+    "date_wheel": 2,
+    "pendulum_bob": 8,
+    "tick_beetle": 9
+   },
+   "lecterns": 3,
+   "pickups": 4,
+   "rooms": [
+    "clock_1",
+    "clock_2",
+    "clock_3",
+    "clock_4",
+    "clock_5",
+    "clock_6",
+    "clock_7"
+   ],
+   "vendors": 0
+  },
+  "concordance": {
+   "coins": 1,
+   "enemies": {
+    "cross_ref": 9,
+    "dust_reader": 9,
+    "index_hound": 3
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "concordance_1",
+    "concordance_2",
+    "concordance_3",
+    "concordance_4",
+    "concordance_5",
+    "concordance_6",
+    "concordance_7"
+   ],
+   "vendors": 0
+  },
+  "desk": {
+   "coins": 1,
+   "enemies": {
+    "blot_spitter": 9,
+    "stray_stroke": 6,
+    "wax_drip": 3
+   },
+   "lecterns": 3,
+   "pickups": 3,
+   "rooms": [
+    "desk_1",
+    "desk_2",
+    "desk_3",
+    "desk_4",
+    "desk_5",
+    "desk_6",
+    "desk_7",
+    "desk_shaft"
+   ],
+   "vendors": 0
+  },
+  "draft": {
+   "coins": 1,
+   "enemies": {
+    "eraser_crumb": 6,
+    "scribble": 6,
+    "sketch_bird": 8
+   },
+   "lecterns": 3,
+   "pickups": 4,
+   "rooms": [
+    "draft_1",
+    "draft_2",
+    "draft_3",
+    "draft_4",
+    "draft_5",
+    "draft_6",
+    "draft_7"
+   ],
+   "vendors": 0
+  },
+  "edge": {
+   "coins": 1,
+   "enemies": {
+    "blank_one": 6,
+    "tear_fly": 9,
+    "void_mouth": 6
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "edge_1",
+    "edge_2",
+    "edge_3",
+    "edge_4",
+    "edge_5",
+    "edge_6",
+    "edge_7",
+    "edge_shaft"
+   ],
+   "vendors": 0
+  },
+  "footnote": {
+   "coins": 1,
+   "enemies": {
+    "asterisk_spinner": 4,
+    "dagger_bat": 7,
+    "footnote_mite": 7
+   },
+   "lecterns": 3,
+   "pickups": 3,
+   "rooms": [
+    "footnote_1",
+    "footnote_2",
+    "footnote_3",
+    "footnote_4",
+    "footnote_5",
+    "footnote_6",
+    "footnote_7",
+    "footnote_shaft"
+   ],
+   "vendors": 0
+  },
+  "garden": {
+   "coins": 1,
+   "enemies": {
+    "bloom_spitter": 5,
+    "seed_moth": 9,
+    "thorn_crawler": 7
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "garden_1",
+    "garden_2",
+    "garden_3",
+    "garden_4",
+    "garden_5",
+    "garden_6",
+    "garden_7",
+    "garden_shaft"
+   ],
+   "vendors": 0
+  },
+  "glass": {
+   "coins": 1,
+   "enemies": {
+    "glass_hopper": 6,
+    "prism_mote": 9,
+    "reflection_twin": 6
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "glass_1",
+    "glass_2",
+    "glass_3",
+    "glass_4",
+    "glass_5",
+    "glass_6",
+    "glass_7",
+    "glass_shaft"
+   ],
+   "vendors": 0
+  },
+  "gutter": {
+   "coins": 1,
+   "enemies": {
+    "gutter_gull": 8,
+    "rain_drop": 3,
+    "spill_leech": 9
+   },
+   "lecterns": 3,
+   "pickups": 4,
+   "rooms": [
+    "gutter_1",
+    "gutter_2",
+    "gutter_3",
+    "gutter_4",
+    "gutter_5",
+    "gutter_6",
+    "gutter_7",
+    "gutter_shaft"
+   ],
+   "vendors": 0
+  },
+  "press": {
+   "coins": 0,
+   "enemies": {
+    "letter": 11,
+    "wisp": 3
+   },
+   "lecterns": 3,
+   "pickups": 4,
+   "rooms": [
+    "composing_room",
+    "drying_lofts",
+    "furnace_flue",
+    "gear_hall",
+    "press_floor",
+    "press_gate",
+    "printing_line",
+    "type_foundry"
+   ],
+   "vendors": 0
+  },
+  "sea": {
+   "coins": 0,
+   "enemies": {
+    "bubble_reader": 5,
+    "draft_crab": 6,
+    "ink_eel": 8
+   },
+   "lecterns": 3,
+   "pickups": 3,
+   "rooms": [
+    "sea_1",
+    "sea_2",
+    "sea_3",
+    "sea_4",
+    "sea_5",
+    "sea_6",
+    "sea_7",
+    "sea_shaft"
+   ],
+   "vendors": 0
+  },
+  "seal": {
+   "coins": 1,
+   "enemies": {
+    "key_crab": 9,
+    "seal_drop": 7,
+    "wax_golem": 5
+   },
+   "lecterns": 3,
+   "pickups": 2,
+   "rooms": [
+    "seal_1",
+    "seal_2",
+    "seal_3",
+    "seal_4",
+    "seal_5",
+    "seal_6",
+    "seal_7"
+   ],
+   "vendors": 0
+  },
+  "theatre": {
+   "coins": 0,
+   "enemies": {
+    "curtain_bat": 8,
+    "puppet_player": 5,
+    "shadow_double": 6
+   },
+   "lecterns": 3,
+   "pickups": 4,
+   "rooms": [
+    "theatre_1",
+    "theatre_2",
+    "theatre_3",
+    "theatre_4",
+    "theatre_5",
+    "theatre_6",
+    "theatre_7"
+   ],
+   "vendors": 0
+  },
+  "tower": {
+   "coins": 0,
+   "enemies": {
+    "comma_guard": 4,
+    "sky_eye": 7,
+    "vane_bird": 8
+   },
+   "lecterns": 3,
+   "pickups": 3,
+   "rooms": [
+    "tower_1",
+    "tower_2",
+    "tower_3",
+    "tower_4",
+    "tower_5",
+    "tower_6",
+    "tower_7",
+    "tower_shaft"
+   ],
+   "vendors": 0
+  },
+  "wind": {
+   "coins": 0,
+   "enemies": {
+    "gust_page": 3,
+    "kite_scribe": 8,
+    "quill_hawk": 8
+   },
+   "lecterns": 3,
+   "pickups": 3,
+   "rooms": [
+    "wind_1",
+    "wind_2",
+    "wind_3",
+    "wind_4",
+    "wind_5",
+    "wind_6",
+    "wind_7",
+    "wind_shaft"
+   ],
+   "vendors": 0
+  }
+ },
+ "world_md_regions": [
+  {
+   "ar": "مدينة الحواف",
+   "boss": "the Blind Calligrapher",
+   "en": "City of Margins",
+   "enemy_family": "margin moths",
+   "mood": "night indigo, gold lanterns",
+   "order": 1,
+   "status": "built, 11 rooms",
+   "teaches": "Continuity, Inversion, Recurrence"
+  },
+  {
+   "ar": "أرشيف الحبر الغارق",
+   "boss": "Keeper of the Index (planned)",
+   "en": "Drowned Ink Archive",
+   "enemy_family": "page wisps",
+   "mood": "deep teal, still ink, shelves",
+   "order": 2,
+   "status": "built 7 of 12",
+   "teaches": "relations in new places"
+  },
+  {
+   "ar": "مطبعة الرصاص",
+   "boss": "the Mother Press",
+   "en": "Lead Press",
+   "enemy_family": "crawling lead letters",
+   "mood": "copper and coal, gears, lead type",
+   "order": 3,
+   "status": "built: 8 areas, enemy, art, music (ability + boss next)",
+   "teaches": "Repetition relation"
+  },
+  {
+   "ar": "حديقة الهوامش المزهرة",
+   "boss": "the Erasing Gardener",
+   "en": "Blooming Margin Garden",
+   "enemy_family": "ink thorns",
+   "mood": "pale green, ink that grows leaves",
+   "order": 4,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "Strike-through dash"
+  },
+  {
+   "ar": "البرج المقلوب",
+   "boss": "the Twin Wardens",
+   "en": "Inverted Tower",
+   "enemy_family": "comma guards",
+   "mood": "silver, sky below",
+   "order": 5,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "permanent inversion, wall walking"
+  },
+  {
+   "ar": "مخيط الكعوب",
+   "boss": "the Seamstress of Spines",
+   "en": "Bindery of Threads",
+   "enemy_family": "stitch spiders",
+   "mood": "red thread, needles, spines",
+   "order": 6,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "thread swing"
+  },
+  {
+   "ar": "فهرس الرماد",
+   "boss": "the Burner of Names",
+   "en": "Ash Index",
+   "enemy_family": "cinder notes",
+   "mood": "burnt pages, embers",
+   "order": 7,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "fire-proof ink upgrade"
+  },
+  {
+   "ar": "محابر الزجاج",
+   "boss": "the Prism Scribe",
+   "en": "Glass Inkwells",
+   "enemy_family": "reflection twins",
+   "mood": "glass, reflections",
+   "order": 8,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "mirror seams"
+  },
+  {
+   "ar": "كهوف الحواشي",
+   "boss": "the Asterisk",
+   "en": "Footnote Caverns",
+   "enemy_family": "footnote mites",
+   "mood": "tiny cramped tunnels",
+   "order": 9,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "shrink to footnote size"
+  },
+  {
+   "ar": "خزائن الأختام",
+   "boss": "the Keymaster",
+   "en": "Seal Vaults",
+   "enemy_family": "wax golems",
+   "mood": "wax, locks, keys",
+   "order": 10,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "seal breaking"
+  },
+  {
+   "ar": "صومعة الريح",
+   "boss": "the Storm Copyist",
+   "en": "Wind Scriptorium",
+   "enemy_family": "kite scribes",
+   "mood": "open sky, loose pages",
+   "order": 11,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "page gliding"
+  },
+  {
+   "ar": "بحر الطِّرس",
+   "boss": "the Leviathan of Drafts",
+   "en": "Palimpsest Sea",
+   "enemy_family": "ink eels",
+   "mood": "layered water of old text",
+   "order": 12,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "swimming through text"
+  },
+  {
+   "ar": "التقويم المسنّن",
+   "boss": "the Hour Binder",
+   "en": "Clockwork Calendar",
+   "enemy_family": "date wheels",
+   "mood": "brass dates, ticking",
+   "order": 13,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "time-stopped seams"
+  },
+  {
+   "ar": "حافة الورقة",
+   "boss": "the Torn Margin",
+   "en": "Edge of the Page",
+   "enemy_family": "blank ones",
+   "mood": "white void, torn edge",
+   "order": 14,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "free writing relation"
+  },
+  {
+   "ar": "مكتب الكاتب",
+   "boss": "the Writer's Hand",
+   "en": "The Writer's Desk",
+   "enemy_family": "stray strokes",
+   "mood": "giant candle, inkpot, quill",
+   "order": 15,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "all relations combined"
+  },
+  {
+   "ar": "الفهرس المفقود",
+   "boss": "the Concordant",
+   "en": "The Lost Concordance",
+   "enemy_family": "index hounds",
+   "mood": "gold and dust, endless cross-references",
+   "order": 16,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "warp between linked words"
+  },
+  {
+   "ar": "مجرى الحبر المسكوب",
+   "boss": "the Blot",
+   "en": "Gutter of Spilled Ink",
+   "enemy_family": "spill leeches",
+   "mood": "black rivers, ink rain",
+   "order": 17,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "ink-swimming current"
+  },
+  {
+   "ar": "حديقة الخط",
+   "boss": "the Master of the Reed",
+   "en": "Garden of Calligraphy",
+   "enemy_family": "knot serpents",
+   "mood": "flowing letters as trees and bridges",
+   "order": 18,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "ride a stroke of calligraphy"
+  },
+  {
+   "ar": "مسرح الحكايات",
+   "boss": "the Narrator",
+   "en": "Theatre of Stories",
+   "enemy_family": "puppet players",
+   "mood": "paper stage, shadow puppets",
+   "order": 19,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "swap with your shadow"
+  },
+  {
+   "ar": "المسودة الأولى",
+   "boss": "the Writer",
+   "en": "The First Draft",
+   "enemy_family": "scribbles",
+   "mood": "pencil lines on white",
+   "order": 20,
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "teaches": "ending choice"
+  }
+ ]
+}

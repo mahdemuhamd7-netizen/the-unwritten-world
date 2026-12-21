@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: design-boss-seal-vaults
+expected_outcome: |
+  A boss sheet for the Keymaster (region seal) with the question the fight asks, an arena that uses seams or seals, phases that change rules, and a telegraph table; built from wax, keys and seals; compared with find_similar; written into Docs/Design/db/bosses.yaml as proposed; no game code changed; reply in Iraqi Arabic.

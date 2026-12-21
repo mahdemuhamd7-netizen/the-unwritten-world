@@ -6,7 +6,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Skill, Agent
 
 # /palimoria-design $ARGUMENTS
 
-1. Classify the request: region or story → palimoria-worldbuilding + palimoria-art-direction;
+1. Load palimoria-world-architect first: refresh the registry, read the design database and check
+   the idea for duplicates. Then classify the request: region or story → palimoria-worldbuilding + palimoria-art-direction;
    character/enemy/boss look → palimoria-character-design; item/ability → palimoria-items-abilities.
    Load only those skills.
 2. Read CLAUDE.md locked decisions and the matching Docs/Reference file. If the request conflicts
