@@ -236,6 +236,10 @@ func toggle_pause() -> void:
 	_draw_layer.modulate.a = 0.35 if p else 1.0
 	if p:
 		_show_settings(false)
+		_completion_label.text = Lang.t("completion") % int(floor(GameState.completion_percent()))
+
+
+var _completion_label: Label
 
 
 func _build_pause_menu() -> void:
@@ -262,6 +266,11 @@ func _build_pause_menu() -> void:
 	head.add_theme_font_size_override("font_size", 44)
 	head.add_theme_color_override("font_color", UIStyle.GOLD)
 	outer.add_child(head)
+	_completion_label = Label.new()   # the whole game's completion, refreshed each time the menu opens
+	_completion_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_completion_label.add_theme_font_size_override("font_size", 26)
+	_completion_label.add_theme_color_override("font_color", UIStyle.MUTED)
+	outer.add_child(_completion_label)
 	var rule := ColorRect.new()
 	rule.color = Color(UIStyle.GOLD, 0.6)
 	rule.custom_minimum_size = Vector2(0, 2)

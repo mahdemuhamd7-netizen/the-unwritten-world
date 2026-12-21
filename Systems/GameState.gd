@@ -25,25 +25,24 @@ var has_map := false              ## bought from the cartographer; until then th
 const MAP_PRICE := 20
 
 
-## How much of the whole game is done, 0..100 (the owner, Dec 20: one completion percentage of the
-## whole game instead of a count of places). Weighted: places seen 40, items and gold caches found 30,
-## rooms finished 15, bosses beaten 15. The totals come from the generated world, so new rooms count.
+## How much of the whole game is done, 0..100. The owner (Dec 21): exploring does not count; 100%
+## means every item collected, every boss beaten (main, side and secret), every weapon and tool and
+## every ability gained. Weights: items 35, bosses 30, abilities 20, weapons and tools 15. Totals come
+## from the generated world and the game's own lists, so new bosses, tools and abilities count as soon
+## as they are added there.
 func completion_percent() -> float:
-	var rooms := 0
 	var items := 0
-	var goals := 0
 	var bosses := 0
 	for r: Dictionary in RoomData.ROOMS:
-		rooms += 1
 		items += (r.get("pickups", []) as Array).size() + (r.get("coins", []) as Array).size()
-		if r.has("goal"):
-			goals += 1
 		if r.has("boss"):
 			bosses += 1
-	var p := 40.0 * float(visited_rooms.size()) / float(maxi(rooms, 1))
-	p += 30.0 * float(collected.size()) / float(maxi(items, 1))
-	p += 15.0 * float(completed_rooms.size()) / float(maxi(goals, 1))
-	p += 15.0 * float(bosses_defeated.size()) / float(maxi(bosses, 1))
+	var weapons := ToolArt.MAX_CHARGES.size() + 1   # the belt tools and the margin quill
+	var owned := tools_owned.size() + (1 if has_quill else 0)
+	var p := 35.0 * float(collected.size()) / float(maxi(items, 1))
+	p += 30.0 * float(bosses_defeated.size()) / float(maxi(bosses, 1))
+	p += 20.0 * float(unlocked_kinds.size()) / float(SurfaceResolver.Kind.size())
+	p += 15.0 * float(owned) / float(weapons)
 	return clampf(p, 0.0, 100.0)
 
 # --- tools: the player's own loadout (Docs/Reference/items-abilities.md) ---
