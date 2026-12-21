@@ -12,6 +12,7 @@ var puzzle := PuzzleManager.new()
 var art: RoomArt
 var link_layer: LinkLayer
 var dark_overlay: Polygon2D
+var architecture: Architecture
 var boss: BossController
 var seal_body: StaticBody2D   ## blocks the right opening until the room's puzzle is solved
 
@@ -197,6 +198,7 @@ func _foliage(region: String) -> void:
 	arch.seed_text = String(data["id"])
 	arch.solids = art.solids
 	add_child(arch)
+	architecture = arch
 	var f := Foliage.new()
 	f.region = region
 	for top in art.terrain.open_tops(Rect2(Vector2.ZERO, room_size)):

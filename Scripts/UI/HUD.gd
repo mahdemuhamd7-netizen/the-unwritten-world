@@ -301,6 +301,7 @@ func _build_pause_menu() -> void:
 	_settings_page.add_child(_value_row(Lang.t("volume"), "master_volume", 0.1, 0.0, 1.0, 1.0))
 	_settings_page.add_child(_toggle_row(Lang.t("vibration"), "vibration", true))
 	_settings_page.add_child(_toggle_row(Lang.t("touch_buttons"), "show_touch_controls", true))
+	_settings_page.add_child(_toggle_row(Lang.t("fine_graphics"), RenderRig.SETTING, true))
 	_settings_page.add_child(_menu_button(Lang.t("edit_layout"), _start_edit, 58))
 	_settings_page.add_child(_menu_button(Lang.t("reset_layout"), _reset_layout, 58))
 	_settings_page.add_child(_menu_button(Lang.t("language"), _switch_language, 58))

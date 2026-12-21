@@ -102,6 +102,11 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	GameState.visit(room_id, pos)
 	room.add_child(player)
 	player.camera.setup_for_room(room.room_size, data.has("boss"))
+	var rig := RenderRig.new()
+	rig.region = String(data.get("region", "city"))
+	rig.player = player
+	rig.architecture = room.architecture
+	room.add_child(rig)
 	touch_layer = CanvasLayer.new()
 	touch_layer.layer = 20
 	add_child(touch_layer)

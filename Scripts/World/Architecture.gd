@@ -239,6 +239,14 @@ func _column(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> void:
 		draw_polyline(PackedVector2Array([Vector2(cx - w * 0.3, y), Vector2(cx - w * 0.05, y + 18), Vector2(cx + w * 0.1, y + 10)]), Color(INK, 0.6), 2.0, true)
 
 
+## Where the lit lamps and windows hang, in this node's space (known once it has drawn).
+func lamp_positions() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for g in _glows:
+		out.append(_glow_node.transform * g)
+	return out
+
+
 func _draw_glows() -> void:
 	for g in _glows:
 		for k in range(4):

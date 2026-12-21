@@ -17,6 +17,7 @@ const TEXT := {
 	"volume": ["الصوت", "Volume"],
 	"vibration": ["الاهتزاز", "Vibration"],
 	"touch_buttons": ["أزرار اللمس", "Touch buttons"],
+	"fine_graphics": ["الرسم المتطور", "Advanced rendering"],
 	"edit_layout": ["تعديل مواضع الأزرار", "Move the buttons"],
 	"reset_layout": ["إعادة المواضع الافتراضية", "Reset button positions"],
 	"edit_done": ["إنهاء التعديل", "Done"],
