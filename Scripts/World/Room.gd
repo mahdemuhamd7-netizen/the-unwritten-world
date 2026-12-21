@@ -190,6 +190,7 @@ func _surround() -> void:
 func _foliage(region: String) -> void:
 	if art.terrain == null:
 		return
+	art.terrain.grow_roots()   # the rock is complete now (surround included)
 	var f := Foliage.new()
 	f.region = region
 	for top in art.terrain.open_tops(Rect2(Vector2.ZERO, room_size)):

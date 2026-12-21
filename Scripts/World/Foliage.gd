@@ -5,6 +5,9 @@ extends Node2D
 ## stays short). Each region grows its own kind, in its own colours (RegionLook.FOLIAGE).
 
 const GROUP := "foliage"
+const SWAY_GROUP := "sway"   ## everything that a landing or a sword swing pushes (gust())
+const STIFF := 90.0          ## spring that pulls a tuft back upright
+const DAMP := 9.0            ## how fast the wobble dies
 
 var region := "city"
 var tops: Array[Dictionary] = []    ## {y, x0, x1} open walkable faces, filled by TerrainArt
@@ -19,6 +22,7 @@ var _light := Color(0.55, 0.45, 0.75)
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(SWAY_GROUP)
 	z_index = 2
 	var look: Array = RegionLook.FOLIAGE.get(region, RegionLook.FOLIAGE["city"])
 	_kind = String(look[0])
@@ -39,7 +43,7 @@ func grow() -> void:
 					var hb := fposmod(h * 91.7 + i * 13.37, 1.0)
 					blades.append({"dx": (float(i) - n * 0.5) * 5.0, "len": 22.0 + hb * 34.0 * (1.2 if _kind == "reeds" else 1.0),
 						"lean": (hb - 0.5) * 0.6, "cut": 1.0, "shade": hb})
-				_tufts.append({"pos": Vector2(x, float(f["y"]) + 2.0), "blades": blades, "bend": 0.0, "phase": h * TAU})
+				_tufts.append({"pos": Vector2(x, float(f["y"]) + 2.0), "blades": blades, "bend": 0.0, "vel": 0.0, "phase": h * TAU})
 			x += 18.0 + h * 46.0
 	queue_redraw()
 
@@ -55,7 +59,11 @@ func _process(delta: float) -> void:
 		var dx := p.x - pp.x
 		if absf(dx) < 70.0 and pp.y < p.y + 10.0 and pp.y > p.y - 160.0:
 			target = signf(dx) * (1.0 - absf(dx) / 70.0) * 0.9   # parted by the hero's body
-		tf["bend"] = lerpf(float(tf["bend"]), target, clampf(delta * 10.0, 0.0, 1.0))
+		# a spring, not a lerp: a tuft overshoots and wobbles back when the hero passes or a gust hits
+		var b := float(tf["bend"])
+		var v := float(tf["vel"]) + ((target - b) * STIFF - float(tf["vel"]) * DAMP) * delta
+		tf["vel"] = v
+		tf["bend"] = clampf(b + v * delta, -1.3, 1.3)
 	for fl in _flying:
 		fl["vel"] = (fl["vel"] as Vector2) + Vector2(0, 900.0) * delta
 		fl["pos"] = (fl["pos"] as Vector2) + (fl["vel"] as Vector2) * delta
@@ -63,6 +71,18 @@ func _process(delta: float) -> void:
 		fl["life"] = float(fl["life"]) - delta
 	_flying = _flying.filter(func(fl: Dictionary) -> bool: return float(fl["life"]) > 0.0)
 	queue_redraw()
+
+
+## A push of air from [param at] (global), e.g. a heavy landing or a sword swing: tufts within
+## [param radius] are flung away from it and spring back.
+func gust(at: Vector2, radius: float, strength: float) -> void:
+	var c := to_local(at)
+	for tf in _tufts:
+		var p: Vector2 = tf["pos"]
+		var d := p.distance_to(c)
+		if d < radius and absf(p.y - c.y) < radius * 0.8:
+			var k := 1.0 - d / radius
+			tf["vel"] = float(tf["vel"]) + signf(p.x - c.x + 0.01) * strength * k
 
 
 ## A sword cut through [param rect] (global): every blade inside is cut down and its top flies off.

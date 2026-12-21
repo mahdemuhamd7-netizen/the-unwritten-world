@@ -10,6 +10,7 @@ var last_ground_pos := Vector2.INF   ## last place he stood on normal ground: th
 var health := HealthComponent.new()
 var abilities: PlayerAbilities
 var visual: PlayerVisual
+var motion_fx: HeroMotionFX   ## dust, landing rings, ink shaken from the scarf, gusts on the grass
 var camera: CameraController
 var hurtbox: Hurtbox2D
 
@@ -49,6 +50,9 @@ func _ready() -> void:
 	visual = PlayerVisual.new()
 	visual.player = self
 	add_child(visual)
+	motion_fx = HeroMotionFX.new()
+	motion_fx.player = self
+	add_child(motion_fx)
 	abilities = PlayerAbilities.new()
 	abilities.player = self
 	add_child(abilities)
@@ -193,6 +197,7 @@ func _handle_attack(delta: float) -> void:
 		center = global_position + move_axis(g) * float(facing) * (HALF.x + 60.0)
 	var hits := CombatSystem.strike(self, center, size, "player", tuning.attack_damage * GameState.damage_multiplier(), global_position)
 	visual.show_slash(center - global_position, size, pogo)
+	motion_fx.swing(center)
 	AudioManager.play("attack", 1.0 + combo * 0.08)
 	if hits > 0 and camera:
 		camera.shake(7.0, 0.12)
@@ -225,6 +230,7 @@ func _strike_stone(g: Vector2, pogo: bool) -> void:
 			hit = h
 	if hit.is_empty():
 		return
+	visual.clip_slash((hit["position"] as Vector2 - global_position).dot(dir))
 	var spark := TerrainSpark.new()
 	get_parent().add_child(spark)
 	spark.setup(hit["position"], hit["normal"], g)
@@ -232,6 +238,7 @@ func _strike_stone(g: Vector2, pogo: bool) -> void:
 	MobileInputManager.buzz(22)
 	if camera:
 		camera.shake(5.0, 0.08)
+	InkFX.hit_stop(get_tree(), 0.035)   # steel on stone: the blade catches for an instant
 	if not pogo:
 		velocity -= dir * 320.0
 		controls_locked = maxf(controls_locked, 0.06)   # long enough for the push back to show

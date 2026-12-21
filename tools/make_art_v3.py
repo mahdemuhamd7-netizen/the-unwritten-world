@@ -198,12 +198,16 @@ def surface_edge():
     lm = lip.astype(np.float32) / 255
     # hanging tatters and ink drips under the lip (decoration, below the walk line)
     hang = np.zeros((p.H, p.W), np.uint8)
-    for k in range(9):
-        x = 10 + k * 21 + r.uniform(-4, 4); L = r.uniform(8, 22)
-        cv2.fillPoly(hang, [np.int32(np.array([(x - 5, 13), (x + 5, 13), (x + r.uniform(-2, 2), 13 + L)]) * ss)], 255, cv2.LINE_AA)
+    # (Dec 21) uneven torn shreds in neutral ink, not a row of even purple teeth: the old ones read
+    # as spikes and kept the city's purple in every region
+    x = 6.0
+    while x < Wt - 8:
+        L = r.uniform(3, 15); w = r.uniform(3, 9); lean = r.uniform(-3, 3)
+        cv2.fillPoly(hang, [np.int32(np.array([(x - w * 0.5, 13), (x + w * 0.5, 13), (x + w * 0.2 + lean, 13 + L * 0.6), (x + lean, 13 + L)]) * ss)], 255, cv2.LINE_AA)
+        x += r.uniform(9, 30)
     hm = hang.astype(np.float32) / 255
     p.outline(np.clip(lm + hm, 0, 1), 1.6, OUTL)
-    p.put(hm, STONE_CELL)
+    p.put(hm, C("1a1420"))
     p.put(lm, PAGE_EDGE)
     p.put(np.clip(lm - np.roll(lm, -3 * ss, axis=0), 0, 1), C("b59f74"), 0.9)   # underside shade of the page edge
     p.save("Environment/surface_edge.png")

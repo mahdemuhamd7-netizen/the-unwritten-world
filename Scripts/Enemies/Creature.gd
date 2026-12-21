@@ -112,10 +112,20 @@ func setup(kind_id: String) -> void:
 	spec = KINDS[kind]
 	arch = String(spec["arch"])
 	shape = String(spec["shape"])
-	col = spec["c"]
-	dark = spec["d"]
-	lite = spec["l"]
+	# (Dec 21, the owner: "they look like a children's game") the grim pass: every body is worn
+	# and ink-stained, colours muted toward old ink, so only the eye burns bright
+	col = _grim(spec["c"], 0.38)
+	dark = _grim(spec["d"], 0.2).darkened(0.25)
+	lite = _grim(spec["l"], 0.3).darkened(0.12)
 	eye_col = spec["e"]
+
+
+const GRIME := Color(0.11, 0.09, 0.12)
+
+
+static func _grim(c: Color, k: float) -> Color:
+	var g := c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance(), c.a), 0.4)   # desaturate
+	return Color(g.lerp(GRIME, k), c.a)
 
 
 func flies() -> bool:
@@ -338,9 +348,12 @@ func _draw() -> void:
 		eye_r *= 0.55
 	else:
 		_draw_legacy_shape(f, walk, c, dk, lt, eye, eye_r)
-	# the eye: one bright point that flares during the tell
-	draw_circle(eye, eye_r + 4.0, Color(eye_col, 0.3))
+	# the eye: a sunken socket with one burning point that flares during the tell
+	draw_circle(eye, eye_r + 3.0, Color(OUTLINE, 0.9))
+	draw_circle(eye, eye_r + 9.0 + (6.0 if state == S.WINDUP else 0.0), Color(eye_col, 0.16))
+	draw_circle(eye, eye_r + 3.5, Color(eye_col, 0.35))
 	draw_circle(eye, eye_r, eye_col)
+	draw_circle(eye, eye_r * 0.45, Color(1, 1, 0.92, 0.9))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -821,7 +834,31 @@ func _ink_poly(pts: PackedVector2Array, fill: Color, w := 3.5) -> void:
 	var out := Geometry2D.offset_polygon(pts, w)
 	if not out.is_empty():
 		draw_colored_polygon(out[0], OUTLINE)
-	draw_colored_polygon(pts, fill)
+	# form lighting: lit from above, sinking into shadow and grime toward the underside
+	var top := INF
+	var bottom := -INF
+	for q in pts:
+		top = minf(top, q.y)
+		bottom = maxf(bottom, q.y)
+	var span := maxf(bottom - top, 1.0)
+	var cols := PackedColorArray()
+	var base := _grim(fill, 0.22) if fill.a > 0.99 else fill
+	for q in pts:
+		var t := (q.y - top) / span
+		cols.append(base.lightened(0.1 * (1.0 - t)).lerp(Color(GRIME, base.a), 0.5 * t * t))
+	draw_polygon(pts, cols)
+	# hairline cracks and an ink stain, fixed per body part so they never crawl
+	if span > 10.0 and pts.size() >= 3:
+		var cx := Vector2.ZERO
+		for q in pts:
+			cx += q
+		cx /= float(pts.size())
+		var h := fposmod(sin(pts[0].x * 3.1 + pts[1].y * 7.7 + float(kind.length())) * 4375.85, 1.0)
+		var a := pts[int(h * pts.size()) % pts.size()]
+		var mid := a.lerp(cx, 0.45) + Vector2(4.0 * (h - 0.5), 3.0)
+		draw_polyline(PackedVector2Array([a.lerp(cx, 0.08), mid, mid.lerp(cx, 0.4) + Vector2(-3.0, 2.0)]), Color(GRIME, 0.75 * base.a), 1.3, true)
+		if h > 0.55:
+			draw_circle(cx + Vector2((h - 0.75) * 14.0, span * 0.2), span * 0.12, Color(GRIME, 0.35 * base.a))
 
 
 ## Two or four little legs of bent wire under a body, stepping in turn.
@@ -830,10 +867,14 @@ func _wire_legs(xs: Array, f: float, top: float, fast: bool) -> void:
 	for i in range(xs.size()):
 		var x := float(xs[i]) * f
 		var ph := gait + i * PI
-		var foot := Vector2(x + sin(ph) * 6.0 * f, 28.0 - maxf(0.0, cos(ph)) * 5.0)
-		var knee := Vector2(x + 5.0 * f, (top + foot.y) * 0.5)
-		draw_polyline(PackedVector2Array([Vector2(x, top), knee, foot, foot + Vector2(5.0 * f, 0)]), OUTLINE, 5.0, true)
-		draw_polyline(PackedVector2Array([Vector2(x, top), knee, foot, foot + Vector2(5.0 * f, 0)]), STEEL, 2.5, true)
+		var foot := Vector2(x + sin(ph) * 7.0 * f, 28.0 - maxf(0.0, cos(ph)) * 6.0)
+		# jointed like an insect's: the knee rises above the body, the shin ends in a hooked claw
+		var knee := Vector2(x + (x * 0.25 + 9.0 * f), top - 8.0 - maxf(0.0, cos(ph)) * 3.0)
+		var claw := foot + Vector2(-4.0 * f, -5.0)
+		var leg := PackedVector2Array([Vector2(x, top), knee, foot, claw])
+		draw_polyline(leg, OUTLINE, 5.5, true)
+		draw_polyline(PackedVector2Array([Vector2(x, top), knee, foot]), STEEL_DK.darkened(0.35), 2.4, true)
+		draw_line(knee, knee.lerp(foot, 0.35), Color(STEEL, 0.5), 1.0, true)   # a glint on the shin
 
 
 func _draw_stationery(body: String, f: float, c: Color, dk: Color, lt: Color) -> Vector2:

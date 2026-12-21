@@ -18,6 +18,7 @@ var solids: Array[Rect2] = []
 var shafts: Array[Rect2] = []   ## passages beyond ceiling and floor openings
 var wall: Texture2D
 var edge: Texture2D
+var roots: HangingRoots
 var _shade_rect := Rect2()
 var _shade: ImageTexture
 const SHADE_CELL := 8.0   ## size of one cell of the depth map
@@ -26,6 +27,7 @@ const SHADE_CELL := 8.0   ## size of one cell of the depth map
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	show_behind_parent = true
+
 
 
 ## Smooth wobble that depends only on the world position along a face, so two pieces of the same
@@ -220,9 +222,6 @@ func _draw_faces(s: Dictionary) -> void:
 		draw_polyline(lip, Color(1.0, 0.95, 0.8, 0.22), 6.0, true)
 		if edge != null:
 			_edge_strip(top)
-	# ceilings: roots, ink drips and hanging threads of paper
-	for p in open["bottom"]:
-		_drips(r.end.y, p as Vector2)
 	# open sides: a cool rim of reflected light
 	for side in ["left", "right"]:
 		for p in open[side]:
@@ -337,35 +336,24 @@ func _edge_strip(top: PackedVector2Array) -> void:
 		draw_colored_polygon(quad, Color.WHITE, uv, edge)
 
 
-## Ceiling growth: hanging roots and threads of ink that sway as they fall, never straight teeth,
-## so an underside never reads as spikes. Placed by world position so it never repeats in step with
-## the wall texture.
-func _drips(y: float, part: Vector2) -> void:
-	var x := part.x + 18.0
-	while x < part.y - 18.0:
-		var h := fposmod(sin(x * 12.9898) * 43758.5453, 1.0)
-		var h2 := fposmod(sin(x * 78.233) * 12345.678, 1.0)
-		if h > 0.22:
-			var length := 14.0 + h * 58.0
-			var w := 2.5 + h2 * 3.5
-			var sway := (h2 - 0.5) * 22.0
-			var left := PackedVector2Array()
-			var right := PackedVector2Array()
-			for i in range(9):
-				var t := float(i) / 8.0
-				var c := Vector2(x + sway * t * t, y - 2.0 + length * t)
-				var half := w * (1.0 - t) + 0.6
-				left.append(c + Vector2(-half, 0))
-				right.append(c + Vector2(half, 0))
-			right.reverse()
-			left.append_array(right)
-			draw_colored_polygon(left, INK)
-			if h2 > 0.7:   # a short side root
-				var base := Vector2(x + sway * 0.16, y + length * 0.4)
-				draw_polyline(PackedVector2Array([base, base + Vector2(signf(sway + 0.1) * 9.0, 8.0), base + Vector2(signf(sway + 0.1) * 12.0, 18.0)]), INK, 2.0, true)
-			if h > 0.86:   # a bead of ink about to fall
-				draw_circle(Vector2(x + sway, y + length + 6.0), 3.0, Color(INK, 0.9))
-		x += 22.0 + h * 46.0
+## Ceiling growth: hanging roots and threads of ink, placed by world position so they never repeat
+## in step with the wall texture. They live in HangingRoots, which sways them and lets the hero and
+## his sword push them about; the rock itself is still drawn only once.
+func grow_roots() -> void:
+	if roots != null:
+		return
+	roots = HangingRoots.new()
+	for r in solids:
+		for part in _open_parts(r, "bottom"):
+			var p := part as Vector2
+			var x := p.x + 18.0
+			while x < p.y - 18.0:
+				var h := fposmod(sin(x * 12.9898) * 43758.5453, 1.0)
+				var h2 := fposmod(sin(x * 78.233) * 12345.678, 1.0)
+				if h > 0.22:
+					roots.add_root(Vector2(x, r.end.y), h, h2)
+				x += 22.0 + h * 46.0
+	add_child(roots)
 
 
 ## The passage through a ceiling or floor opening: the same stone, set back and in shadow, with a
