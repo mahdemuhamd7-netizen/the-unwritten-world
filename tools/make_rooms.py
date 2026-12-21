@@ -509,10 +509,23 @@ REGION_LIST = [
     ("calligraphy", "calligraphy", "حديقة الخط", ["reed_stalker", "dot_spitter", "knot_serpent"]),
     ("theatre", "theatre", "مسرح الحكايات", ["puppet_player", "shadow_double", "curtain_bat"]),
     ("draft", "draft", "المسودة الأولى", ["scribble", "eraser_crumb", "sketch_bird"]),
+    ("quarry", "quarry", "مقالع الممحاة", ["eraser_crawler", "pencil_digger", "eraser_dust"]),
+    ("steppe", "steppe", "سهوب المسطرة", ["ruler_soldier", "set_square", "drafting_pen"]),
+    ("stapler", "stapler", "قلعة الدبّاسة", ["stapler_soldier", "staple_cannon", "pin_bomb"]),
+    ("sharpener", "sharpener", "طواحين المبراة", ["spinning_sharpener", "sharp_pencil", "flying_shaving"]),
+    ("folded", "folded", "الأراضي المطويّة", ["paper_frog", "folded_fox", "paper_crane"]),
+    ("pinboard", "pinboard", "أطلس الدبابيس", ["pin_soldier", "file_clip", "sticky_note"]),
+    ("postal", "postal", "دهاليز البريد", ["biting_envelope", "rolling_parcel", "flying_stamp"]),
+    ("glacier", "glacier", "مثلجة المصحّح", ["corrector_bottle", "correction_tape", "whiteout_flake"]),
+    ("highlighter", "highlighter", "كهوف القلم المضيء", ["blackout_marker", "biting_cap", "glow_firefly"]),
+    ("observatory", "observatory", "مرصد البركار", ["compass_walker", "telescope_guard", "thorn_star"]),
+    ("scissors", "scissors", "وادي المقص", ["walking_scissors", "tape_roll", "paper_clipping"]),
+    ("typewriter", "typewriter", "هضاب الآلة الكاتبة", ["type_hammer", "biting_key", "ribbon_coil"]),
 ]
 REGION_INFO = {slug: (key, name, kinds) for slug, key, name, kinds in REGION_LIST}
 FLYERS = {"seed_moth", "vane_bird", "cinder_note", "prism_mote", "dagger_bat", "kite_scribe", "ink_eel", "pendulum_bob",
-          "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird"}
+          "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird",
+          "eraser_dust", "drafting_pen", "pin_bomb", "flying_shaving", "paper_crane", "sticky_note", "flying_stamp", "whiteout_flake", "glow_firefly", "thorn_star", "paper_clipping", "ribbon_coil"}
 
 def make_area(slug, n, kind, rng, west):
     key, name, kinds = REGION_INFO[slug]
@@ -597,14 +610,26 @@ def branch(hub_id, slug, west, end_hub=False):
 h = branch(ash_hub, "garden", True, end_hub=True)      # west, above the Press and the Archive
 h = branch(h, "wind", True, end_hub=True)               # further west and higher
 h = branch(h, "bindery", False, end_hub=True)           # back east, higher still
-branch(h, "footnote", False)
+h = branch(h, "footnote", False, end_hub=True)
+h = branch(h, "stapler", False, end_hub=True)           # regions added from the world bible (21 Dec)
+h = branch(h, "sharpener", False, end_hub=True)
+h = branch(h, "typewriter", True, end_hub=True)
+branch(h, "scissors", True)
 h = branch(seal_hub, "tower", False, end_hub=True)      # east above the Seal Vaults
 h = branch(h, "glass", False, end_hub=True)
 h = branch(h, "edge", True, end_hub=True)               # turns back west
-branch(h, "gutter", False)
+h = branch(h, "gutter", False, end_hub=True)
+h = branch(h, "glacier", False, end_hub=True)
+h = branch(h, "highlighter", False, end_hub=True)
+h = branch(h, "postal", True, end_hub=True)
+branch(h, "pinboard", True)
 h = branch(conc_hub, "sea", False, end_hub=True)        # east above the Concordance
 h = branch(h, "calligraphy", False, end_hub=True)
-branch(h, "desk", True)
+h = branch(h, "desk", True, end_hub=True)
+h = branch(h, "folded", False, end_hub=True)
+h = branch(h, "observatory", False, end_hub=True)
+h = branch(h, "quarry", False, end_hub=True)
+branch(h, "steppe", True)
 
 # check every opening lines up with its partner, tile for tile
 def world_tiles(room, l):

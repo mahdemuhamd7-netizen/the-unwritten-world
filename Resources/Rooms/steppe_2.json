@@ -1,0 +1,136 @@
+{
+ "id": "steppe_2",
+ "order": 276,
+ "title": "سهوب المسطرة 2",
+ "region": "steppe",
+ "size": [
+  34,
+  14
+ ],
+ "spawn": [
+  2,
+  11
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   34,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   8
+  ],
+  [
+   0,
+   11,
+   1,
+   3
+  ],
+  [
+   33,
+   0,
+   1,
+   8
+  ],
+  [
+   33,
+   11,
+   1,
+   3
+  ],
+  [
+   0,
+   11,
+   34,
+   3
+  ],
+  [
+   5,
+   9,
+   3,
+   2
+  ],
+  [
+   10,
+   7,
+   3,
+   1
+  ],
+  [
+   15,
+   5,
+   4,
+   1
+  ],
+  [
+   22,
+   7,
+   3,
+   1
+  ],
+  [
+   27,
+   9,
+   3,
+   2
+  ]
+ ],
+ "seams": [],
+ "links": [
+  {
+   "side": "right",
+   "at": 8,
+   "len": 3,
+   "to": "steppe_1"
+  },
+  {
+   "side": "left",
+   "at": 8,
+   "len": 3,
+   "to": "steppe_3",
+   "sealed": false
+  }
+ ],
+ "enemies": [
+  {
+   "type": "ruler_soldier",
+   "x": 13,
+   "y": 11
+  },
+  {
+   "type": "ruler_soldier",
+   "x": 25,
+   "y": 11
+  },
+  {
+   "type": "drafting_pen",
+   "x": 19,
+   "y": 3
+  },
+  {
+   "type": "drafting_pen",
+   "x": 8,
+   "y": 4
+  }
+ ],
+ "pickups": [
+  {
+   "id": "shard_steppe_2",
+   "type": "heart_shard",
+   "x": 16,
+   "y": 5
+  }
+ ],
+ "world_pos": [
+  2711,
+  -474
+ ]
+}

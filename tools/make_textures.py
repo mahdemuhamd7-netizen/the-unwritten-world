@@ -313,6 +313,18 @@ WALLS = {
     "LeadPress":        lambda: plates(58, "5a5458", "b07a4a", rows=2, cols=3, sheen=0.15),
     "DrownedArchive":   lambda: painted_rock(59, "3a5a64", "0c1e24", "8ac0c4", moss="1e4a4a", motif="pages"),
     "CityOfMargins":    lambda: painted_rock(60, "4a3c6e", "140e26", "a896dc"),
+    "EraserQuarries": lambda: painted_rock(61, "c88a98", "4a2430", "ffd0dc", cells=30),
+    "RulerSteppe": lambda: planks(62, "a8844a", "3a2a14"),
+    "StaplerFortress": lambda: plates(63, "4a5058", "a8b0c0", sheen=0.25),
+    "SharpenerMills": lambda: planks(64, "8a5a2a", "2a1608"),
+    "FoldedLands": lambda: paper(65, "c8b89a"),
+    "PinboardAtlas": lambda: painted_rock(66, "a07848", "3a2410", "e8c898", cells=40),
+    "PostalTubes": lambda: plates(67, "3a6a4a", "a0d8b0", sheen=0.2),
+    "WhiteoutGlacier": lambda: painted_rock(68, "d8e0ea", "7a8a9e", "ffffff", cells=20),
+    "HighlighterCaves": lambda: painted_rock(69, "1e1e2a", "06060a", "5aff9a", cells=30),
+    "CompassObservatory": lambda: painted_rock(70, "2a2e4a", "0a0c1a", "8a90c8", cells=22, motif="veins"),
+    "ScissorsCanyon": lambda: paper(71, "a88878", ink="3a1010"),
+    "TypewriterHighlands": lambda: plates(72, "2a2a2e", "8a8478", sheen=0.3),
 }
 
 
