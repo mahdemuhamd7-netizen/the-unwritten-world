@@ -1,6 +1,6 @@
 {
  "id": "postal_shaft",
- "order": 248,
+ "order": 247,
  "title": "postal_shaft",
  "hint": "",
  "size": [
@@ -220,7 +220,7 @@
   }
  ],
  "world_pos": [
-  2209,
+  2139,
   -457
  ]
 }

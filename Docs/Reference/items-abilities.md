@@ -25,6 +25,7 @@ button is hidden and the map can't open.
 | Margin moth | 3 | 0.5 | patrols, eats links, curls and rolls; flipped = takes double | turned over, open for 1.6 s |
 | Page wisp | 2 | 0.5 | hovers, swoops within 7 tiles, recoils after a touch | flung away, stunned 1.4 s |
 | Blind Calligrapher (boss) | 30 | — | three phases, follows footsteps, weak point on the head | — |
+| Region bosses (31) | 26–60 | 1 a blow | three phases (60%, 28%); eight blows stagger; data in Scripts/Bosses/BossCatalog.gd | hero 5 hearts |
 
 ## Balance rules
 - A new ability must open at least one old locked route (backtracking) and one new route.

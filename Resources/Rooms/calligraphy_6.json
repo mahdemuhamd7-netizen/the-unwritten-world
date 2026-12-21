@@ -95,7 +95,8 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "calligraphy_7"
+   "to": "calligraphy_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -129,7 +130,7 @@
   }
  ],
  "world_pos": [
-  2152,
+  2091,
   -159
  ]
 }

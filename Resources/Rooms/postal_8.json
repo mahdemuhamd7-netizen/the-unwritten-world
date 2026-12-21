@@ -112,7 +112,7 @@
  ],
  "enemies": [
   {
-   "type": "biting_envelope",
+   "type": "rolling_parcel",
    "x": 31,
    "y": 11
   },
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  1927,
+  1866,
   -459
  ]
 }

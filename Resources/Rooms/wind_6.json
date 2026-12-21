@@ -1,6 +1,6 @@
 {
  "id": "wind_6",
- "order": 24,
+ "order": 23,
  "title": "صومعة الريح 6",
  "region": "wind",
  "size": [
@@ -95,7 +95,8 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "wind_7"
+   "to": "wind_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -119,7 +120,7 @@
   }
  ],
  "world_pos": [
-  394,
+  378,
   -124
  ]
 }

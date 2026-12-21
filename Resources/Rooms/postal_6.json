@@ -104,7 +104,8 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "postal_7"
+   "to": "postal_7",
+   "wall": true
   }
  ],
  "spikes": [
@@ -140,7 +141,7 @@
   }
  ],
  "world_pos": [
-  1995,
+  1925,
   -457
  ]
 }

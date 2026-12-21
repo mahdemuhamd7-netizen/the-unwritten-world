@@ -1,6 +1,6 @@
 {
  "id": "postal_5",
- "order": 218,
+ "order": 217,
  "title": "دهاليز البريد 5",
  "region": "postal",
  "size": [
@@ -119,7 +119,7 @@
   }
  ],
  "world_pos": [
-  2025,
+  1955,
   -459
  ]
 }

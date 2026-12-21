@@ -1,6 +1,6 @@
 {
  "id": "postal_4",
- "order": 224,
+ "order": 223,
  "title": "دهاليز البريد 4",
  "region": "postal",
  "size": [
@@ -201,7 +201,7 @@
   }
  ],
  "world_pos": [
-  2055,
+  1985,
   -458
  ]
 }

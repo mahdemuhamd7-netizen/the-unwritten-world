@@ -112,7 +112,7 @@
  ],
  "enemies": [
   {
-   "type": "rain_drop",
+   "type": "spill_leech",
    "x": 31,
    "y": 11
   },
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  1665,
+  1613,
   -271
  ]
 }

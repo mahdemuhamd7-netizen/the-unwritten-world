@@ -112,18 +112,18 @@
  ],
  "enemies": [
   {
-   "type": "blot_spitter",
+   "type": "stray_stroke",
    "x": 31,
    "y": 11
   },
   {
-   "type": "stray_stroke",
+   "type": "wax_drip",
    "x": 26,
    "y": 4
   }
  ],
  "world_pos": [
-  1960,
+  1899,
   -215
  ]
 }

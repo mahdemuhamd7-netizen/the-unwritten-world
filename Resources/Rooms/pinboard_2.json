@@ -1,6 +1,6 @@
 {
  "id": "pinboard_2",
- "order": 191,
+ "order": 190,
  "title": "أطلس الدبابيس 2",
  "region": "pinboard",
  "size": [
@@ -119,7 +119,7 @@
   }
  ],
  "world_pos": [
-  1889,
+  1828,
   -515
  ]
 }

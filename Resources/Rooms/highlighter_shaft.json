@@ -1,6 +1,6 @@
 {
  "id": "highlighter_shaft",
- "order": 199,
+ "order": 198,
  "title": "highlighter_shaft",
  "hint": "",
  "size": [
@@ -220,7 +220,7 @@
   }
  ],
  "world_pos": [
-  1939,
+  1878,
   -391
  ]
 }

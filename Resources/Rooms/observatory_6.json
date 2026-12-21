@@ -113,7 +113,8 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "observatory_7"
+   "to": "observatory_7",
+   "wall": true
   }
  ],
  "spikes": [
@@ -150,7 +151,7 @@
   }
  ],
  "world_pos": [
-  2424,
+  2354,
   -347
  ]
 }

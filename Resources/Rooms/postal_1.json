@@ -1,6 +1,6 @@
 {
  "id": "postal_1",
- "order": 243,
+ "order": 242,
  "title": "دهاليز البريد 1",
  "region": "postal",
  "size": [
@@ -110,7 +110,7 @@
   }
  ],
  "world_pos": [
-  2183,
+  2113,
   -462
  ]
 }

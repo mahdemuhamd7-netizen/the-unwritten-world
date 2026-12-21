@@ -71,6 +71,7 @@ func _ready() -> void:
 	EventBus.message.connect(show_message)
 	EventBus.link_rejected.connect(_on_rejected)
 	EventBus.item_collected.connect(_on_item)
+	EventBus.boss_met.connect(show_boss_name)
 
 
 ## Item banner: the icon, the name and one line about what it does, centre screen for 3 seconds.
@@ -130,6 +131,11 @@ func _on_item(kind: String, title: String, text: String) -> void:
 	out.tween_callback(panel.queue_free)
 
 
+func show_boss_name(text: String) -> void:
+	boss_name = text
+	boss_name_left = HudDraw.CARD_TIME
+
+
 func _on_health(c: int, m: int) -> void:
 	if c < health:
 		hurt_shake = 0.35
@@ -161,9 +167,8 @@ func setup(data: Dictionary, player: PlayerController, p_touch: TouchControls) -
 	health_max = int(player.health.maximum * 2.0)
 	ink_used = SeamManager.player_ink_used()
 	ink_max = SeamManager.ink_total()
-	if data.has("boss"):
-		boss_name = Lang.t("boss_calligrapher")
-		boss_name_left = HudDraw.CARD_TIME
+	if data.has("boss") and data["boss"]["type"] == "blind_calligrapher":
+		show_boss_name(Lang.t("boss_calligrapher"))
 	_on_kind(SeamManager.current_kind)
 
 

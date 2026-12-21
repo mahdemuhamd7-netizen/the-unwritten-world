@@ -14,6 +14,7 @@ var link_layer: LinkLayer
 var dark_overlay: Polygon2D
 var architecture: Architecture
 var boss: BossController
+var grand: GrandBoss      ## the boss of any other region, gone once he has been beaten
 var walls: Array[BreakWall] = []   ## stone across a passage (breakable, or solid for now)
 
 
@@ -534,6 +535,13 @@ func _goal(rect: Rect2) -> void:
 
 
 func _boss(spec: Dictionary) -> void:
+	var who := String(spec["type"])
+	if who != "blind_calligrapher":
+		if not GameState.bosses_defeated.has("boss_" + who):
+			grand = GrandBoss.new()
+			grand.setup(who, self)
+			add_child(grand)
+		return
 	var arena := BossArenaController.new()
 	arena.room = self
 	arena.inkwell_rect = _rect(spec["inkwell"])

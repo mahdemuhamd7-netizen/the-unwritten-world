@@ -112,7 +112,7 @@
  ],
  "enemies": [
   {
-   "type": "date_wheel",
+   "type": "tick_beetle",
    "x": 20,
    "y": 11
   },
@@ -131,7 +131,7 @@
   }
  ],
  "world_pos": [
-  1406,
+  1363,
   -22
  ]
 }

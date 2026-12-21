@@ -95,7 +95,8 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "scissors_7"
+   "to": "scissors_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -119,7 +120,7 @@
   }
  ],
  "world_pos": [
-  926,
+  892,
   -495
  ]
 }

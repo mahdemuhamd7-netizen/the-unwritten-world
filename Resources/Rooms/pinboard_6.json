@@ -1,6 +1,6 @@
 {
  "id": "pinboard_6",
- "order": 175,
+ "order": 174,
  "title": "أطلس الدبابيس 6",
  "region": "pinboard",
  "size": [
@@ -104,7 +104,8 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "pinboard_7"
+   "to": "pinboard_7",
+   "wall": true
   }
  ],
  "spikes": [
@@ -140,7 +141,7 @@
   }
  ],
  "world_pos": [
-  1737,
+  1676,
   -513
  ]
 }

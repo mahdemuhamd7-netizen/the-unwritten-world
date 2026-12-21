@@ -100,7 +100,7 @@
  ],
  "enemies": [
   {
-   "type": "tape_roll",
+   "type": "walking_scissors",
    "x": 20,
    "y": 11
   },
@@ -119,7 +119,7 @@
   }
  ],
  "world_pos": [
-  860,
+  835,
   -495
  ]
 }

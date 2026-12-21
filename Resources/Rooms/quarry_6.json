@@ -104,7 +104,8 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "quarry_7"
+   "to": "quarry_7",
+   "wall": true
   }
  ],
  "spikes": [
@@ -140,7 +141,7 @@
   }
  ],
  "world_pos": [
-  2691,
+  2612,
   -411
  ]
 }

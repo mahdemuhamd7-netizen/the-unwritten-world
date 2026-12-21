@@ -1,6 +1,6 @@
 {
  "id": "clock_6",
- "order": 121,
+ "order": 122,
  "title": "التقويم المسنّن 6",
  "region": "clock",
  "size": [
@@ -95,7 +95,8 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "clock_7"
+   "to": "clock_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -129,7 +130,7 @@
   }
  ],
  "world_pos": [
-  1340,
+  1306,
   -22
  ]
 }

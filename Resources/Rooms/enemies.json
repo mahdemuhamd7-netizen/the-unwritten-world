@@ -156,7 +156,8 @@
    "side": "right",
    "at": 5,
    "len": 3,
-   "to": "boss_calligrapher"
+   "to": "boss_calligrapher",
+   "wall": true
   },
   {
    "side": "top",

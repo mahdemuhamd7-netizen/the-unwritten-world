@@ -112,7 +112,7 @@
  ],
  "enemies": [
   {
-   "type": "dot_spitter",
+   "type": "reed_stalker",
    "x": 31,
    "y": 11
   },
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  2218,
+  2148,
   -159
  ]
 }

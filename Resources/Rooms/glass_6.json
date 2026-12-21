@@ -95,7 +95,8 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "glass_7"
+   "to": "glass_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -119,7 +120,7 @@
   }
  ],
  "world_pos": [
-  1600,
+  1557,
   -144
  ]
 }

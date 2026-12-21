@@ -92,7 +92,8 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "steppe_7"
+   "to": "steppe_7",
+   "wall": true
   }
  ],
  "anchors": [
@@ -131,7 +132,7 @@
   }
  ],
  "world_pos": [
-  2559,
+  2471,
   -472
  ]
 }

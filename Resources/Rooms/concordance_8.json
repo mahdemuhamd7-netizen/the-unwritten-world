@@ -124,7 +124,7 @@
  ],
  "enemies": [
   {
-   "type": "index_hound",
+   "type": "dust_reader",
    "x": 31,
    "y": 11
   },
@@ -135,7 +135,7 @@
   }
  ],
  "world_pos": [
-  1686,
+  1634,
   -27
  ]
 }

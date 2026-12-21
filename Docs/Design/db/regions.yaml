@@ -422,16 +422,113 @@
   source: [Docs/Reference/world.md]
 
 # Requested slots: the owner asked for 32 regions (Dec 20), each bigger than the last, each with
-# its own story, concept and traversal system. Design them with templates/region-brief.md.
-- {id: region_21, kind: region, order: 21, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_21, status: requested, summary: Empty slot.}
-- {id: region_22, kind: region, order: 22, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_22, status: requested, summary: Empty slot.}
-- {id: region_23, kind: region, order: 23, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_23, status: requested, summary: Empty slot.}
-- {id: region_24, kind: region, order: 24, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_24, status: requested, summary: Empty slot.}
-- {id: region_25, kind: region, order: 25, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_25, status: requested, summary: Empty slot.}
-- {id: region_26, kind: region, order: 26, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_26, status: requested, summary: Empty slot.}
-- {id: region_27, kind: region, order: 27, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_27, status: requested, summary: Empty slot.}
-- {id: region_28, kind: region, order: 28, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_28, status: requested, summary: Empty slot.}
-- {id: region_29, kind: region, order: 29, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_29, status: requested, summary: Empty slot.}
-- {id: region_30, kind: region, order: 30, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_30, status: requested, summary: Empty slot.}
-- {id: region_31, kind: region, order: 31, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_31, status: requested, summary: Empty slot.}
-- {id: region_32, kind: region, order: 32, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_32, status: requested, summary: Empty slot.}
+# its own story, concept and traversal system. Built as skeletons on Dec 21 (rooms, look, creatures,
+# music, boss); their story and traversal are still open: templates/region-brief.md.
+- id: quarry
+  kind: region
+  order: 21
+  name: {en: "Eraser Quarries", ar: "مقالع الممحاة"}
+  region: quarry
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: quarry_lord
+  source: [tools/make_rooms.py]
+- id: steppe
+  kind: region
+  order: 22
+  name: {en: "Ruler Steppe", ar: "سهوب المسطرة"}
+  region: steppe
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: straight_marshal
+  source: [tools/make_rooms.py]
+- id: stapler
+  kind: region
+  order: 23
+  name: {en: "Stapler Fortress", ar: "قلعة الدبّاسة"}
+  region: stapler
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: iron_jaw
+  source: [tools/make_rooms.py]
+- id: sharpener
+  kind: region
+  order: 24
+  name: {en: "Sharpener Mills", ar: "طواحين المبراة"}
+  region: sharpener
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: grinder
+  source: [tools/make_rooms.py]
+- id: folded
+  kind: region
+  order: 25
+  name: {en: "Folded Lands", ar: "الأراضي المطويّة"}
+  region: folded
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: thousand_folds
+  source: [tools/make_rooms.py]
+- id: pinboard
+  kind: region
+  order: 26
+  name: {en: "Pinboard Atlas", ar: "أطلس الدبابيس"}
+  region: pinboard
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: pinned_atlas
+  source: [tools/make_rooms.py]
+- id: postal
+  kind: region
+  order: 27
+  name: {en: "Postal Tubes", ar: "دهاليز البريد"}
+  region: postal
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: dead_letter
+  source: [tools/make_rooms.py]
+- id: glacier
+  kind: region
+  order: 28
+  name: {en: "Whiteout Glacier", ar: "مثلجة المصحّح"}
+  region: glacier
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: white_silence
+  source: [tools/make_rooms.py]
+- id: highlighter
+  kind: region
+  order: 29
+  name: {en: "Highlighter Caves", ar: "كهوف القلم المضيء"}
+  region: highlighter
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: last_highlight
+  source: [tools/make_rooms.py]
+- id: observatory
+  kind: region
+  order: 30
+  name: {en: "Compass Observatory", ar: "مرصد البركار"}
+  region: observatory
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: circle_end
+  source: [tools/make_rooms.py]
+- id: scissors
+  kind: region
+  order: 31
+  name: {en: "Scissors Canyon", ar: "وادي المقص"}
+  region: scissors
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: severer
+  source: [tools/make_rooms.py]
+- id: typewriter
+  kind: region
+  order: 32
+  name: {en: "Typewriter Highlands", ar: "هضاب الآلة الكاتبة"}
+  region: typewriter
+  status: skeleton
+  summary: Built as a skeleton (8 rooms, own look, creatures, music and boss); story not written yet.
+  boss: iron_typist
+  source: [tools/make_rooms.py]

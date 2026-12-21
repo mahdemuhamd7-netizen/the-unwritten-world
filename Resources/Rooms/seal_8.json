@@ -124,7 +124,7 @@
  ],
  "enemies": [
   {
-   "type": "seal_drop",
+   "type": "wax_golem",
    "x": 31,
    "y": 11
   },
@@ -135,7 +135,7 @@
   }
  ],
  "world_pos": [
-  1130,
+  1096,
   -17
  ]
 }

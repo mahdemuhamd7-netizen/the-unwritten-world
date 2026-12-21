@@ -95,7 +95,8 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "tower_7"
+   "to": "tower_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -119,7 +120,7 @@
   }
  ],
  "world_pos": [
-  1331,
+  1297,
   -78
  ]
 }

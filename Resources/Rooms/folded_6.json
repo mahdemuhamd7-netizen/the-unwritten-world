@@ -92,7 +92,8 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "folded_7"
+   "to": "folded_7",
+   "wall": true
   }
  ],
  "anchors": [
@@ -131,7 +132,7 @@
   }
  ],
  "world_pos": [
-  2163,
+  2102,
   -279
  ]
 }

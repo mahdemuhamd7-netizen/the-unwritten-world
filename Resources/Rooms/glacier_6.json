@@ -92,7 +92,8 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "glacier_7"
+   "to": "glacier_7",
+   "wall": true
   }
  ],
  "anchors": [
@@ -131,7 +132,7 @@
   }
  ],
  "world_pos": [
-  1868,
+  1816,
   -335
  ]
 }

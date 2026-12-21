@@ -79,7 +79,10 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 		return
 	current_id = room_id
 	GameState.current_room_id = room_id
-	if not data.has("boss"):   # the boss switches to his own music
+	var waiting: bool = data.has("boss") and not GameState.bosses_defeated.has("boss_" + String(data["boss"]["type"]))
+	if waiting and data["boss"]["type"] != "blind_calligrapher":
+		AudioManager.stop_music(1.2)   # silence before he is met
+	elif not waiting or not data.has("boss"):   # a boss brings his own music
 		var theme: String = RegionLook.MUSIC.get(String(data.get("region", "city")), "city_of_margins")
 		AudioManager.play_music(theme, true)
 	room = Room.new()
@@ -231,8 +234,9 @@ func _on_player_died() -> void:
 
 func _on_boss_defeated(_boss_id: String) -> void:
 	GameState.add_coins(40)
+	var arena := current_id   # he may have walked on before the timer ends
 	await get_tree().create_timer(2.5, true, false, true).timeout
-	_on_room_completed(current_id)
+	_on_room_completed(arena)
 
 
 func _on_room_completed(room_id: String) -> void:

@@ -1,6 +1,6 @@
 {
  "id": "highlighter_8",
- "order": 245,
+ "order": 244,
  "title": "كهوف القلم المضيء 8",
  "region": "highlighter",
  "size": [
@@ -112,7 +112,7 @@
  ],
  "enemies": [
   {
-   "type": "biting_cap",
+   "type": "blackout_marker",
    "x": 31,
    "y": 11
   },
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  2191,
+  2121,
   -403
  ]
 }

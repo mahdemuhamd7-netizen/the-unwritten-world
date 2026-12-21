@@ -1,6 +1,6 @@
 {
  "id": "sea_6",
- "order": 190,
+ "order": 191,
  "title": "بحر الطِّرس 6",
  "region": "sea",
  "size": [
@@ -95,7 +95,8 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "sea_7"
+   "to": "sea_7",
+   "wall": true
   }
  ],
  "enemies": [
@@ -129,7 +130,7 @@
   }
  ],
  "world_pos": [
-  1883,
+  1831,
   -93
  ]
 }

@@ -20,6 +20,7 @@ signal room_completed(room_id: String)
 signal enemies_cleared
 
 signal boss_phase_changed(phase: int)
+signal boss_met(boss_name: String)     ## his entrance is over: the HUD shows his name once
 signal boss_defeated(boss_id: String)
 
 signal message(text: String, seconds: float)

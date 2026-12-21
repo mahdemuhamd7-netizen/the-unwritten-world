@@ -1,6 +1,6 @@
 {
  "id": "typewriter_4",
- "order": 114,
+ "order": 113,
  "title": "هضاب الآلة الكاتبة 4",
  "region": "typewriter",
  "size": [
@@ -201,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1254,
+  1211,
   -433
  ]
 }

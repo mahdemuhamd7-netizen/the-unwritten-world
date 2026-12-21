@@ -92,7 +92,8 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "footnote_7"
+   "to": "footnote_7",
+   "wall": true
   }
  ],
  "anchors": [
@@ -131,7 +132,7 @@
   }
  ],
  "world_pos": [
-  796,
+  780,
   -249
  ]
 }

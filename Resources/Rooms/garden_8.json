@@ -112,7 +112,7 @@
  ],
  "enemies": [
   {
-   "type": "bloom_spitter",
+   "type": "thorn_crawler",
    "x": 31,
    "y": 11
   },
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  584,
+  568,
   -68
  ]
 }

@@ -104,7 +104,8 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "typewriter_7"
+   "to": "typewriter_7",
+   "wall": true
   }
  ],
  "spikes": [
@@ -140,7 +141,7 @@
   }
  ],
  "world_pos": [
-  1190,
+  1147,
   -437
  ]
 }

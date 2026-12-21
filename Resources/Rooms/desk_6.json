@@ -1,6 +1,6 @@
 {
  "id": "desk_6",
- "order": 219,
+ "order": 218,
  "title": "مكتب الكاتب 6",
  "region": "desk",
  "size": [
@@ -113,7 +113,8 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "desk_7"
+   "to": "desk_7",
+   "wall": true
   }
  ],
  "spikes": [
@@ -150,7 +151,7 @@
   }
  ],
  "world_pos": [
-  2028,
+  1958,
   -215
  ]
 }

@@ -75,4 +75,5 @@ func _draw() -> void:
 				draw_colored_polygon(PackedVector2Array([p + Vector2(_dir * 17, 0), p + Vector2(-_dir * 13, -9), p + Vector2(-_dir * 7, 1), p + Vector2(-_dir * 13, 6)]), _col)
 			_:
 				var s := sin(_t * 6.0 + i) * 4.0
-				draw_colored_polygon(PackedVector2Array([p + Vector2(_dir * 13, 0), p + Vector2(0, -5), p + Vector2(-_dir * 16, -5 + s), p + Vector2(-_dir * 9, 0), p + Vector2(-_dir * 16, 5 + s), p + Vector2(0, 5)]), _col)
+				draw_colored_polygon(PackedVector2Array([p + Vector2(_dir * 13, 0), p + Vector2(0, -5), p + Vector2(-_dir * 10, 0), p + Vector2(0, 5)]), _col)
+				draw_colored_polygon(PackedVector2Array([p + Vector2(-_dir * 6, 0), p + Vector2(-_dir * 16, -5 + s), p + Vector2(-_dir * 16, 5 + s)]), _col)
