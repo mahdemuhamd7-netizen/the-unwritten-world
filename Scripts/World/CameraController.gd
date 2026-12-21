@@ -7,6 +7,9 @@ var _shake := 0.0
 var _shake_time := 0.0
 var fixed := false
 var fixed_center := Vector2.ZERO
+var focus: Node2D = null   ## a guardian: the view leans toward it and pulls back so both fit
+var focus_weight := 0.4
+var base_zoom := 1.12
 
 
 func _init() -> void:
@@ -38,6 +41,7 @@ func setup_for_room(room_size: Vector2, lock_whole_room: bool) -> void:
 		else:   # a wide arena: fitting all of it made the hero a speck, so follow him at a readable size
 			fixed = false
 			zoom = Vector2(MIN_ARENA_ZOOM, MIN_ARENA_ZOOM)
+			base_zoom = MIN_ARENA_ZOOM
 			_centre_small(room_size, view / MIN_ARENA_ZOOM)
 	else:
 		# never zoom in: a narrow shaft or a low room used to be blown up to fill the screen, which
@@ -47,6 +51,7 @@ func setup_for_room(room_size: Vector2, lock_whole_room: bool) -> void:
 		# room smaller than the closer view is still centred, never blown up to fill the screen
 		fixed = false
 		zoom = Vector2(PLAY_ZOOM, PLAY_ZOOM)
+		base_zoom = PLAY_ZOOM
 		_centre_small(room_size, view / PLAY_ZOOM)
 	reset_smoothing()
 
@@ -72,6 +77,15 @@ func shake(amount: float, seconds: float) -> void:
 func _physics_process(delta: float) -> void:
 	if fixed:
 		global_position = fixed_center
+	elif get_parent() is Node2D:
+		var lean := Vector2.ZERO
+		var z := base_zoom
+		if is_instance_valid(focus):
+			var gap := focus.global_position - (get_parent() as Node2D).global_position
+			lean = Vector2(clampf(gap.x * focus_weight, -760.0, 760.0), clampf(gap.y * focus_weight * 0.5, -260.0, 160.0))
+			z = clampf(base_zoom - absf(gap.x) / 4000.0, minf(0.88, base_zoom), base_zoom)
+		position = position.lerp(lean, minf(1.0, delta * 2.5))
+		zoom = zoom.lerp(Vector2(z, z), minf(1.0, delta * 1.5))
 	if _shake_time > 0.0:
 		_shake_time -= delta
 		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake

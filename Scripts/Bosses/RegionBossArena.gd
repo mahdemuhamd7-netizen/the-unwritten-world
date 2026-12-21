@@ -91,6 +91,8 @@ func _begin(p: PlayerController) -> void:
 	p.velocity.x = 0.0
 	if p.camera != null:
 		p.camera.shake(10.0, 0.6)
+		p.camera.focus = boss   # the view turns to it for the title, then holds both in frame
+		p.camera.focus_weight = 0.75
 	var layer := CanvasLayer.new()
 	layer.layer = 25
 	add_child(layer)
@@ -100,12 +102,17 @@ func _begin(p: PlayerController) -> void:
 	card.accent = RegionBoss.BOSSES[boss_id]["e"]
 	layer.add_child(card)
 	get_tree().create_timer(2.8).timeout.connect(func() -> void:
+		if is_instance_valid(p) and p.camera != null:
+			p.camera.focus_weight = 0.4
 		if is_instance_valid(boss):
 			boss.begin_fight())
 
 
 func _on_defeated() -> void:
 	_ended = true
+	var p := get_tree().get_first_node_in_group("player") as PlayerController
+	if p != null and p.camera != null:
+		p.camera.focus = null
 	if _body != null:
 		_body.queue_free()
 	var reg := String(RegionBoss.BOSSES[boss_id]["region"])

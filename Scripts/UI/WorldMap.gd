@@ -62,7 +62,7 @@ func _draw() -> void:
 	UIStyle.bead(self, Vector2(cart.position.x - 14, cart.get_center().y), 10.0)
 	UIStyle.bead(self, Vector2(cart.end.x + 14, cart.get_center().y), 10.0)
 	draw_string(font, Vector2(cart.position.x, cart.position.y + 50), Lang.t("map_title"), HORIZONTAL_ALIGNMENT_CENTER, cart.size.x, 40, UIStyle.PALE)
-	draw_string(font, Vector2(cart.position.x, cart.end.y + 40), Lang.t("completion") % int(floor(GameState.completion_percent())),
+	draw_string(font, Vector2(cart.position.x, frame.position.y + 52), Lang.t("completion") % int(floor(GameState.completion_percent())),
 		HORIZONTAL_ALIGNMENT_CENTER, cart.size.x, 26, UIStyle.MUTED)
 	for r in RoomData.ROOMS:
 		var rid := String(r["id"])

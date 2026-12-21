@@ -71,6 +71,9 @@ func _ready() -> void:
 	EventBus.reading_changed.connect(_on_reading)
 	EventBus.boss_health_changed.connect(_on_boss_health)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.boss_bar.connect(func(n: String, r: float) -> void:
+		boss_name = n
+		boss_ratio = r)
 	EventBus.message.connect(show_message)
 	EventBus.link_rejected.connect(_on_rejected)
 	EventBus.item_collected.connect(_on_item)

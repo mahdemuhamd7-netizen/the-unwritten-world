@@ -135,6 +135,7 @@ func _ready() -> void:
 
 
 func begin_fight() -> void:
+	EventBus.boss_bar.emit(display_name(), 1.0)
 	state = S.IDLE
 	timer = 0.8
 
@@ -336,6 +337,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	InkFX.splash(get_parent(), position + Vector2(0, -half.y * 0.4), from_pos, 10, Color(spec["c"]).darkened(0.5), 420.0)
 	AudioManager.play("hit", 0.8)
 	var ratio := health.current / health.maximum
+	EventBus.boss_bar.emit(display_name(), maxf(ratio, 0.0))
 	if phase == 1 and ratio <= 0.55 or phase == 2 and ratio <= 0.22:
 		_next_phase()
 	return true
@@ -360,6 +362,7 @@ func _next_phase() -> void:
 
 func _die() -> void:
 	state = S.DEAD
+	EventBus.boss_bar.emit("", -1.0)
 	collision_layer = 0
 	for c in get_children():
 		if c is Hurtbox2D:
