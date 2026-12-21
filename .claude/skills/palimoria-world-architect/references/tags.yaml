@@ -1,0 +1,157 @@
+# Tag vocabulary for Docs/Design/db entries. Used by check_db.py (warns on unknown tags) and
+# find_similar.py (compares designs by these tags). Prefer an existing tag; add one here with a
+# comment when nothing fits. Never add colour or size words: recolouring or resizing is not a new design.
+
+verbs:
+  # movement and traversal
+  - walk_patrol        # walks back and forth
+  - charge             # winds up, rushes in a line
+  - hop                # crouches, leaps at the target
+  - swoop              # flies, dives through
+  - hover              # floats in place
+  - shoot              # fires a projectile
+  - burrow             # hides in a surface, emerges
+  - cling_surface      # walks on walls or ceilings
+  - swing              # swings from an anchor or thread
+  - glide              # slows a fall, drifts
+  - dash               # short fast horizontal burst
+  - double_jump
+  - short_flight
+  - grapple            # pulls itself to a point
+  - swim               # moves through a liquid
+  - shrink             # changes body size to fit spaces
+  - warp               # jumps between linked points
+  - ride_path          # rides along a drawn line or stroke
+  - swap_places        # trades position with something
+  - flip_gravity
+  - teleport_link      # enters one surface, leaves another (continuity)
+  - loop_return        # returns through the same side (recurrence)
+  - repeat_copy        # a copy repeats past movement
+  - draw_surface       # writes a temporary surface
+  - stop_time
+  # combat and interaction
+  - slash
+  - pogo               # down-strike bounce
+  - parry
+  - throw
+  - bomb_area
+  - bind_snare         # holds a target in place
+  - erase              # removes projectiles, surfaces or marks
+  - burn
+  - break_brittle
+  - break_seal
+  - unlock
+  - eat_links          # destroys PALIMPSEST links
+  - mirror_copy        # copies the hero's actions mirrored
+  - summon_minions
+  - shield_block
+  - slam_ground
+  - sweep_attack
+  - rain_projectiles
+  - hunt_by_sound
+  - stalk_shadow
+  - drain_ink
+  - heal
+  - buy_sell
+  - give_map
+  - tell_story
+  - guide_player
+  - collect
+  - upgrade_stat
+  - choose_ending
+  - drop_currency_on_death
+
+shape:
+  - round
+  - blob
+  - spiky
+  - flower
+  - winged
+  - insect_legs
+  - serpent
+  - orb_eye
+  - wheel
+  - needle
+  - blade
+  - comma
+  - star
+  - shard
+  - block
+  - page_sheet
+  - scroll
+  - flame
+  - wax_drip
+  - kite
+  - hound
+  - puppet_jointed
+  - scribble_lines
+  - hooded
+  - hunched
+  - tall
+  - long_arms
+  - many_arms
+  - tiny
+  - giant
+  - layered
+  - cloak
+  - drop_head
+  - letterform      # a body shaped like a letter or glyph
+  - machine_gears
+  - architecture    # a boss or set piece that is a building or furniture
+  - hand
+
+material:
+  - ink
+  - paper
+  - parchment
+  - burnt_paper
+  - lead_type
+  - brass
+  - copper
+  - iron
+  - wax
+  - thread
+  - needle_steel
+  - glass
+  - water_text
+  - reed_pen
+  - quill_feather
+  - nib_metal
+  - pencil_graphite
+  - eraser_rubber
+  - candle
+  - gold_leaf
+  - dust
+  - leather_binding
+  - cloth
+  - shadow
+  - stone
+  - plant_ink
+  - wind
+  - clockwork
+
+story:
+  - authorship
+  - erasure
+  - unfinished
+  - memory
+  - copying
+  - printing
+  - binding
+  - censorship
+  - burning
+  - reflection
+  - footnotes
+  - secrets_locks
+  - time
+  - drowning
+  - growth
+  - margins
+  - calligraphy
+  - performance
+  - indexing
+  - blindness
+  - choice
+  - freedom
+  - mapping
+  - loneliness
