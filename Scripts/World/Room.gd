@@ -191,6 +191,12 @@ func _foliage(region: String) -> void:
 	if art.terrain == null:
 		return
 	art.terrain.grow_roots()   # the rock is complete now (surround included)
+	var arch := Architecture.new()   # the kingdom's built stone behind the play
+	arch.room_size = room_size
+	arch.region = region
+	arch.seed_text = String(data["id"])
+	arch.solids = art.solids
+	add_child(arch)
 	var f := Foliage.new()
 	f.region = region
 	for top in art.terrain.open_tops(Rect2(Vector2.ZERO, room_size)):
