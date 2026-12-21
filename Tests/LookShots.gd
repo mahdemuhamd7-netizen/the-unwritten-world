@@ -3,7 +3,8 @@ extends Node
 ## wall. Usage: godot --path . res://Tests/LookShots.tscn -- out=<folder>
 
 var out_dir := "shots/look"
-const ROOMS := ["movement", "boss_calligrapher", "archive_stacks", "type_foundry", "tower_3", "theatre_2", "garden_2", "glass_4"]
+const ROOMS := ["movement", "boss_calligrapher", "archive_stacks", "type_foundry", "tower_3", "theatre_2", "garden_2", "glass_4",
+	"ash_3", "sea_6", "clock_2", "calligraphy_3", "draft_4", "edge_3", "desk_2", "bindery_3"]
 
 
 func _ready() -> void:
