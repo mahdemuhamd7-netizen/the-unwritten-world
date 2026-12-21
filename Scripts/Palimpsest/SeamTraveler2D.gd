@@ -9,6 +9,9 @@ var gravity_dir := Vector2.DOWN
 var loop_timer := 0.0
 var inverted_timer := 0.0
 var recurrence_passes := 0
+var feather_timer := 0.0    ## FEATHER: slow fall
+var hover_timer := 0.0      ## PAUSE: held still in the air
+var momentum_timer := 0.0   ## DASH / REBOUND: the air barely slows the body
 var is_player := false
 var _cooldowns := {}   # link instance id -> seconds left
 var _window := 0.0
@@ -17,6 +20,9 @@ var _count := 0
 
 func tick(delta: float) -> void:
 	loop_timer = maxf(loop_timer - delta, 0.0)
+	feather_timer = maxf(feather_timer - delta, 0.0)
+	hover_timer = maxf(hover_timer - delta, 0.0)
+	momentum_timer = maxf(momentum_timer - delta, 0.0)
 	_window -= delta
 	if _window <= 0.0:
 		_window = 1.0
@@ -47,6 +53,8 @@ func reset_gravity() -> void:
 
 
 func terminal_speed() -> float:
+	if feather_timer > 0.0:
+		return WorldPhysics.FEATHER_TERMINAL
 	return WorldPhysics.TERMINAL_LOOP if loop_timer > 0.0 else WorldPhysics.TERMINAL
 
 
@@ -74,5 +82,27 @@ func step(body: Node2D, center: Vector2, vel: Vector2, half: Vector2, dt: float)
 			var out_vel: Vector2 = t["vel"]
 			if vel.dot(gravity_dir) > 0.0 and out_vel.dot(gravity_dir) > 0.0:
 				loop_timer = WorldPhysics.LOOP_GRACE
+		SurfaceResolver.Kind.REBOUND:   # out harder, the run along the seam turned back
+			var to: SeamNode2D = t["to"]
+			var ov: Vector2 = t["vel"]
+			var ln := maxf(ov.dot(to.normal) * WorldPhysics.REBOUND_BOOST, WorldPhysics.REBOUND_MIN)
+			var lt := -ov.dot(to.tangent) * WorldPhysics.REBOUND_BOOST
+			t["vel"] = to.normal * ln + to.tangent * lt
+			loop_timer = WorldPhysics.LOOP_GRACE
+			momentum_timer = WorldPhysics.MOMENTUM_TIME
+		SurfaceResolver.Kind.DASH:   # twice as fast
+			t["vel"] = (t["vel"] as Vector2) * WorldPhysics.DASH_BOOST
+			loop_timer = WorldPhysics.LOOP_GRACE
+			momentum_timer = WorldPhysics.MOMENTUM_TIME
+		SurfaceResolver.Kind.SPRING:   # thrown out and up like a spring
+			var to2: SeamNode2D = t["to"]
+			var up := -gravity_dir
+			var dir := (to2.normal + up).normalized() if to2.normal.dot(up) < 0.7 else up
+			t["vel"] = dir * maxf(WorldPhysics.SPRING_SPEED, (t["vel"] as Vector2).length())
+		SurfaceResolver.Kind.FEATHER:
+			feather_timer = WorldPhysics.FEATHER_TIME
+		SurfaceResolver.Kind.PAUSE:
+			hover_timer = WorldPhysics.PAUSE_TIME
+			t["vel"] = Vector2.ZERO
 	SeamManager.after_transit(link, body, self)
 	return t

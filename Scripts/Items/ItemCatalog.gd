@@ -21,10 +21,25 @@ const ITEMS := {
 		"text": "أداة: خيط المسّاح اللي قاس حدود المملكة، بثقل رصاص. يلف أول عدو يصيبه ويكشفه لضربتك."},
 	"seal_inversion": {"sprite": "wax_seal_inversion", "color": Color(1.0, 0.35, 0.3), "title": "ختم الانعكاس",
 		"text": "علاقة اختيارية: الانعكاس يقلب جاذبيتك، والمرساة ترجّعها. صارت بعجلة القراءة، استعملها بالطريقة اللي تعجبك."},
+	"seal_rebound": {"sprite": "wax_seal_rebound", "color": Color(0.4, 1.0, 0.88), "title": "ختم الارتداد",
+		"text": "علاقة اختيارية: تطلع من الدرزة الثانية أسرع، وجريك على طولها ينعكس. ارتد بين جدارين متقابلين واصعد المداخن."},
+	"seal_dash": {"sprite": "wax_seal_dash", "color": Color(1.0, 0.6, 0.25), "title": "ختم الاندفاع",
+		"text": "علاقة اختيارية: تطلع من الدرزة بضعف سرعتك، والهوا ما يوقفك. اعبر فجوات كبيرة بركضة وحدة."},
+	"seal_spring": {"sprite": "wax_seal_spring", "color": Color(0.72, 1.0, 0.4), "title": "ختم الوثبة",
+		"text": "علاقة اختيارية: الدرزة الثانية تقذفك لفوق مثل النابض. توصل لأعالي ما توصلها قفزتك."},
+	"seal_feather": {"sprite": "wax_seal_feather", "color": Color(0.94, 0.94, 1.0), "title": "ختم الريشة",
+		"text": "علاقة اختيارية: تطلع من الدرزة وتنزل ببطء مثل ريشة، وتتحكم بنزولك بين الشفرات."},
+	"seal_pause": {"sprite": "wax_seal_pause", "color": Color(0.78, 0.56, 1.0), "title": "ختم الوقفة",
+		"text": "علاقة اختيارية: تطلع من الدرزة وتوقف بالهوا لحظة، وتقفز منها لما تقرر."},
 }
 
 
 const ENGLISH := {
+	"seal_rebound": ["Seal of Rebound", "An optional relation: you leave the second seam faster, your run along it turned back. Bounce between facing walls and climb the chimneys."],
+	"seal_dash": ["Seal of Dash", "An optional relation: you leave the seam at twice your speed, and the air barely slows you. Cross great gaps in one run."],
+	"seal_spring": ["Seal of Spring", "An optional relation: the second seam throws you upward like a spring. Reach heights your jump never could."],
+	"seal_feather": ["Seal of Feather", "An optional relation: you leave the seam and drift down like a feather, steering between the blades."],
+	"seal_pause": ["Seal of Pause", "An optional relation: you leave the seam and hang still in the air for a moment, then jump when you choose."],
 	"line": ["An Original Line", "A scrap of vellum in the Writer's hand, still glowing. The lines tell what was erased from the world."],
 	"heart_shard": ["The Writer's Tear", "A tear the Writer wept onto the page the night the story stopped. Four tears make a new head of ink."],
 	"ink_vessel": ["A Deputy's Quill", "The quill of a deputy who ruled the kingdom, its nib broken, a name on its gold band. More ink: one more relation in rooms of exploring and fighting."],

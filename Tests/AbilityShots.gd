@@ -32,7 +32,12 @@ func _run() -> void:
 	await _wait(20)
 	main.call("_new_game", true)
 	await _wait(40)
-	for r in [["puzzle_3", Vector2(3, 7.5)], ["puzzle_4", Vector2(2, 3.5)], ["garden_4", Vector2(4, 24.5)], ["clock_4", Vector2(4, 24.5)]]:
+	var rooms := [["puzzle_3", Vector2(3, 7.5)], ["puzzle_4", Vector2(2, 3.5)], ["garden_4", Vector2(4, 24.5)], ["clock_4", Vector2(4, 24.5)]]
+	if OS.get_environment("WHEEL") != "":
+		for k in [SurfaceResolver.Kind.DASH, SurfaceResolver.Kind.SPRING, SurfaceResolver.Kind.PAUSE]:
+			GameState.unlock_kind(k)
+		rooms = [["puzzle_2", Vector2(3, 10.5)], ["glass_4", Vector2(4, 24.5)], ["tower_4", Vector2(4, 24.5)]]
+	for r in rooms:
 		main.call("enter_room", r[0], (r[1] as Vector2) * 96.0)
 		await _wait(80)
 		await _shot(String(r[0]))

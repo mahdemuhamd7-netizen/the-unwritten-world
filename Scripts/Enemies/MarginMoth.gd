@@ -112,6 +112,7 @@ func _physics_process(delta: float) -> void:
 	var t := traveler.step(self, global_position, velocity, HALF, delta)
 	if not t.is_empty():
 		global_position = t["pos"]
+		reset_physics_interpolation()   # a seam crossing is a jump, not a slide
 		velocity = t["vel"]
 		if (t["link"] as SeamLink).kind == SurfaceResolver.Kind.INVERSION:
 			state = S.FLIPPED

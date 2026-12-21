@@ -25,6 +25,10 @@ func build(p_data: Dictionary) -> void:
 		# the basic relation always; the others only once the player has found their seal
 		if id >= 0 and (id == SurfaceResolver.Kind.CONTINUITY or GameState.is_unlocked(id)):
 			kinds.append(id)
+		if id == SurfaceResolver.Kind.CONTINUITY:   # the found exit-kinds work wherever the basic link does
+			for extra in GameState.equipped_kinds():
+				if extra >= SurfaceResolver.Kind.REBOUND and not kinds.has(extra):
+					kinds.append(extra)
 	if kinds.is_empty() and not (data.get("types", []) as Array).is_empty():
 		kinds.append(SurfaceResolver.Kind.CONTINUITY)
 	var ink := int(data.get("ink", 1))
@@ -211,6 +215,32 @@ func _foliage(region: String) -> void:
 			f.tops.append(top)
 	add_child(f)
 	f.grow()
+	_props(region, f.tops)
+
+
+## Props on the open floors, kept away from everything the player must see or reach.
+func _props(region: String, tops: Array[Dictionary]) -> void:
+	var keep: Array[Rect2] = []
+	keep.append(Rect2(spawn_position() - Vector2(T * 2.0, T * 2.0), Vector2(T * 4.0, T * 4.0)))
+	for sid in seams_by_id:
+		var sn: SeamNode2D = seams_by_id[sid]
+		keep.append(Rect2(sn.origin, Vector2.ZERO).expand(sn.origin + sn.tangent * sn.length).grow(T * 0.9))
+	for key in ["pickups", "coins", "vendors", "lecterns", "enemies"]:
+		for it in data.get(key, []):
+			keep.append(Rect2(Vector2(float(it["x"]), float(it["y"]) - 2.0) * T - Vector2(T, 0), Vector2(T * 3.0, T * 2.5)))
+	for d in data.get("doors", []):
+		keep.append(_rect(d["rect"]).grow(T))
+	for sw in data.get("switches", []):
+		keep.append(_rect(sw["rect"]).grow(T))
+	if data.has("goal"):
+		keep.append(_rect(data["goal"]).grow(T))
+	for sp in art.spikes:
+		keep.append(sp.grow(T))
+	var pr := Props.new()
+	pr.region = region
+	pr.z_index = 1
+	pr.place(tops, keep, String(data["id"]))
+	add_child(pr)
 
 
 func _subtract(r: Rect2, c: Rect2) -> Array[Rect2]:

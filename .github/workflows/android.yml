@@ -49,6 +49,12 @@ jobs:
           grep -E "PROOF|RESULT" proof.log
           grep -q "RESULT: PASS" proof.log
 
+      - name: Baked rock shading matches the rooms
+        run: |
+          timeout 600 godot --headless --path . res://Tests/BakeShade.tscn -- check > shade.log 2>&1 || true
+          grep -E "STALE|BAKE|RESULT" shade.log
+          grep -q "RESULT: PASS" shade.log
+
       - name: Play every room (smoke test)
         run: |
           timeout 1200 godot --headless --path . res://Tests/SmokeTest.tscn > smoke.log 2>&1 || true

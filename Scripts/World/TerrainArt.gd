@@ -20,7 +20,7 @@ var wall: Texture2D
 var edge: Texture2D
 var roots: HangingRoots
 var _shade_rect := Rect2()
-var _shade: ImageTexture
+var _shade: Texture2D
 const SHADE_CELL := 8.0   ## size of one cell of the depth map (doubled in vast rooms to keep loading quick)
 var _cell := SHADE_CELL
 
@@ -171,21 +171,36 @@ func _uvs(pts: PackedVector2Array, size: Vector2) -> PackedVector2Array:
 	return uv
 
 
+## Batched (godot-optimization): every wall shape, outline, lip and edge strip used to be a draw
+## call of its own, 1600 to 2900 a frame in a room. Now the walls are one mesh, the shading one
+## texture, the ink and light one mesh and the parchment edges one mesh, drawn once and kept.
+var _walls: MeshBatch
+var _lines: MeshBatch
+var _edges: MeshBatch
+
+
 func _draw() -> void:
 	if wall == null:
 		return
 	var tsize := wall.get_size()
 	_draw_shafts(tsize)
+	_walls = MeshBatch.new(self, wall)
+	_lines = MeshBatch.new(self)
+	_edges = MeshBatch.new(self, edge)
 	var shapes: Array[Dictionary] = []
+	var holes: Array[Rect2] = []
 	for r in solids:
 		var o := _outline(r)
 		o["rect"] = r
 		shapes.append(o)
 		var pts: PackedVector2Array = o["points"]
 		if Geometry2D.triangulate_polygon(pts).is_empty():
-			draw_texture_rect(wall, r, true)   # never leave a hole if a shape cannot be cut
+			holes.append(r)   # never leave a hole if a shape cannot be cut
 		else:
-			draw_colored_polygon(pts, Color.WHITE, _uvs(pts, tsize), wall)
+			_walls.poly(pts, Color.WHITE, _uvs(pts, tsize))
+	_walls.flush()
+	for r in holes:
+		draw_texture_rect(wall, r, true)
 	# depth: the stone sinks into ink away from the open air, measured over all solids at once so
 	# overlapping solids never stack their shading into dark seams
 	_shade = _depth_texture()   # kept on the node: the canvas only holds the texture's id
@@ -193,6 +208,9 @@ func _draw() -> void:
 		draw_texture_rect(_shade, _shade_rect, false)
 	for s in shapes:
 		_draw_faces(s)
+		_dress_floating(s["rect"])
+	_lines.flush()
+	_edges.flush()
 
 
 func _draw_faces(s: Dictionary) -> void:
@@ -208,10 +226,10 @@ func _draw_faces(s: Dictionary) -> void:
 			run.append(p)
 		else:
 			if run.size() > 1:
-				draw_polyline(run, INK, 5.0, true)
+				_lines.polyline(run, INK, 5.0, true)
 			run = PackedVector2Array()
 	if run.size() > 1:
-		draw_polyline(run, INK, 5.0, true)
+		_lines.polyline(run, INK, 5.0, true)
 	# walkable tops: a lit lip and the torn parchment edge, following the wavering line
 	for p in open["top"]:
 		var top := _strip(pts, r, "top", p as Vector2)
@@ -220,19 +238,58 @@ func _draw_faces(s: Dictionary) -> void:
 		var lip := PackedVector2Array()
 		for q in top:
 			lip.append(q + Vector2(0, 7))
-		draw_polyline(lip, Color(1.0, 0.95, 0.8, 0.22), 6.0, true)
+		_lines.polyline(lip, Color(1.0, 0.95, 0.8, 0.22), 6.0, true)
 		if edge != null:
 			_edge_strip(top)
 	# open sides: a cool rim of reflected light
 	for side in ["left", "right"]:
 		for p in open[side]:
 			var x := r.position.x + 6.0 if side == "left" else r.end.x - 6.0
-			draw_line(Vector2(x, (p as Vector2).x + 12.0), Vector2(x, (p as Vector2).y - 12.0), Color(0.7, 0.8, 1.0, 0.08), 8.0)
+			_lines.line(Vector2(x, (p as Vector2).x + 12.0), Vector2(x, (p as Vector2).y - 12.0), Color(0.7, 0.8, 1.0, 0.08), 8.0)
 
 
 ## One soft map of how deep each point lies inside the rock: a chamfer distance from the nearest
 ## open air, eased from DEPTH_NEAR to DEPTH_FAR. Everything outside the solids' bounds counts as rock.
-func _depth_texture() -> ImageTexture:
+## The shading never changes for a room, so it is worked out once, ahead of time, by
+## Tests/BakeShade.tscn into Assets/Shade (named by the room's rock, so a changed room is never
+## shaded with an old picture), and only worked out here when no baked picture fits.
+## (Dec 21: working it out cost a quarter second each time the hero entered a room.)
+const SHADE_DIR := "res://Assets/Shade/"
+
+
+func _depth_texture() -> Texture2D:
+	if solids.is_empty():
+		return null
+	var baked := SHADE_DIR + shade_key() + ".png"
+	if ResourceLoader.exists(baked):
+		var t := load(baked) as Texture2D
+		var b := _shade_bounds()
+		if t != null and t.get_size() == Vector2(b.size / _cell).ceil():
+			_shade_rect = Rect2(b.position, t.get_size() * _cell)
+			return t
+	var img := depth_image()
+	return ImageTexture.create_from_image(img) if img != null else null
+
+
+## A name for this rock and its shading rules: any change gives a new name.
+func shade_key() -> String:
+	var parts := PackedStringArray([str(DEPTH_NEAR), str(DEPTH_FAR), str(DEPTH_MAX), str(SHADE_CELL), str(INK)])
+	for r in solids:
+		parts.append("%d,%d,%d,%d" % [int(r.position.x), int(r.position.y), int(r.size.x), int(r.size.y)])
+	return ";".join(parts).md5_text()
+
+
+## The area the depth map covers, and its cell size (sets _cell).
+func _shade_bounds() -> Rect2:
+	var bounds := solids[0]
+	for r in solids:
+		bounds = bounds.merge(r)
+	bounds = bounds.grow(DEPTH_FAR + 14.0)
+	_cell = SHADE_CELL if bounds.get_area() / (SHADE_CELL * SHADE_CELL) < 160000.0 else SHADE_CELL * 2.0
+	return bounds
+
+
+func depth_image() -> Image:
 	if solids.is_empty():
 		return null
 	var bounds := solids[0]
@@ -282,7 +339,7 @@ func _depth_texture() -> ImageTexture:
 			var t := clampf((d - DEPTH_NEAR) / (DEPTH_FAR - DEPTH_NEAR), 0.0, 1.0)
 			img.set_pixel(x, y, Color(INK, DEPTH_MAX * t * t * (3.0 - 2.0 * t)))
 	_shade_rect = Rect2(bounds.position, Vector2(w, h) * _cell)
-	return ImageTexture.create_from_image(img)
+	return img
 
 
 ## Sets every depth-map cell whose centre lies inside [param r] to [param v].
@@ -335,7 +392,7 @@ func _edge_strip(top: PackedVector2Array) -> void:
 		var b := top[i + 1] + Vector2(0, -6)
 		var quad := PackedVector2Array([a, b, b + Vector2(0, 40), a + Vector2(0, 40)])
 		var uv := PackedVector2Array([Vector2(a.x / ew, 0), Vector2(b.x / ew, 0), Vector2(b.x / ew, 1), Vector2(a.x / ew, 1)])
-		draw_colored_polygon(quad, Color.WHITE, uv, edge)
+		_edges.convex(quad, Color.WHITE, uv)
 
 
 ## Ceiling growth: hanging roots and threads of ink, placed by world position so they never repeat
@@ -377,3 +434,77 @@ func _draw_shafts(tsize: Vector2) -> void:
 		# set-back edges: the shaft walls are darker where they turn away
 		draw_rect(Rect2(sh.position.x, sh.position.y, 14.0, sh.size.y), Color(INK, 0.6))
 		draw_rect(Rect2(sh.end.x - 14.0, sh.position.y, 14.0, sh.size.y), Color(INK, 0.6))
+
+
+## A ledge standing free in the air is never a plain slab (Dec 21, the owner: "the floating
+## platforms are all the same rectangle"). By its position it is hung from the ceiling on chains,
+## or a broken chunk of ground with its rock torn ragged underneath, or carried on two corbels.
+## Only drawing: the ledge's own shape and footing stay exactly as they were.
+func _dress_floating(r: Rect2) -> void:
+	var T := WorldPhysics.TILE
+	if r.size.y > T * 1.5 or r.size.x > T * 9.0:
+		return
+	for side in ["top", "bottom", "left", "right"]:
+		if not _fully_open(r, side):
+			return
+	var h := fposmod(sin(r.position.x * 0.0173 + r.position.y * 0.0311) * 43758.5453, 1.0)
+	var ceiling := INF
+	for o in solids:
+		if o.end.y <= r.position.y and o.position.x < r.position.x + 20.0 and o.end.x > r.end.x - 20.0:
+			ceiling = minf(ceiling, r.position.y - o.end.y)
+	if h < 0.4 and ceiling < T * 14.0:
+		_chains(r, ceiling)
+	elif h < 0.75:
+		_torn_underside(r, h)
+	else:
+		_corbels(r)
+		_torn_underside(r, h * 0.5)
+
+
+func _chains(r: Rect2, up: float) -> void:
+	for x in [r.position.x + 26.0, r.end.x - 26.0]:
+		var y := r.position.y + 4.0
+		var top := r.position.y - up
+		var i := 0
+		while y > top:   # oval links, every other one seen edge-on
+			var c := Vector2(x, y - 9.0)
+			if i % 2 == 0:
+				var pts := PackedVector2Array()
+				for k in range(13):
+					var a := k * TAU / 12.0
+					pts.append(c + Vector2(cos(a) * 5.0, sin(a) * 9.0))
+				_lines.polyline(pts, INK, 3.5, true)
+			else:
+				_lines.line(c + Vector2(0, -9), c + Vector2(0, 9), INK, 4.0, true)
+			y -= 14.0
+			i += 1
+		_lines.rect(Rect2(x - 10.0, r.position.y - 4.0, 20.0, 8.0), INK)   # the ring it hangs from
+		_lines.line(Vector2(x - 8.0, r.position.y - 3.0), Vector2(x + 8.0, r.position.y - 3.0), Color(1.0, 0.95, 0.8, 0.25), 2.0)
+
+
+func _torn_underside(r: Rect2, h: float) -> void:
+	var y := r.end.y - 2.0
+	var x := r.position.x + 10.0
+	var k := 0
+	while x < r.end.x - 14.0:   # rock and root torn out of the ground hang below the ledge
+		var n := fposmod(sin(x * 0.091 + h * 17.0) * 9871.31, 1.0)
+		var w := 18.0 + n * 26.0
+		var depth := 10.0 + n * n * 46.0 * (1.0 - absf((x - r.get_center().x) / (r.size.x * 0.5)) * 0.6)
+		var tip := Vector2(x + w * (0.35 + n * 0.3), y + depth)
+		_lines.convex(PackedVector2Array([Vector2(x, y), Vector2(minf(x + w, r.end.x - 6.0), y), tip]), INK)
+		if k % 2 == 0:
+			_lines.line(Vector2(x + 3.0, y + 2.0), tip.lerp(Vector2(x + 3.0, y), 0.35), Color(1.0, 0.95, 0.8, 0.12), 2.0)
+		x += w * (0.7 + n * 0.4)
+		k += 1
+
+
+func _corbels(r: Rect2) -> void:
+	for x in [r.position.x + 34.0, r.end.x - 34.0]:
+		var s := -1.0 if x < r.get_center().x else 1.0
+		var y := r.end.y
+		var pts := PackedVector2Array([Vector2(x - 22.0, y), Vector2(x + 22.0, y), Vector2(x + 14.0 * s * 0.0 + 10.0, y + 30.0),
+			Vector2(x + 4.0, y + 58.0), Vector2(x - 6.0, y + 34.0)])
+		_lines.poly(pts, INK)
+		for i in range(3):   # the carved steps of the corbel
+			var yy := y + 10.0 + i * 14.0
+			_lines.line(Vector2(x - 18.0 + i * 5.0, yy), Vector2(x + 18.0 - i * 4.0, yy), Color(1.0, 0.95, 0.8, 0.14), 2.0)

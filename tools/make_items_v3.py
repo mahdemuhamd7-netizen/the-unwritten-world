@@ -499,7 +499,12 @@ def wax_seal(kind, i):
     places. Recurrence: amber wax, an arrow running round a ring."""
     cv = Canvas(); ph = i / 8 * TAU
     wax, wax_d, glow = {"inversion": (C("7a1a1c"), C("1e0406"), C("ff6040")),
-                        "recurrence": (C("8a5a16"), C("221204"), C("ffc050"))}[kind]
+                        "recurrence": (C("8a5a16"), C("221204"), C("ffc050")),
+                        "rebound": (C("1a5a52"), C("041412"), C("60ffe0")),
+                        "dash": (C("8a3a10"), C("200a02"), C("ff9a40")),
+                        "spring": (C("3e5a14"), C("0c1404"), C("b8ff60")),
+                        "feather": (C("6a6a78"), C("141418"), C("f0f0ff")),
+                        "pause": (C("4a2a6a"), C("0e0618"), C("c890ff"))}[kind]
     sway = 0.08 * math.sin(ph)
     c = rot((80, 92), (80, 20), sway)
     # the ribbon it hangs from, torn at the top
@@ -509,7 +514,7 @@ def wax_seal(kind, i):
         cv.contour(rib, 0.4)
     # the wax disc: an irregular blob, thick rim, pressed centre
     pts = []
-    r = np.random.default_rng(5 if kind == "inversion" else 7)
+    r = np.random.default_rng(len(kind) * 3 + ord(kind[0]))
     for k in range(18):
         a = k / 18 * TAU
         rr = 42 + r.uniform(-3.5, 3.5) + (4 if k % 5 == 0 else 0)
@@ -528,6 +533,23 @@ def wax_seal(kind, i):
         sig = np.maximum(sig, cv.poly([(c[0] + 16 + off, c[1] - 14), (c[0] + 24 + off, c[1] - 8), (c[0] + 16 + off, c[1] - 2)], smooth=False))
         sig = np.maximum(sig, cv.stroke([(c[0] + 16 - off, c[1] + 9), (c[0] - 16 - off, c[1] + 9)], 2.6))
         sig = np.maximum(sig, cv.poly([(c[0] - 16 - off, c[1] + 3), (c[0] - 24 - off, c[1] + 9), (c[0] - 16 - off, c[1] + 15)], smooth=False))
+    elif kind == "rebound":
+        sig = cv.stroke([(c[0] - 16, c[1] - 14), (c[0] + 8, c[1]), (c[0] - 16, c[1] + 14)], 2.6, smooth=False)
+        sig = np.maximum(sig, cv.stroke([(c[0] + 15, c[1] - 18), (c[0] + 15, c[1] + 18)], 2.8))
+    elif kind == "dash":
+        sig = np.zeros_like(disc)
+        for dx in (-12, 2):
+            sig = np.maximum(sig, cv.stroke([(c[0] + dx - 4 + 3 * math.sin(ph), c[1] - 13), (c[0] + dx + 9 + 3 * math.sin(ph), c[1]), (c[0] + dx - 4 + 3 * math.sin(ph), c[1] + 13)], 2.8, smooth=False))
+    elif kind == "spring":
+        sig = cv.stroke([(c[0] - 12, c[1] + 16), (c[0] + 12, c[1] + 11), (c[0] - 12, c[1] + 6), (c[0] + 12, c[1] + 1)], 2.4, smooth=False)
+        sig = np.maximum(sig, cv.stroke([(c[0], c[1] - 1), (c[0], c[1] - 16)], 2.6))
+        sig = np.maximum(sig, cv.poly([(c[0], c[1] - 22), (c[0] + 7, c[1] - 12), (c[0] - 7, c[1] - 12)], smooth=False))
+    elif kind == "feather":
+        sig = cv.stroke([(c[0] - 14, c[1] + 16), (c[0] + 14, c[1] - 16)], 2.0)
+        sig = np.maximum(sig, cv.poly([(c[0] + 14, c[1] - 16), (c[0] + 2, c[1] - 12), (c[0] - 8, c[1] + 6), (c[0] + 6, c[1] + 1)]))
+    elif kind == "pause":
+        sig = np.maximum(cv.poly([(c[0] - 12, c[1] - 15), (c[0] - 4, c[1] - 15), (c[0] - 4, c[1] + 15), (c[0] - 12, c[1] + 15)], smooth=False),
+                         cv.poly([(c[0] + 4, c[1] - 15), (c[0] + 12, c[1] - 15), (c[0] + 12, c[1] + 15), (c[0] + 4, c[1] + 15)], smooth=False))
     else:
         ring = [(c[0] + math.cos(t) * 17, c[1] + math.sin(t) * 17) for t in np.linspace(ph, ph + TAU * 0.8, 24)]
         sig = cv.stroke(ring, 2.6)
@@ -544,7 +566,7 @@ def wax_seal(kind, i):
     return cv
 
 
-SETS = {"wax_seal_inversion": lambda i: wax_seal("inversion", i), "wax_seal_recurrence": lambda i: wax_seal("recurrence", i),
+SETS = {**{f"wax_seal_{k}": (lambda kk: (lambda i: wax_seal(kk, i)))(k) for k in ("inversion", "recurrence", "rebound", "dash", "spring", "feather", "pause")},
         "writer_tear": writer_tear, "deputy_quill": deputy_quill, "vellum_line": vellum_line, "raven_quill": raven_quill}
 TOOLS = {"tool_ember": tool_ember, "tool_stub": tool_stub, "tool_spool": tool_spool}
 

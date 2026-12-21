@@ -510,7 +510,8 @@ REGION_LIST = [
     ("draft", "draft", "المسودة الأولى", ["scribble", "eraser_crumb", "sketch_bird"]),
 ]
 REGION_INFO = {slug: (key, name, kinds) for slug, key, name, kinds in REGION_LIST}
-SECRET_SEALS = {"garden_4": "seal_inversion", "clock_4": "seal_recurrence"}
+SECRET_SEALS = {"garden_4": "seal_inversion", "clock_4": "seal_recurrence", "tower_4": "seal_pause", "glass_4": "seal_rebound",
+                "wind_4": "seal_feather", "gutter_4": "seal_dash", "desk_4": "seal_spring"}
 FLYERS = {"seed_moth", "vane_bird", "cinder_note", "prism_mote", "dagger_bat", "kite_scribe", "ink_eel", "pendulum_bob",
           "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird"}
 

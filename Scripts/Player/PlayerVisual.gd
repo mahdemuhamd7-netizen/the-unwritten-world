@@ -25,6 +25,23 @@ var _anim_time := 0.0
 var _land_t := 0.0     ## time left on the landing squash
 var _dead := false
 var _squash := Vector2.ONE   ## code-side squash and stretch layered on top of the frames
+## Motion between the frames (Dec 21, the owner: "smooth like the video"): the landing frames play
+## after a real fall, a jump begins with a stretch, the body leans into its speed and the run's
+## frames keep pace with the feet, a sharp turn skids.
+var _land_anim := 0.0        ## time left on the landing frames
+var _lean := 0.0             ## radians, toward the way he is moving
+var _was_floor := true
+var _last_facing := 1
+const LAND_TIME := 10.0 / 28.0
+## Afterimages: when a relation or a dash flings him faster than he can run, the frames he leaves
+## behind linger a moment in the relation's colour, so speed reads as speed.
+const GHOST_SPEED := 1150.0
+const GHOST_EVERY := 0.035
+const GHOST_LIFE := 0.22
+var _ghosts: Array[Dictionary] = []   ## {pos (global), tex, rot, scale, off, life}
+var _ghost_t := 0.0
+var _swing_lean := 0.0      ## radians: back in the wind-up, forward through the cut
+var _ghost_col := Color(0.6, 0.75, 1.0)
 
 
 func _ready() -> void:
@@ -35,6 +52,8 @@ func _ready() -> void:
 
 
 func _on_landed(_pos: Vector2, speed: float) -> void:
+	if speed > 350.0:
+		_land_anim = LAND_TIME * clampf(speed / 1400.0, 0.55, 1.0)
 	if speed > 500.0:
 		_land_t = 0.15
 		var k := clampf(speed / 2600.0, 0.08, 0.3)
@@ -69,6 +88,36 @@ func _process(delta: float) -> void:
 	_parry_t = maxf(_parry_t - delta / maxf(Engine.time_scale, 0.05), 0.0)
 	_slash_t = maxf(_slash_t - delta, 0.0)
 	_land_t = maxf(_land_t - delta, 0.0)
+	_land_anim = maxf(_land_anim - delta, 0.0)
+	var g_dir := player.traveler.gravity_dir
+	var on_floor := player.is_on_floor()
+	var v_side := player.velocity.dot(PlayerController.move_axis(g_dir))
+	if _was_floor and not on_floor and player.velocity.dot(g_dir) < -200.0:
+		_squash = Vector2(0.8, 1.2)   # the take-off: the body springs long out of the crouch
+		_land_anim = 0.0
+	if on_floor and player.facing != _last_facing and absf(v_side) > 160.0:
+		_squash = Vector2(1.14, 0.88)   # a skid as he turns at speed
+	_was_floor = on_floor
+	_last_facing = player.facing
+	var lean_to := clampf(v_side / player.tuning.run_speed, -1.0, 1.0) * (0.07 if on_floor else 0.045)
+	_lean = lerpf(_lean, lean_to, clampf(delta * 10.0, 0.0, 1.0))
+	# the sword: weight goes back in the wind-up, then the body follows the blade through the cut
+	_swing_lean = 0.0
+	if _slash_t > 0.0 and not _slash_down:
+		var e := 1.0 - _slash_t / SLASH_TIME
+		_swing_lean = (-0.06 * sin(e / 0.2 * PI * 0.5) if e < 0.2 else 0.09 * sin(clampf((e - 0.2) / 0.6, 0.0, 1.0) * PI)) * float(player.facing)
+	for gh in _ghosts:
+		gh["life"] = float(gh["life"]) - delta
+	_ghosts = _ghosts.filter(func(gh: Dictionary) -> bool: return float(gh["life"]) > 0.0)
+	_ghost_t -= delta
+	var flung := player.traveler.momentum_timer > 0.0 or player.velocity.length() > WorldPhysics.TERMINAL + 100.0
+	if flung and player.velocity.length() > GHOST_SPEED and _ghost_t <= 0.0 and not player.is_on_floor():
+		_ghost_t = GHOST_EVERY
+		var link_kind := SeamManager.current_kind
+		if link_kind >= 0 and link_kind < WorldPhysics.KIND_COLORS.size():
+			_ghost_col = WorldPhysics.KIND_COLORS[link_kind]
+		_ghosts.append({"pos": player.global_position, "anim": _anim, "time": _anim_time, "life": GHOST_LIFE,
+			"turn": ArtLibrary.orient(player.traveler.gravity_dir, player.facing), "sq": _squash, "lean": _lean})
 	# stretch while moving fast along gravity, ease back to rest otherwise
 	var g_speed := player.velocity.dot(player.traveler.gravity_dir) if not player.is_on_floor() else 0.0
 	var target := Vector2.ONE
@@ -87,10 +136,14 @@ func _process(delta: float) -> void:
 		_idle_time = -2.5
 		next = "idle"
 	if next != _anim:
+		var keep_step := (_anim == "land" and next == "run")
 		_anim = next
-		_anim_time = 0.0
+		_anim_time = 0.0 if not keep_step else 0.1
 	else:
-		_anim_time += delta
+		var rate := 1.0
+		if _anim == "run":   # the feet keep pace with the ground: no sliding at a slow start
+			rate = clampf(absf(v_side) / player.tuning.run_speed, 0.55, 1.2)
+		_anim_time += delta * rate
 	queue_redraw()
 
 
@@ -106,7 +159,10 @@ func _pick_anim() -> String:
 	var g := player.traveler.gravity_dir
 	if not player.is_on_floor():
 		return "jump" if player.velocity.dot(g) < 0.0 else "fall"
-	if absf(player.velocity.dot(PlayerController.move_axis(g))) > 40.0:
+	var moving := absf(player.velocity.dot(PlayerController.move_axis(g))) > 40.0
+	if _land_anim > 0.0 and not (moving and _land_anim < LAND_TIME * 0.6):
+		return "land"   # the knees take the fall; running on cuts it short
+	if moving:
 		return "run"
 	return "idle"
 
@@ -121,11 +177,30 @@ func _draw_frames(blink: bool) -> bool:
 	# feet of the 352x336 frame (drawn at K times that size) sit at (176, 314); the body's feet are at +HALF.y.
 	# Squash and stretch pivot on the feet so the character never sinks into the floor.
 	var feet_local := Vector2(0.0, PlayerController.HALF.y).rotated(o.x)
-	draw_set_transform(feet_local - feet_local * _squash.y, o.x, Vector2(o.y * _squash.x, _squash.y) * SCALE)
+	var turn := o.x + _lean + _swing_lean   # lean pivots on the feet, like the squash
+	draw_set_transform(feet_local - Vector2(0.0, PlayerController.HALF.y * _squash.y).rotated(turn), turn, Vector2(o.y * _squash.x, _squash.y) * SCALE)
 	var feet_y := PlayerController.HALF.y / SCALE
 	draw_texture(tex, Vector2(-176.0 * ArtLibrary.K, feet_y - 314.0 * ArtLibrary.K), _hurt_tint())
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
+
+
+func _draw_ghosts() -> void:
+	for gh in _ghosts:
+		var list := ArtLibrary.frames(FOLDER, String(gh["anim"]))
+		var tex := ArtLibrary.frame_at(list, float(gh["time"]), FPS.get(String(gh["anim"]), 8.0), not ONE_SHOT.has(String(gh["anim"])))
+		if tex == null:
+			continue
+		var o: Vector2 = gh["turn"]
+		var sq: Vector2 = gh["sq"]
+		var turn := o.x + float(gh["lean"])
+		var feet_local := Vector2(0.0, PlayerController.HALF.y).rotated(o.x)
+		var at := to_local(gh["pos"]) + feet_local - Vector2(0.0, PlayerController.HALF.y * sq.y).rotated(turn)
+		draw_set_transform(at, turn, Vector2(o.y * sq.x, sq.y) * SCALE)
+		var a := float(gh["life"]) / GHOST_LIFE
+		var feet_y := PlayerController.HALF.y / SCALE
+		draw_texture(tex, Vector2(-176.0 * ArtLibrary.K, feet_y - 314.0 * ArtLibrary.K), Color(_ghost_col, 0.45 * a * a))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw() -> void:
@@ -147,6 +222,7 @@ func _draw() -> void:
 				var rr := (30.0 + i * 7.0) * (0.55 + 0.45 * k)
 				draw_circle(Vector2.ZERO, rr, Color(0.02, 0.02, 0.07, 0.16 * k))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_ghosts()
 	if _draw_frames(blink):
 		_draw_slash(_slash_flip)
 		_draw_parry()

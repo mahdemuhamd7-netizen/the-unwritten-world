@@ -105,6 +105,17 @@ var _t := 0.0
 var _flash := 0.0
 var _squash := Vector2.ONE
 var _aim := Vector2.RIGHT
+## Attack tells (Dec 21, the owner: "not a red dot, something strong"): each kind of attack shows
+## and sounds its own warning while it winds up, and a glint marks the instant it is let go.
+const WINDUP := 0.7
+const FLY_WINDUP := 0.65
+const RELEASE := 0.16       ## the glint and its ring this long before the attack goes
+var _tell := 0.0            ## 0 to 1 through the wind-up
+var _glint := 0.0           ## the release glint, counting down
+var _rang := false
+var _mark := Vector2.INF    ## where a leap will come down (global), or INF
+var _to_p := Vector2.ZERO
+var _locked := false        ## a swoop's line is set: it will fly exactly there
 
 
 func setup(kind_id: String) -> void:
@@ -159,6 +170,9 @@ func _physics_process(delta: float) -> void:
 	timer -= delta
 	cool = maxf(cool - delta, 0.0)
 	_flash = maxf(_flash - delta, 0.0)
+	_glint = maxf(_glint - delta, 0.0)
+	if state != S.WINDUP and state != S.ACT:
+		_mark = Vector2.INF
 	_squash = _squash.lerp(Vector2.ONE, minf(1.0, delta * 9.0))
 	var p := get_tree().get_first_node_in_group("player") as PlayerController
 	var sees := false
@@ -189,12 +203,24 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 				dir = 1 if to_p.x > 0.0 else -1
 				_aim = to_p.normalized()
 				state = S.WINDUP
-				timer = 0.7
-		S.WINDUP:   # the tell: it stops, shivers and its eye flares
+				timer = WINDUP
+				_begin_tell()
+		S.WINDUP:   # the tell: it stops and gathers itself, each kind in its own way
 			velocity.x = 0.0
-			var k := 1.0 - maxf(timer, 0.0) / 0.7
-			_squash = Vector2(1.0 + 0.18 * k + sin(_t * 70.0) * 0.03, 1.0 - 0.22 * k)
+			var k := 1.0 - maxf(timer, 0.0) / WINDUP
+			_tell = k
+			_release_cue()
+			match arch:
+				"charger":   # head down, weight back, a paw scraping the floor
+					_squash = Vector2(1.0 + 0.2 * k + sin(_t * 70.0) * 0.03, 1.0 - 0.18 * k)
+				"hopper":    # a deep crouch, like a spring pressed down
+					_squash = Vector2(1.0 + 0.3 * k * k + sin(_t * 80.0) * 0.02, 1.0 - 0.36 * k * k)
+				"shooter":   # it swells as the shot fills it
+					_squash = Vector2(1.0 + 0.12 * k + sin(_t * 50.0) * 0.04 * k, 1.0 + 0.16 * k)
+				_:
+					_squash = Vector2(1.0 + 0.18 * k + sin(_t * 70.0) * 0.03, 1.0 - 0.22 * k)
 			if timer <= 0.0:
+				_end_tell()
 				state = S.ACT
 				match arch:
 					"charger":
@@ -245,12 +271,22 @@ func _fly(delta: float, p: PlayerController, sees: bool, to_p: Vector2) -> void:
 			velocity = velocity.lerp(want * 2.0, minf(1.0, delta * 3.0))
 			if sees and cool <= 0.0:
 				state = S.WINDUP
-				timer = 0.65
-		S.WINDUP:
+				timer = FLY_WINDUP
+				_begin_tell()
+		S.WINDUP:   # it rears back, wings wide, and draws the line it will fly along
 			velocity = velocity.lerp(-to_p.normalized() * 120.0, minf(1.0, delta * 6.0))
-			_squash = Vector2(1.0 + sin(_t * 60.0) * 0.05, 1.0)
+			_tell = 1.0 - maxf(timer, 0.0) / FLY_WINDUP
+			_squash = Vector2(1.0 + 0.15 * _tell + sin(_t * 60.0) * 0.05, 1.0 - 0.08 * _tell)
+			if not _locked:
+				_to_p = to_p
+				if timer <= RELEASE + 0.1 and p != null:   # the line is set a moment before it goes
+					_aim = (p.global_position - global_position).normalized()
+					_locked = true
+			_release_cue()
 			if timer <= 0.0 and p != null:
-				_aim = (p.global_position - global_position).normalized()
+				if not _locked:
+					_aim = (p.global_position - global_position).normalized()
+				_end_tell()
 				state = S.ACT
 				timer = 0.8
 				AudioManager.play("transit", 1.3, -7.0)
@@ -270,6 +306,31 @@ func _fly(delta: float, p: PlayerController, sees: bool, to_p: Vector2) -> void:
 		if state == S.ACT:
 			state = S.RECOVER
 			timer = 1.0
+
+
+func _begin_tell() -> void:
+	_tell = 0.0
+	_rang = false
+	_locked = false
+	_mark = Vector2.INF
+	var cue := {"charger": "tell_charge", "hopper": "tell_hop", "flyer": "tell_swoop", "shooter": "tell_spit"}
+	AudioManager.play(String(cue.get(arch, "tell_charge")), 1.0, -5.0)
+	if arch == "hopper":   # where the leap will land: the same arc the jump below takes
+		var air := 2.0 * 760.0 / WorldPhysics.GRAVITY_FALL
+		_mark = global_position + Vector2(dir * 330.0 * air, HALF.y)
+
+
+## The bright glint and its ring, a moment before the attack is let go: "now".
+func _release_cue() -> void:
+	if not _rang and timer <= RELEASE:
+		_rang = true
+		_glint = 0.3
+		AudioManager.play("tell_now", 1.0 + randf_range(-0.05, 0.05), -6.0)
+
+
+func _end_tell() -> void:
+	_tell = 0.0
+	_mark = Vector2.INF if arch != "hopper" else _mark
 
 
 func _shoot() -> void:
@@ -293,6 +354,8 @@ func _edge_ahead() -> bool:
 func on_parried(from: Vector2) -> void:
 	if state == S.DEAD:
 		return
+	_tell = 0.0
+	_mark = Vector2.INF
 	state = S.DAZED
 	timer = 1.3
 	velocity = Vector2(signf(global_position.x - from.x) * 320.0, -240.0 if not flies() else 0.0)
@@ -311,6 +374,8 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	if state == S.WINDUP and arch != "hopper":
 		state = S.RECOVER
 		timer = 0.4
+		_tell = 0.0
+		_mark = Vector2.INF
 	return true
 
 
@@ -339,6 +404,8 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 38.0 * _squash.x, Color(0, 0, 0, 0.3))
 	var feet := Vector2(0, HALF.y) if not flies() else Vector2.ZERO
 	var rot := PI if state == S.DAZED and not flies() else 0.0
+	if state == S.WINDUP and arch == "charger":
+		rot = -f * 0.16 * _tell   # weight thrown back before the rush
 	draw_set_transform(feet - feet * _squash.y, rot, _squash)
 	var walk := sin(_t * 9.0) if state == S.IDLE else sin(_t * 22.0) * 0.6
 	var eye_r := 4.0 + (5.0 if state == S.WINDUP else 0.0)
@@ -355,6 +422,7 @@ func _draw() -> void:
 	draw_circle(eye, eye_r, eye_col)
 	draw_circle(eye, eye_r * 0.45, Color(1, 1, 0.92, 0.9))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_tell(f, eye)
 
 
 func _draw_legacy_shape(f: float, walk: float, c: Color, dk: Color, lt: Color, eye: Vector2, eye_r: float) -> void:
@@ -1061,3 +1129,95 @@ func _draw_stationery(body: String, f: float, c: Color, dk: Color, lt: Color) ->
 			draw_line(Vector2(32, 0), Vector2(-18, 4), dk, 1.5)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			return Vector2(10, 0).rotated(dirv.angle())
+
+
+# ------------------------------------------------------------------ attack tells
+## Drawn over the body and the floor while the attack winds up. Each kind shows what it will do:
+## a charge throws a row of arrows along the floor it will cross, a leap rings the spot where it
+## will land, a swoop draws the line it will fly, a spit fills a glowing drop at the mouth.
+func _draw_tell(f: float, eye: Vector2) -> void:
+	var hot := Color(eye_col.r, eye_col.g, eye_col.b, 1.0)
+	var pale := hot.lerp(Color(1, 0.97, 0.88), 0.55)
+	if state == S.WINDUP:
+		var k := _tell
+		var pulse := 0.6 + 0.4 * sin(_t * 18.0)
+		match arch:
+			"charger":
+				var y := HALF.y - 6.0
+				for i in range(5):   # arrows run out along the floor ahead, nearest first
+					var on := clampf(k * 5.5 - float(i), 0.0, 1.0)
+					if on <= 0.0:
+						continue
+					var x := f * (HALF.x + 30.0 + i * 58.0)
+					var a := on * (0.95 - i * 0.12) * pulse
+					var tip := Vector2(x + f * 30.0, y - 14.0)
+					var chev := PackedVector2Array([Vector2(x - f * 8.0, y - 36.0), Vector2(x + f * 8.0, y - 36.0), tip,
+						Vector2(x + f * 8.0, y + 8.0), Vector2(x - f * 8.0, y + 8.0), Vector2(x + f * 12.0, y - 14.0)])
+					draw_colored_polygon(chev, Color(hot, a * 0.55))
+					draw_polyline(PackedVector2Array([chev[0], chev[1], tip, chev[3], chev[4], chev[5], chev[0]]), Color(OUTLINE, a), 7.0)
+					draw_polyline(PackedVector2Array([chev[0], chev[1], tip, chev[3], chev[4]]), Color(pale, a), 3.5)
+				for i in range(3):   # the back paw scrapes: grit kicked up behind
+					var ph := fposmod(_t * 4.0 + i * 0.33, 1.0)
+					var g := Vector2(-f * (HALF.x * 0.6 + ph * 46.0), HALF.y - 4.0 - sin(ph * PI) * 22.0)
+					draw_circle(g, 4.0 * (1.0 - ph) + 1.5, Color(dark, 0.7 * (1.0 - ph)))
+			"hopper":
+				if _mark != Vector2.INF:
+					var m := to_local(_mark)
+					var rad := lerpf(150.0, 52.0, k)   # the ring tightens on the spot it will land
+					draw_set_transform(m, 0.0, Vector2(1.0, 0.32))
+					draw_circle(Vector2.ZERO, rad, Color(hot, 0.12 + 0.18 * k))
+					draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+					_ring(m, Vector2(rad, rad * 0.32), Color(OUTLINE, 0.8), 10.0)
+					_ring(m, Vector2(rad, rad * 0.32), Color(pale, 0.45 + 0.55 * k * pulse), 4.5)
+					var bob := sin(_t * 9.0) * 5.0
+					draw_colored_polygon(PackedVector2Array([m + Vector2(-18, -70 + bob), m + Vector2(18, -70 + bob), m + Vector2(0, -38 + bob)]), Color(OUTLINE, 0.85))
+					draw_colored_polygon(PackedVector2Array([m + Vector2(-12, -66 + bob), m + Vector2(12, -66 + bob), m + Vector2(0, -44 + bob)]), Color(pale, 0.5 + 0.5 * k))
+					for i in range(1, 6):   # the arc it will travel, in dots
+						var t := float(i) / 6.0
+						var pt := Vector2(lerpf(0.0, m.x, t), -sin(t * PI) * 150.0 + lerpf(0.0, m.y - HALF.y, t))
+						var on := clampf(k * 6.0 - float(i), 0.0, 1.0)
+						draw_circle(pt, 8.0, Color(OUTLINE, 0.6 * on))
+						draw_circle(pt, 5.5, Color(pale, (0.3 + 0.6 * k) * on))
+			"flyer":
+				var dirv := (_aim if _locked else _to_p.normalized())
+				var reach := minf(_to_p.length() + 120.0, SIGHT) * clampf(k * 1.6, 0.0, 1.0)
+				var steps := int(reach / 34.0)
+				for i in range(steps):   # a dashed line out to the hero; solid and bright once set
+					var a0 := dirv * (40.0 + i * 34.0)
+					var a1 := dirv * (40.0 + i * 34.0 + (34.0 if _locked else 18.0))
+					draw_line(a0, a1, Color(OUTLINE, 0.7), 11.0)
+					draw_line(a0, a1, Color(pale if _locked else hot, 0.5 + 0.5 * pulse), 5.0)
+				for s: float in [-1.0, 1.0]:   # wings thrown wide
+					draw_arc(Vector2.ZERO, 46.0 + 8.0 * k, -PI * 0.5 + s * 0.9, -PI * 0.5 + s * (0.9 + 0.9 * k), 8, Color(pale, 0.45 * k), 3.0)
+			"shooter":
+				var mouth := Vector2(f * 30.0, -10.0)
+				var rr := 6.0 + 22.0 * k
+				draw_circle(mouth, rr + 10.0, Color(hot, 0.14 * k))
+				draw_circle(mouth, rr + 3.0, Color(OUTLINE, 0.8))
+				draw_circle(mouth, rr, Color(hot, 0.9))
+				draw_circle(mouth, rr * 0.45, Color(1, 1, 0.92, 0.9))
+				for i in range(7):   # ink drawn in from the air around it
+					var ph := fposmod(_t * 2.2 + i * 0.143, 1.0)
+					var ang := i * TAU / 7.0 + _t
+					var at := mouth + Vector2(cos(ang), sin(ang)) * (90.0 * (1.0 - ph) + rr)
+					draw_line(at, at.lerp(mouth, 0.3), Color(pale, 0.8 * ph * k), 4.0)
+				draw_line(mouth + _aim * (rr + 10.0), mouth + _aim * (rr + 10.0 + 120.0 * k), Color(OUTLINE, 0.5 * k), 9.0)
+				draw_line(mouth + _aim * (rr + 10.0), mouth + _aim * (rr + 10.0 + 120.0 * k), Color(pale, 0.55 * k), 4.0)
+	if _glint > 0.0:   # the instant it goes: a four-point glint and a ring flying out
+		var g := 1.0 - _glint / 0.3
+		var at := eye if arch != "shooter" else Vector2(f * 30.0, -10.0)
+		var sz := 10.0 + 40.0 * sin(minf(g * 1.4, 1.0) * PI)
+		var star := PackedVector2Array()
+		for i in range(8):
+			var ang := i * PI * 0.25
+			star.append(at + Vector2(cos(ang), sin(ang)) * (sz if i % 2 == 0 else sz * 0.18))
+		draw_colored_polygon(star, Color(1, 0.98, 0.9, 1.0 - g))
+		_ring(at, Vector2.ONE * (20.0 + g * 70.0), Color(pale, 0.8 * (1.0 - g)), 4.0 * (1.0 - g) + 1.0)
+
+
+func _ring(c: Vector2, r: Vector2, color: Color, width: float) -> void:
+	var pts := PackedVector2Array()
+	for i in range(25):
+		var a := i * TAU / 24.0
+		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y))
+	draw_polyline(pts, color, width)

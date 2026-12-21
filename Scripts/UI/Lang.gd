@@ -63,6 +63,11 @@ const TEXT := {
 	"kind_0": ["اتصال", "Continuity"],
 	"kind_1": ["انعكاس", "Inversion"],
 	"kind_2": ["دوران", "Recurrence"],
+	"kind_3": ["ارتداد", "Rebound"],
+	"kind_4": ["اندفاع", "Dash"],
+	"kind_5": ["وثبة", "Spring"],
+	"kind_6": ["ريشة", "Feather"],
+	"kind_7": ["وقفة", "Pause"],
 }
 
 ## What characters say. Each entry: [arabic, english].

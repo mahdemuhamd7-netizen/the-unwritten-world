@@ -74,13 +74,33 @@ func _draw_seal() -> void:
 	if seal.size == Vector2.ZERO:
 		return
 	var a := _seal_fade
-	var r := seal.grow_individual(-18.0, 0.0, -18.0, 0.0)
-	draw_rect(r, Color(0.94, 0.88, 0.72, a))
-	draw_rect(r, Color(0.07, 0.06, 0.11, a), false, 4.0)
+	# a sealed decree hung across the passage: a long sheet of old vellum between two wooden
+	# rollers, ragged at the sides, ruled with script, a wax seal at its heart. Drawn well inside
+	# the opening so the screen edge never cuts it.
+	var r := seal.grow_individual(-24.0, -10.0, -24.0, -10.0)
+	var sheet := PackedVector2Array()
+	var steps := 10
+	for i in range(steps + 1):   # left edge, top to bottom, slightly torn
+		var y := lerpf(r.position.y + 14.0, r.end.y - 14.0, float(i) / steps)
+		sheet.append(Vector2(r.position.x + 4.0 * sin(i * 2.3), y))
+	for i in range(steps, -1, -1):
+		var y := lerpf(r.position.y + 14.0, r.end.y - 14.0, float(i) / steps)
+		sheet.append(Vector2(r.end.x - 4.0 * sin(i * 1.7 + 1.0), y))
+	draw_colored_polygon(sheet, Color(0.62, 0.53, 0.38, a))
+	draw_rect(Rect2(r.position + Vector2(r.size.x * 0.55, 14), Vector2(r.size.x * 0.45, r.size.y - 28)), Color(0.25, 0.18, 0.1, 0.35 * a))   # the sheet curls away from the light
+	var ring := sheet.duplicate()
+	ring.append(sheet[0])
+	draw_polyline(ring, Color(0.1, 0.07, 0.05, a), 2.5, true)
 	var k := 0.0
-	while k < r.size.y - 20.0:   # written lines on the sealing page
-		draw_line(r.position + Vector2(10, 18 + k), r.position + Vector2(r.size.x - 10, 22 + k), Color(0.3, 0.25, 0.3, 0.7 * a), 2.0)
-		k += 22.0
+	while k < r.size.y - 60.0:   # ruled lines of script on the decree
+		var y := r.position.y + 34.0 + k
+		draw_line(Vector2(r.position.x + 9, y), Vector2(r.end.x - 9, y + 2), Color(0.22, 0.15, 0.1, 0.65 * a), 2.0)
+		k += 20.0
+	for y in [r.position.y + 7.0, r.end.y - 7.0]:   # the two rollers, dark wood with brass caps
+		draw_rect(Rect2(Vector2(r.position.x - 8, y - 8), Vector2(r.size.x + 16, 16)), Color(0.2, 0.12, 0.07, a))
+		draw_rect(Rect2(Vector2(r.position.x - 8, y - 8), Vector2(r.size.x + 16, 5)), Color(0.42, 0.28, 0.16, a))
+		draw_circle(Vector2(r.position.x - 10, y), 7.0, Color(0.72, 0.55, 0.25, a))
+		draw_circle(Vector2(r.end.x + 10, y), 7.0, Color(0.72, 0.55, 0.25, a))
 	var c := r.get_center()
 	var pulse := 0.5 + 0.5 * sin(_t * 3.0)
 	draw_circle(c, 26.0 + pulse * 4.0, Color(1.0, 0.78, 0.3, 0.25 * a))
@@ -115,7 +135,7 @@ func _draw_gates_and_pickups() -> void:
 		draw_polyline(rim, Color(0.07, 0.03, 0.06), 6.0, true)
 		draw_circle(c, 34.0 + pulse * 6.0, Color(0.95, 0.25, 0.2, 0.16))
 		# the inversion seal itself, the same sigil you will be given by the boss
-		var tex := ArtLibrary.frame_at(ArtLibrary.frames("Items", "seal_inversion"), _t, 4.0)
+		var tex := ArtLibrary.frame_at(ArtLibrary.frames("Items", "wax_seal_inversion"), _t, 4.0)
 		if tex != null:
 			draw_set_transform(c, 0.0, Vector2(0.45, 0.45) / ArtLibrary.K)
 			draw_texture(tex, Vector2(-80, -80) * ArtLibrary.K, Color(1, 1, 1, 0.75 + 0.25 * pulse))

@@ -41,6 +41,38 @@ func _player() -> Node2D:
 	return main.get("player") as Node2D
 
 
+## Drops the hero into floor seam A of puzzle_2 (a tall room) with a link of [param kind] to floor seam B and
+## measures what happens after the exit: highest rise above B (tiles), fastest fall, frames hovering.
+func _exit_run(kind: int) -> Dictionary:
+	GameState.unlocked_kinds = [SurfaceResolver.Kind.CONTINUITY]
+	if kind != SurfaceResolver.Kind.CONTINUITY:
+		GameState.unlocked_kinds.append(kind)
+	main.call("enter_room", "puzzle_2", Vector2(5.5 * 96.0, 12.0 * 96.0))   # in the air above seam A
+	await _wait(2)
+	var seams: Dictionary = main.get("room").get("seams_by_id")
+	var link := SeamManager.write_link(seams["A"], seams["B"], kind, "player")
+	var p := _player()
+	p.set("velocity", Vector2(0, 900))
+	var crossed := false
+	var top := INF
+	var fall := 0.0
+	var still := 0
+	var last_y := p.global_position.y
+	for f in range(240):
+		await get_tree().physics_frame
+		var pos := p.global_position
+		if not crossed and pos.x > 13.0 * 96.0:
+			crossed = true
+		if crossed:
+			top = minf(top, pos.y)
+			fall = maxf(fall, (p.get("velocity") as Vector2).y)
+			if absf(pos.y - last_y) < 0.5 and not (p as CharacterBody2D).is_on_floor():
+				still += 1
+		last_y = pos.y
+	var rise := (11.0 * 96.0 - top) / 96.0 if crossed else 0.0
+	return {"linked": link != null, "rise": rise, "fall": fall, "still": still}
+
+
 func _report(room: String, ok: bool, why: String) -> void:
 	print("PROOF ", room, " ", "PASS" if ok else "FAIL", " ", why)
 	if not ok:
@@ -90,5 +122,18 @@ func _run() -> void:
 			print("  p4 f=", f, " pos=", _player().global_position / 96.0, " vel=", _player().get("velocity"))
 	Input.action_release("move_right")
 	_report("puzzle_4", linked and deepest > 11.0 * 96.0, "linked=%s deepest_y=%.0f" % [linked, deepest / 96.0])
+	# the optional exit-kinds, each against the basic link on the same two floor seams
+	var base := await _exit_run(SurfaceResolver.Kind.CONTINUITY)
+	print("  basic: ", base)
+	var r := await _exit_run(SurfaceResolver.Kind.DASH)
+	_report("dash", r["rise"] > base["rise"] * 2.0, "rise %.1f vs basic %.1f tiles" % [r["rise"], base["rise"]])
+	r = await _exit_run(SurfaceResolver.Kind.SPRING)
+	_report("spring", r["rise"] > base["rise"] + 2.0, "rise %.1f vs basic %.1f tiles" % [r["rise"], base["rise"]])
+	r = await _exit_run(SurfaceResolver.Kind.REBOUND)
+	_report("rebound", r["rise"] > base["rise"], "rise %.1f vs basic %.1f tiles" % [r["rise"], base["rise"]])
+	r = await _exit_run(SurfaceResolver.Kind.FEATHER)
+	_report("feather", r["fall"] <= WorldPhysics.FEATHER_TERMINAL + 1.0, "fastest fall after exit %.0f" % r["fall"])
+	r = await _exit_run(SurfaceResolver.Kind.PAUSE)
+	_report("pause", r["still"] >= 60, "frames held still in the air %d" % r["still"])
 	print("RESULT: ", "PASS" if _fails == 0 else "FAIL (%d)" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)

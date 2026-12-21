@@ -187,8 +187,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_glass_4",
-   "type": "heart_shard",
+   "id": "seal_rebound",
+   "type": "seal_rebound",
    "x": 2,
    "y": 25
   }
