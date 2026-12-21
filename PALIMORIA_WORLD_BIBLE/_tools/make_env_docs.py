@@ -2,7 +2,7 @@
 import sys, os, glob, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import world_data as w, env_a, env_b, env_c, env_d
+import world_data as w, env_a, env_b, env_c, env_d, items_data as it
 ENV = {}
 for m in (env_a, env_b, env_c, env_d): ENV.update(m.ENV)
 ar = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
@@ -65,6 +65,10 @@ for n in range(1, 33):
 
 ## العناصر المتحركة
 {bullets(e['moving'])}
+
+## أشياء تتفاعل ويا اللاعب
+بطلب صاحب اللعبة: العالم يحس بمِداد. غير القواعد العامة بـ`GAMEPLAY_SYSTEMS.md`، هذي خاصة بالمنطقة:
+{bullets(it.REACT[n])}
 
 ## الديكورات اللي تحچي القصة
 {bullets(e['decor'])}
