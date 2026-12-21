@@ -36,3 +36,9 @@ From now on (owner, Dec 21): no existing asset is changed without before/after i
 
 ## Baked rock shading (Dec 21)
 - `Assets/Shade/<md5>.png` — each room's depth shading, made by `Tests/BakeShade.tscn` (rerun after `tools/make_rooms.py`); CI checks every picture equals the live calculation byte for byte.
+
+## Bosses (painted parts)
+- `Assets/Art/Bosses/<boss>_<part>.png`, made by `tools/make_bosses.py` (colours read from `Scripts/Bosses/RegionBoss.gd`).
+- Parts by body: robed robe/arm, floater core/shard, machine frame/head/gear, beast shell/head, blob mass, hand palm/finger.
+- Canvas 160 units; the game draws 2 px a unit before the boss scale K. Drawn and moved by `RegionBoss._sprite`; the old shapes stay as fallback.
+- Status: generated, integrated, checked in Tests/BossPortraits and BossReel (19 of 19 beaten).
