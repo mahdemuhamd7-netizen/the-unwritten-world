@@ -9,8 +9,10 @@ extends Node2D
 const STEP := 22.0         ## spacing of outline points along an exposed face
 const WOBBLE := 5.0        ## how far an exposed face wavers in and out
 const CORNER := 20.0       ## radius of an exposed outer corner
-const DEPTH_BANDS := [18.0, 36.0, 56.0, 78.0, 104.0, 134.0, 170.0, 214.0]   ## the stone darkens in steps away from the air
 const INK := Color(0.035, 0.025, 0.06)
+const DEPTH_NEAR := 10.0   ## the rock is fully lit this close to the air
+const DEPTH_FAR := 200.0   ## ...and sinks to DEPTH_MAX this deep
+const DEPTH_MAX := 0.88
 
 var solids: Array[Rect2] = []
 var shafts: Array[Rect2] = []   ## passages beyond ceiling and floor openings
@@ -229,14 +231,14 @@ func _draw_faces(s: Dictionary) -> void:
 
 
 ## One soft map of how deep each point lies inside the rock: a chamfer distance from the nearest
-## open air, stepped into DEPTH_BANDS. Everything outside the solids' bounds counts as rock.
+## open air, eased from DEPTH_NEAR to DEPTH_FAR. Everything outside the solids' bounds counts as rock.
 func _depth_texture() -> ImageTexture:
 	if solids.is_empty():
 		return null
 	var bounds := solids[0]
 	for r in solids:
 		bounds = bounds.merge(r)
-	var pad := float(DEPTH_BANDS[DEPTH_BANDS.size() - 1])
+	var pad := DEPTH_FAR + 14.0
 	bounds = bounds.grow(pad)
 	var w := int(ceil(bounds.size.x / SHADE_CELL))
 	var h := int(ceil(bounds.size.y / SHADE_CELL))
@@ -274,11 +276,10 @@ func _depth_texture() -> ImageTexture:
 	for y in range(h):
 		for x in range(w):
 			var d := dist[y * w + x]
-			var k := 0
-			for b: float in DEPTH_BANDS:
-				if d >= b:
-					k += 1
-			img.set_pixel(x, y, Color(INK, 1.0 - pow(0.9, k)))
+			# a smooth fall into ink (no steps, so no band can read as a line): the painted rock
+			# shows in a band near the air and the heart of a mass is nearly solid ink
+			var t := clampf((d - DEPTH_NEAR) / (DEPTH_FAR - DEPTH_NEAR), 0.0, 1.0)
+			img.set_pixel(x, y, Color(INK, DEPTH_MAX * t * t * (3.0 - 2.0 * t)))
 	_shade_rect = Rect2(bounds.position, Vector2(w, h) * SHADE_CELL)
 	return ImageTexture.create_from_image(img)
 
@@ -336,19 +337,35 @@ func _edge_strip(top: PackedVector2Array) -> void:
 		draw_colored_polygon(quad, Color.WHITE, uv, edge)
 
 
-## Ceiling growth, placed by world position so it never repeats in step with the wall texture.
+## Ceiling growth: hanging roots and threads of ink that sway as they fall, never straight teeth,
+## so an underside never reads as spikes. Placed by world position so it never repeats in step with
+## the wall texture.
 func _drips(y: float, part: Vector2) -> void:
 	var x := part.x + 18.0
 	while x < part.y - 18.0:
 		var h := fposmod(sin(x * 12.9898) * 43758.5453, 1.0)
-		var len := 10.0 + h * 46.0
-		var w := 5.0 + h * 7.0
-		if h > 0.18:
-			var tip := Vector2(x + (h - 0.5) * 10.0, y + len)
-			draw_colored_polygon(PackedVector2Array([Vector2(x - w, y - 2.0), Vector2(x + w, y - 2.0), tip]), INK)
-			if h > 0.82:   # a bead of ink about to fall
-				draw_circle(tip + Vector2(0, 7), 3.5, Color(INK, 0.9))
-		x += 26.0 + h * 40.0
+		var h2 := fposmod(sin(x * 78.233) * 12345.678, 1.0)
+		if h > 0.22:
+			var length := 14.0 + h * 58.0
+			var w := 2.5 + h2 * 3.5
+			var sway := (h2 - 0.5) * 22.0
+			var left := PackedVector2Array()
+			var right := PackedVector2Array()
+			for i in range(9):
+				var t := float(i) / 8.0
+				var c := Vector2(x + sway * t * t, y - 2.0 + length * t)
+				var half := w * (1.0 - t) + 0.6
+				left.append(c + Vector2(-half, 0))
+				right.append(c + Vector2(half, 0))
+			right.reverse()
+			left.append_array(right)
+			draw_colored_polygon(left, INK)
+			if h2 > 0.7:   # a short side root
+				var base := Vector2(x + sway * 0.16, y + length * 0.4)
+				draw_polyline(PackedVector2Array([base, base + Vector2(signf(sway + 0.1) * 9.0, 8.0), base + Vector2(signf(sway + 0.1) * 12.0, 18.0)]), INK, 2.0, true)
+			if h > 0.86:   # a bead of ink about to fall
+				draw_circle(Vector2(x + sway, y + length + 6.0), 3.0, Color(INK, 0.9))
+		x += 22.0 + h * 46.0
 
 
 ## The passage through a ceiling or floor opening: the same stone, set back and in shadow, with a
