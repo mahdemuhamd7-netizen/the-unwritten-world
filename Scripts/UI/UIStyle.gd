@@ -45,6 +45,24 @@ static func line_box(bg: Color, border: Color, pad := Vector2(26, 14)) -> StyleB
 	return sb
 
 
+## A painted button bar (tools/make_ui_v2.py), 9-sliced; falls back to the line box.
+static func tex_box(state: String, fallback: StyleBox, pad := Vector2(30, 14)) -> StyleBox:
+	var tex := ArtLibrary.texture("UI/btn_%s.png" % state)
+	if tex == null:
+		return fallback
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = 28
+	sb.texture_margin_right = 28
+	sb.texture_margin_top = 20
+	sb.texture_margin_bottom = 20
+	sb.content_margin_left = pad.x
+	sb.content_margin_right = pad.x
+	sb.content_margin_top = pad.y
+	sb.content_margin_bottom = pad.y
+	return sb
+
+
 ## One theme for every Control in the game (set on the window in Main).
 static func theme() -> Theme:
 	if _theme != null:
@@ -52,9 +70,9 @@ static func theme() -> Theme:
 	var t := Theme.new()
 	t.default_font_size = 30
 	# the logo's hand: thin gold lines on deep night, nearly square corners, no heavy fills
-	t.set_stylebox("normal", "Button", line_box(Color(0.03, 0.035, 0.08, 0.55), Color(GOLD_DIM, 0.7)))
-	t.set_stylebox("hover", "Button", line_box(Color(0.1, 0.09, 0.2, 0.8), GOLD))
-	t.set_stylebox("pressed", "Button", line_box(Color(0.2, 0.15, 0.08, 0.85), GOLD))
+	t.set_stylebox("normal", "Button", tex_box("normal", line_box(Color(0.03, 0.035, 0.08, 0.55), Color(GOLD_DIM, 0.7))))
+	t.set_stylebox("hover", "Button", tex_box("hover", line_box(Color(0.1, 0.09, 0.2, 0.8), GOLD)))
+	t.set_stylebox("pressed", "Button", tex_box("pressed", line_box(Color(0.2, 0.15, 0.08, 0.85), GOLD)))
 	t.set_stylebox("focus", "Button", line_box(Color(0, 0, 0, 0), Color(GOLD, 0.9)))
 	t.set_stylebox("disabled", "Button", line_box(Color(0.03, 0.035, 0.08, 0.35), Color(GOLD_DIM, 0.3)))
 	t.set_color("font_color", "Button", PALE)
@@ -204,7 +222,18 @@ static func arch_frame(ci: CanvasItem, r: Rect2, col := GOLD, fill := Color(0.02
 			var x := r.position.x + r.size.x * t
 			var u := 1.0 - absf(t - 0.5) * 2.0
 			shape.append(Vector2(x, lerpf(r.position.y + peak, r.position.y, sin(u * PI * 0.5))))
-		ci.draw_colored_polygon(shape, fill)
+		var vellum := ArtLibrary.texture("UI/panel_vellum.png")
+		if vellum != null:   # dark, written-over vellum inside the arch
+			var uvs := PackedVector2Array()
+			for q in shape:
+				uvs.append((q - r.position) / 512.0)
+			ci.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			ci.draw_colored_polygon(shape, Color(1, 1, 1, fill.a), uvs, vellum)
+			# a soft darkening toward the bottom, so the text near the top reads first
+			var low := PackedVector2Array([Vector2(r.position.x, r.end.y - r.size.y * 0.35), Vector2(r.end.x, r.end.y - r.size.y * 0.35), r.end, Vector2(r.position.x, r.end.y)])
+			ci.draw_polygon(low, PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0, 0, 0, 0.35), Color(0, 0, 0, 0.35)]))
+		else:
+			ci.draw_colored_polygon(shape, fill)
 	for k in range(2):
 		var g := float(k) * 12.0
 		var x0 := r.position.x + g

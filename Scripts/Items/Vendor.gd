@@ -2,8 +2,8 @@ class_name Vendor
 extends Node2D
 ## رسّامة الخرائط: the cartographer. She sits in a quiet corner of the city drawing what the hero
 ## has walked through, and sells him the map for golden ink. Standing next to her shows the shop
-## button (HUD). Drawn in code: a tall robe patched with map scraps, a rolled-scroll head with two
-## lamp-lit eyes, and a quill staff with a hanging lantern that swings as she sways.
+## button (HUD). Painted (tools/make_npcs.py): a tall hooded figure in a cloak sewn from old map
+## scraps, a cracked vellum half-mask lit from below by the lantern on her quill-staff.
 
 const ROBE := Color(0.24, 0.27, 0.42)
 const ROBE_D := Color(0.15, 0.16, 0.28)
@@ -16,7 +16,6 @@ var _near := false
 
 
 func setup(pos: Vector2) -> void:
-	InkMaterial.apply(self)   # painterly texture on the body
 	position = pos
 	z_index = 5
 	var area := WorldObjects.area_for(Rect2(-180, -260, 360, 260), WorldPhysics.LAYER_PLAYER)
@@ -42,6 +41,27 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	var frames := ArtLibrary.frames("NPC", "cartographer")
+	if frames.is_empty():
+		_draw_fallback()
+		return
+	# warm lamplight on the ground and the wall behind her (the lantern hangs to her right)
+	var flick := 0.85 + 0.15 * sin(_t * 9.0) * sin(_t * 3.7)
+	draw_circle(Vector2(72, -150), 120.0, Color(1.0, 0.7, 0.35, 0.05 * flick))
+	draw_circle(Vector2(72, -150), 60.0, Color(1.0, 0.78, 0.4, 0.07 * flick))
+	var tex := ArtLibrary.frame_at(frames, _t, 3.0)
+	var k := 0.82 / ArtLibrary.K   # a head and a half taller than the hero, not a giant
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(k, k))
+	draw_texture(tex, Vector2(-150, -292) * ArtLibrary.K)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _near:   # a gold diamond over her head: she can be spoken to
+		var y := -228.0 + sin(_t * 4.0) * 5.0
+		draw_colored_polygon(PackedVector2Array([Vector2(0, y - 12), Vector2(12, y), Vector2(0, y + 12), Vector2(-12, y)]), GOLD)
+		draw_polyline(PackedVector2Array([Vector2(0, y - 12), Vector2(12, y), Vector2(0, y + 12), Vector2(-12, y), Vector2(0, y - 12)]), INK, 2.0, true)
+
+
+## The old code drawing, used only if the painted frames are missing.
+func _draw_fallback() -> void:
 	var sway := sin(_t * 1.3) * 3.0
 	# lantern glow on the ground and the wall behind her
 	draw_circle(Vector2(78, -170), 90.0, Color(1.0, 0.75, 0.35, 0.07))

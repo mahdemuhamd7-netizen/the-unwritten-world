@@ -488,6 +488,7 @@ var _shop_panel: PanelContainer
 var _shop_status: Label
 var _shop_buy: Button
 var _shop_say: Label
+var _shop_rows: Array[Button] = []
 var _say_lines := PackedStringArray()
 var _say_i := 0
 var _say_t := 0.0
@@ -523,40 +524,78 @@ func _build_shop() -> void:
 	_shop_btn.pressed.connect(_open_shop)
 	add_child(_shop_btn)
 	_shop_panel = PanelContainer.new()
-	_place(_shop_panel, Control.PRESET_CENTER, Vector2(-380, -330), Vector2(760, 660))
+	_place(_shop_panel, Control.PRESET_CENTER, Vector2(-600, -360), Vector2(1200, 720))
 	_shop_panel.visible = false
 	_shop_panel.theme = UIStyle.theme()
 	_shop_panel.draw.connect(func() -> void: UIStyle.arch_frame(_shop_panel, Rect2(Vector2.ZERO, _shop_panel.size)))
 	add_child(_shop_panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 34)
+	_shop_panel.add_child(row)
+	# her face, close: the cracked half-mask in the lamplight
+	var face := TextureRect.new()
+	face.texture = ArtLibrary.texture("NPC/cartographer_portrait.png")
+	face.custom_minimum_size = Vector2(300, 300)
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	face.draw.connect(func() -> void:
+		face.draw_rect(Rect2(Vector2(-6, -6), face.size + Vector2(12, 12)), UIStyle.GOLD, false, 2.5)
+		face.draw_rect(Rect2(Vector2(4, 4), face.size - Vector2(8, 8)), Color(UIStyle.GOLD, 0.45), false, 1.5)
+		UIStyle.bead(face, Vector2(face.size.x * 0.5, -6), 7.0)
+		UIStyle.bead(face, Vector2(face.size.x * 0.5, face.size.y + 6), 7.0))
+	row.add_child(face)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 18)
-	_shop_panel.add_child(box)
+	box.add_theme_constant_override("separation", 14)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(box)
 	var head := Label.new()
 	head.text = Lang.t("cartographer")
 	head.add_theme_font_size_override("font_size", 44)
 	head.add_theme_color_override("font_color", UIStyle.GOLD)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(head)
-	var item := Label.new()
-	item.text = Lang.t("map_item") % GameState.MAP_PRICE
-	item.add_theme_font_size_override("font_size", 32)
-	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_shop_say = Label.new()
-	_shop_say.add_theme_font_size_override("font_size", 30)
+	_shop_say.add_theme_font_size_override("font_size", 28)
 	_shop_say.add_theme_color_override("font_color", UIStyle.PALE)
-	_shop_say.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_shop_say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_shop_say.custom_minimum_size = Vector2(0, 90)
+	_shop_say.custom_minimum_size = Vector2(0, 84)
 	box.add_child(_shop_say)
-	box.add_child(item)
+	var goods: Array = [["UI/shop_map.png", "shop_map_title", "map_desc", GameState.MAP_PRICE, _buy_map],
+		["Items/tool_spool.png", "refill_title", "refill_desc", GameState.REFILL_PRICE, _buy_refill]]
+	_shop_rows.clear()
+	for g: Array in goods:
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 18)
+		var icon := TextureRect.new()
+		icon.texture = ArtLibrary.texture(String(g[0]))
+		icon.custom_minimum_size = Vector2(92, 92)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		line.add_child(icon)
+		var words := VBoxContainer.new()
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var t := Label.new()
+		t.text = Lang.t(String(g[1]))
+		t.add_theme_font_size_override("font_size", 32)
+		words.add_child(t)
+		var d := Label.new()
+		d.text = Lang.t(String(g[2]))
+		d.add_theme_font_size_override("font_size", 24)
+		d.add_theme_color_override("font_color", UIStyle.MUTED)
+		words.add_child(d)
+		line.add_child(words)
+		var buy := _menu_button(Lang.t("price") % int(g[3]), g[4], 84.0)
+		buy.custom_minimum_size.x = 250
+		buy.size_flags_horizontal = Control.SIZE_SHRINK_END
+		line.add_child(buy)
+		box.add_child(line)
+		_shop_rows.append(buy)
 	_shop_status = Label.new()
-	_shop_status.add_theme_font_size_override("font_size", 28)
+	_shop_status.add_theme_font_size_override("font_size", 26)
 	_shop_status.add_theme_color_override("font_color", UIStyle.MUTED)
-	_shop_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_shop_status)
-	_shop_buy = _menu_button(Lang.t("buy_map"), _buy_map, 92.0)
-	box.add_child(_shop_buy)
-	box.add_child(_menu_button(Lang.t("back"), _close_shop, 84.0))
+	_shop_buy = _shop_rows[0]
+	box.add_child(_menu_button(Lang.t("back"), _close_shop, 80.0))
 	EventBus.vendor_near.connect(func(near: bool) -> void: _shop_btn.visible = near and not _shop_panel.visible)
 	_rest_btn = _prompt_button(Lang.t("rest"), "candle")
 	_place(_rest_btn, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -160 - safe.w), Vector2(320, 92))
@@ -572,15 +611,16 @@ func _build_shop() -> void:
 
 
 func _refresh_shop() -> void:
+	_shop_status.text = Lang.t("have") % GameState.coins
+	_shop_rows[0].disabled = GameState.has_map or GameState.coins < GameState.MAP_PRICE
 	if GameState.has_map:
-		_shop_status.text = Lang.t("have_map")
-		_shop_buy.disabled = true
-	elif GameState.coins < GameState.MAP_PRICE:
-		_shop_status.text = Lang.t("need") % [GameState.coins, GameState.MAP_PRICE]
-		_shop_buy.disabled = true
-	else:
-		_shop_status.text = Lang.t("have") % GameState.coins
-		_shop_buy.disabled = false
+		_shop_rows[0].text = Lang.t("have_map")
+	var full := true
+	for t in GameState.tools_owned:
+		if int(GameState.tool_charges.get(t, 0)) < int(ToolArt.MAX_CHARGES.get(String(t), 3)):
+			full = false
+	_shop_rows[1].disabled = full or GameState.coins < GameState.REFILL_PRICE
+	_shop_rows[1].text = Lang.t("refill_none") if full else Lang.t("price") % GameState.REFILL_PRICE
 
 
 func _open_shop() -> void:
@@ -603,6 +643,13 @@ func _close_shop() -> void:
 	_shop_panel.visible = false
 	get_tree().paused = false
 	_shop_btn.visible = true
+
+
+func _buy_refill() -> void:
+	if GameState.buy_refill():
+		AudioManager.play("item_get")
+		_say("cartographer_thanks")
+	_refresh_shop()
 
 
 func _buy_map() -> void:

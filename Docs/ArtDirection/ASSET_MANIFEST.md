@@ -19,3 +19,14 @@ HangingRoots.gd, HeroMotionFX.gd, TerrainSpark.gd, Foliage.gd spring motion.
   this environment's network blocks api.spritecook.ai, so nothing from SpriteCook is in the game yet.
 
 From now on (owner, Dec 21): no existing asset is changed without before/after images and the owner's yes.
+
+## Dec 21, evening: items, tools, the cartographer, interface
+| Asset | Path | Source | Replaces |
+|---|---|---|---|
+| Writer's Tear (8 frames) | Assets/Art/Items/writer_tear_*.png | tools/make_items_v3.py | heart_shard (kept on disk) |
+| Deputy's Quill (8 frames) | Assets/Art/Items/deputy_quill_*.png | tools/make_items_v3.py | ink_vessel flask (kept on disk, unused) |
+| Original Line, vellum (8) | Assets/Art/Items/vellum_line_*.png | tools/make_items_v3.py | original_line |
+| Margin Quill, raven (8) | Assets/Art/Items/raven_quill_*.png | tools/make_items_v3.py | quill_margin |
+| Tool icons | Assets/Art/Items/tool_stub.png, tool_ember.png, tool_spool.png | tools/make_items_v3.py | code shapes in ToolArt (kept as fallback) |
+| Cartographer (6 frames + portrait) | Assets/Art/NPC/cartographer_*.png | tools/make_npcs.py | code drawing in Vendor (kept as fallback) |
+| Panel vellum, buttons, shop map, title | Assets/Art/UI/panel_vellum.png, btn_*.png, shop_map.png, title_bg.png | tools/make_ui_v2.py | line boxes (fallback), flat brown ledge |
