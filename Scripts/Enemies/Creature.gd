@@ -112,10 +112,20 @@ func setup(kind_id: String) -> void:
 	spec = KINDS[kind]
 	arch = String(spec["arch"])
 	shape = String(spec["shape"])
-	col = spec["c"]
-	dark = spec["d"]
-	lite = spec["l"]
+	# (Dec 21, the owner: "they look like a children's game") the grim pass: every body is worn
+	# and ink-stained, colours muted toward old ink, so only the eye burns bright
+	col = _grim(spec["c"], 0.38)
+	dark = _grim(spec["d"], 0.2).darkened(0.25)
+	lite = _grim(spec["l"], 0.3).darkened(0.12)
 	eye_col = spec["e"]
+
+
+const GRIME := Color(0.11, 0.09, 0.12)
+
+
+static func _grim(c: Color, k: float) -> Color:
+	var g := c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance(), c.a), 0.4)   # desaturate
+	return Color(g.lerp(GRIME, k), c.a)
 
 
 func flies() -> bool:
@@ -127,7 +137,7 @@ func _ready() -> void:
 	if spec.is_empty():
 		setup(kind)
 	collision_layer = WorldPhysics.LAYER_ENEMIES
-	collision_mask = WorldPhysics.LAYER_WORLD
+	collision_mask = WorldPhysics.LAYER_WORLD | WorldPhysics.LAYER_ENEMY_WALL
 	var cs := CollisionShape2D.new()
 	var r := RectangleShape2D.new()
 	r.size = HALF * 2.0
@@ -170,7 +180,8 @@ func _physics_process(delta: float) -> void:
 func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 	match state:
 		S.IDLE:
-			var speed := 80.0 if arch != "shooter" else 40.0
+			var speed := 58.0 if arch != "shooter" else 32.0
+			speed *= 0.85 + 0.15 * sin(_t * 1.3)   # an unhurried, uneven gait, not a conveyor belt
 			velocity.x = dir * speed
 			if is_on_wall() or _edge_ahead():
 				dir = -dir
@@ -178,19 +189,19 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 				dir = 1 if to_p.x > 0.0 else -1
 				_aim = to_p.normalized()
 				state = S.WINDUP
-				timer = 0.55
+				timer = 0.7
 		S.WINDUP:   # the tell: it stops, shivers and its eye flares
 			velocity.x = 0.0
-			var k := 1.0 - maxf(timer, 0.0) / 0.55
+			var k := 1.0 - maxf(timer, 0.0) / 0.7
 			_squash = Vector2(1.0 + 0.18 * k + sin(_t * 70.0) * 0.03, 1.0 - 0.22 * k)
 			if timer <= 0.0:
 				state = S.ACT
 				match arch:
 					"charger":
-						timer = 1.4
+						timer = 1.0
 						AudioManager.play("transit", 0.8, -6.0)
 					"hopper":
-						velocity = Vector2(dir * 440.0, -820.0)
+						velocity = Vector2(dir * 330.0, -760.0)
 						_squash = Vector2(0.75, 1.3)
 						AudioManager.play("jump", 0.8, -4.0)
 					"shooter":
@@ -200,7 +211,7 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 		S.ACT:
 			match arch:
 				"charger":
-					velocity.x = dir * 560.0
+					velocity.x = move_toward(velocity.x, dir * 400.0, 1600.0 * get_physics_process_delta_time())   # builds up speed
 					if is_on_wall() or timer <= 0.0 or _edge_ahead():
 						_squash = Vector2(1.3, 0.7)
 						state = S.DAZED if is_on_wall() else S.RECOVER
@@ -221,7 +232,7 @@ func _ground(delta: float, sees: bool, to_p: Vector2) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, 1400.0 * delta)
 			if timer <= 0.0:
 				state = S.IDLE
-				cool = 1.2
+				cool = 1.6
 	velocity.y = minf(velocity.y + WorldPhysics.GRAVITY_FALL * delta, 1800.0)
 	move_and_slide()
 
@@ -234,17 +245,17 @@ func _fly(delta: float, p: PlayerController, sees: bool, to_p: Vector2) -> void:
 			velocity = velocity.lerp(want * 2.0, minf(1.0, delta * 3.0))
 			if sees and cool <= 0.0:
 				state = S.WINDUP
-				timer = 0.5
+				timer = 0.65
 		S.WINDUP:
 			velocity = velocity.lerp(-to_p.normalized() * 120.0, minf(1.0, delta * 6.0))
 			_squash = Vector2(1.0 + sin(_t * 60.0) * 0.05, 1.0)
 			if timer <= 0.0 and p != null:
 				_aim = (p.global_position - global_position).normalized()
 				state = S.ACT
-				timer = 0.9
+				timer = 0.8
 				AudioManager.play("transit", 1.3, -7.0)
 		S.ACT:
-			velocity = velocity.lerp(_aim * 640.0, minf(1.0, delta * 5.0))
+			velocity = velocity.lerp(_aim * 420.0, minf(1.0, delta * 4.0))
 			if timer <= 0.0:
 				state = S.RECOVER
 				timer = 1.2
@@ -253,7 +264,7 @@ func _fly(delta: float, p: PlayerController, sees: bool, to_p: Vector2) -> void:
 			velocity = velocity.lerp(want.normalized() * 220.0, minf(1.0, delta * 2.0))
 			if timer <= 0.0 or want.length() < 30.0:
 				state = S.IDLE
-				cool = 1.0
+				cool = 1.5
 	move_and_slide()
 	if is_on_wall() or is_on_ceiling() or is_on_floor():
 		if state == S.ACT:
@@ -332,15 +343,26 @@ func _draw() -> void:
 	var walk := sin(_t * 9.0) if state == S.IDLE else sin(_t * 22.0) * 0.6
 	var eye_r := 4.0 + (5.0 if state == S.WINDUP else 0.0)
 	var eye := Vector2(14 * f, -12)
+	if BODY.has(kind):   # stationery come to life (third art pass)
+		eye = _draw_stationery(String(BODY[kind]), f, c, dk, lt)
+		eye_r *= 0.55
+	else:
+		_draw_legacy_shape(f, walk, c, dk, lt, eye, eye_r)
+	# the eye: a sunken socket with one burning point that flares during the tell
+	draw_circle(eye, eye_r + 3.0, Color(OUTLINE, 0.9))
+	draw_circle(eye, eye_r + 9.0 + (6.0 if state == S.WINDUP else 0.0), Color(eye_col, 0.16))
+	draw_circle(eye, eye_r + 3.5, Color(eye_col, 0.35))
+	draw_circle(eye, eye_r, eye_col)
+	draw_circle(eye, eye_r * 0.45, Color(1, 1, 0.92, 0.9))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_legacy_shape(f: float, walk: float, c: Color, dk: Color, lt: Color, eye: Vector2, eye_r: float) -> void:
+	var mod := Color(2, 2, 2) if _flash > 0.0 else Color.WHITE
 	match shape:
 		"spiky":
-			for i in range(9):
-				var a := PI + i * PI / 8.0
-				var b := Vector2(cos(a), sin(a) * 0.8)
-				draw_colored_polygon(PackedVector2Array([b * 20.0 + Vector2(cos(a + 0.3), 0) * 6.0, b * 20.0 - Vector2(cos(a + 0.3), 0) * 6.0, b * (36.0 + sin(_t * 4.0 + i) * 3.0)]), dk)
-			_ellipse(Vector2(0, 4), Vector2(30, 22), c)
-			_ellipse(Vector2(-6, -4), Vector2(14, 8), lt)
-			_legs(4, walk, dk)
+			eye = _draw_bramble(f, walk, c, dk, lt)
+			eye_r *= 0.7
 		"flower":
 			draw_line(Vector2(0, 28), Vector2(0, 0), dk, 6.0)
 			for i in range(6):
@@ -371,12 +393,18 @@ func _draw() -> void:
 			eye = Vector2(4 * f, bob)
 			eye_r += 2.0
 		"insect":
-			_legs(6, walk, dk)
-			_ellipse(Vector2(-6 * f, 4), Vector2(24, 15), c)
-			_ellipse(Vector2(18 * f, -2), Vector2(12, 11), dk)
-			draw_line(Vector2(24 * f, -8), Vector2(36 * f, -24 + walk * 3.0), dk, 2.0)
-			_ellipse(Vector2(-10 * f, -2), Vector2(10, 5), lt)
-			eye = Vector2(22 * f, -4)
+			match kind:   # each one built from what its region is made of
+				"key_crab":
+					eye = _draw_crab(f, c, dk, lt, "key")
+				"draft_crab":
+					eye = _draw_crab(f, c, dk, lt, "paper")
+				"tick_beetle":
+					eye = _draw_clock_beetle(f, c, dk, lt)
+				"footnote_mite":
+					eye = _draw_mite(f, c, dk, lt)
+				_:
+					eye = _draw_spider(f, walk, c, dk, lt)
+			eye_r *= 0.55
 		"needle":
 			_legs(2, walk, dk)
 			draw_colored_polygon(PackedVector2Array([Vector2(-26 * f, -6), Vector2(-26 * f, 10), Vector2(40 * f, 2)]), c)
@@ -477,10 +505,6 @@ func _draw() -> void:
 			_ellipse(Vector2(0, 4), Vector2(30 + wob, 24 - wob), c)
 			_ellipse(Vector2(-8, -6), Vector2(12, 7), lt)
 			_ellipse(Vector2(0, 22), Vector2(26, 6), dk)
-	# the eye: one bright point that flares during the tell
-	draw_circle(eye, eye_r + 4.0, Color(eye_col, 0.3))
-	draw_circle(eye, eye_r, eye_col)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _ellipse(c: Vector2, r: Vector2, color: Color) -> void:
@@ -496,3 +520,544 @@ func _legs(n: int, walk: float, color: Color) -> void:
 		var lx := -22.0 + i * (44.0 / maxf(1.0, n - 1.0))
 		var ph := walk * (1.0 if i % 2 == 0 else -1.0)
 		draw_line(Vector2(lx, 16), Vector2(lx + ph * 6.0, 28), color, 3.0, true)
+
+
+# ---------------------------------------------------------- detailed bodies (second art pass)
+const OUTLINE := Color(0.05, 0.035, 0.07)
+
+
+## An ellipse with an ink rim, a shadowed underside, a lit top and a small glint: reads as a round
+## hard body under a light from the upper left, not a flat disc.
+func _shell(c: Vector2, r: Vector2, base: Color, shade: Color, lit: Color, rot := 0.0) -> void:
+	_ellipse_rot(c, r + Vector2(3.5, 3.5), OUTLINE, rot)
+	_ellipse_rot(c, r, shade, rot)
+	_ellipse_rot(c + Vector2(-r.x * 0.06, -r.y * 0.12).rotated(rot), r * Vector2(0.94, 0.8), base, rot)
+	_ellipse_rot(c + Vector2(-r.x * 0.3, -r.y * 0.42).rotated(rot), r * Vector2(0.42, 0.24), Color(lit, 0.75), rot)
+	draw_circle(c + Vector2(-r.x * 0.42, -r.y * 0.5).rotated(rot), maxf(1.5, r.y * 0.1), Color(1, 1, 1, 0.55))
+
+
+func _ellipse_rot(c: Vector2, r: Vector2, color: Color, rot: float) -> void:
+	var pts := PackedVector2Array()
+	for i in range(24):
+		var a := i * TAU / 24.0
+		pts.append(c + Vector2(cos(a) * r.x, sin(a) * r.y).rotated(rot))
+	draw_colored_polygon(pts, color)
+
+
+## A jointed leg from [param hip] to [param foot], its knee lifted [param lift] above the middle:
+## an ink line under a coloured line, a darker shin and a small claw at the foot.
+func _joint_leg(hip: Vector2, foot: Vector2, lift: float, upper: Color, lower: Color, w: float) -> void:
+	# three segments: up and out to the knee, down to the ankle, a short hooked foot
+	var reach := foot - hip
+	var knee := hip + Vector2(reach.x * 0.38, -lift)
+	var ankle := foot + Vector2(-reach.x * 0.08, -9.0)
+	for seg in [[hip, knee, w, upper], [knee, ankle, w * 0.8, lower], [ankle, foot, w * 0.55, lower]]:
+		draw_line(seg[0], seg[1], OUTLINE, float(seg[2]) + 3.0, true)
+	for seg in [[hip, knee, w, upper], [knee, ankle, w * 0.8, lower], [ankle, foot, w * 0.55, lower]]:
+		draw_line(seg[0], seg[1], seg[3], float(seg[2]), true)
+	draw_circle(knee, w * 0.55, OUTLINE)
+	draw_circle(knee, w * 0.3, upper.lightened(0.25))
+	draw_circle(ankle, w * 0.4, OUTLINE)
+
+
+## Thread spider of the Bindery (and its cousins): a stitched abdomen, a plated thorax, a head with a
+## cluster of eyes and two fangs that open wide during the tell; eight jointed legs with a real gait
+## (two alternating groups), far legs darker behind the body.
+func _draw_spider(f: float, walk: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var lean := -0.18 * f if tell else 0.0
+	var gait := _t * (10.0 if state == S.IDLE else 18.0)
+	var ground := 28.0
+	var hip_y := 0.0
+	for side: int in [0, 1]:   # 0 = far legs (behind), 1 = near legs (in front)
+		var far := side == 0
+		for i in range(4):
+			var hx := (-6.0 + i * 7.0) * f
+			var spread := (-1.6 + i * 1.07)   # back legs reach back, front legs reach forward
+			var ph := gait + i * PI * 0.5 + (PI if far else 0.0)
+			var step := sin(ph) * 7.0 if state != S.DAZED else 0.0
+			var lift := maxf(0.0, cos(ph)) * 6.0
+			var fx := hx + (spread * 24.0 + step) * f + (4.0 if far else 0.0) * f
+			var foot := Vector2(fx, ground - lift)
+			if tell and i == 3:
+				foot = Vector2(hx + 30.0 * f, -22.0)   # the front pair rears up: the warning
+			var hip := Vector2(hx * 0.6, hip_y - 4.0)
+			var col_u := dk.darkened(0.35) if far else dk
+			var col_l := Color(0.55, 0.56, 0.62) if not far else Color(0.35, 0.36, 0.42)   # steel needles
+			_joint_leg(hip, foot, 20.0 - i * 1.5, col_u, col_l, 2.6 if far else 3.4)
+		if far:
+			# abdomen, thorax, head
+			# abdomen: a spool wound tight with red thread, a loose end trailing behind
+			var ab := Vector2(-22.0 * f, -6.0)
+			_shell(ab, Vector2(24, 19), c, dk, lt, lean)
+			for k in range(7):   # the wound thread
+				var yy := -15.0 + k * 4.6
+				var half := sqrt(maxf(0.0, 1.0 - pow(yy / 19.0, 2.0))) * 22.0
+				draw_line(ab + Vector2(-half, yy), ab + Vector2(half, yy + 1.5), Color(dk.darkened(0.2), 0.75), 1.6, true)
+			draw_polyline(PackedVector2Array([ab + Vector2(-22.0 * f, 4.0), ab + Vector2(-34.0 * f, 10.0 + sin(_t * 3.0) * 3.0), ab + Vector2(-44.0 * f, 6.0 + sin(_t * 3.0 + 1.0) * 5.0)]), lt, 1.6, true)
+			for k in range(2):   # the stitched seam down its back
+				var a := Vector2((-30.0 + k * 9.0) * f, -19.0)
+				draw_line(a + Vector2(-3, -3), a + Vector2(3, 3), lt.lightened(0.3), 2.0, true)
+				draw_line(a + Vector2(3, -3), a + Vector2(-3, 3), lt.lightened(0.3), 2.0, true)
+			_shell(Vector2(2.0 * f, -6.0), Vector2(13, 10), dk.lightened(0.15), dk.darkened(0.3), lt, lean)
+	var head := Vector2(18.0 * f, -10.0) + (Vector2(4.0 * f, -6.0) if tell else Vector2.ZERO)
+	_shell(head, Vector2(11, 9), c, dk, lt, lean)
+	# fangs: open wide in the tell, chewing slowly otherwise
+	var open := 0.9 if tell else 0.25 + 0.15 * sin(_t * 5.0)
+	for s: float in [-1.0, 1.0]:
+		var root := head + Vector2(8.0 * f, 4.0 + s * 2.0)
+		var tip := root + Vector2(10.0 * f, 6.0 * s * open + 6.0).rotated(-0.3 * s * open * f)
+		draw_line(root, tip, OUTLINE, 5.0, true)
+		draw_line(root, tip, lt, 2.5, true)
+	# small eyes around the main one
+	for k in range(3):
+		draw_circle(head + Vector2((3.0 + k * 3.5) * f, -5.0 + absf(k - 1.0) * 2.0), 1.8, Color(eye_col, 0.8))
+	return head + Vector2(5.0 * f, -1.0)
+
+
+## Bramble crawler of the Garden: a low armoured body under rows of curved thorns that rise and
+## splay during the tell, four jointed legs, and a long snout that sniffs the ground.
+func _draw_bramble(f: float, walk: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var bristle := 1.35 if tell else 1.0 + 0.05 * sin(_t * 3.0)
+	var gait := _t * (8.0 if state == S.IDLE else 16.0)
+	for i in range(2):   # far legs
+		var hx := (-14.0 + i * 24.0) * f
+		var ph := gait + i * PI + PI
+		_joint_leg(Vector2(hx + 4.0 * f, 6.0), Vector2(hx + (sin(ph) * 8.0 + 6.0) * f, 28.0 - maxf(0.0, cos(ph)) * 5.0), 12.0, dk.darkened(0.4), dk.darkened(0.55), 5.0)
+	# back rows of thorns behind the body
+	for row in range(2):
+		var n := 7 - row
+		for k in range(n):
+			var a := PI + 0.25 + (PI - 0.5) * float(k) / float(n - 1)
+			var base := Vector2(cos(a) * (26.0 - row * 6.0), sin(a) * (18.0 - row * 5.0) + 4.0)
+			var dirv := Vector2(cos(a - 0.35 * f), sin(a - 0.35 * f))
+			var length := (18.0 + 6.0 * sin(k * 2.3 + row)) * bristle
+			var tip := base + dirv * length
+			var side := dirv.orthogonal() * 4.5
+			var pts := PackedVector2Array([base - side, tip, base + side])
+			var outline := PackedVector2Array([base - side * 1.5, tip + dirv * 2.0, base + side * 1.5])
+			draw_colored_polygon(outline, OUTLINE)
+			draw_colored_polygon(pts, dk if row == 0 else c.darkened(0.15))
+			draw_line(base.lerp(tip, 0.55), tip, Color(lt, 0.8), 1.5, true)
+	_shell(Vector2(-2.0 * f, 6.0), Vector2(30, 19), c, dk, lt)
+	# bark plates on the flank
+	for k in range(3):
+		draw_arc(Vector2((-14.0 + k * 11.0) * f, 10.0), 7.0, PI * 0.1, PI * 0.9, 8, Color(dk, 0.9), 2.0, true)
+	# front row of thorns over the body
+	for k in range(5):
+		var a := PI + 0.6 + (PI - 1.2) * float(k) / 4.0
+		var base := Vector2(cos(a) * 20.0 - 2.0 * f, sin(a) * 12.0 + 4.0)
+		var dirv := Vector2(cos(a - 0.5 * f), sin(a - 0.5 * f))
+		var tip := base + dirv * 14.0 * bristle
+		var side := dirv.orthogonal() * 3.5
+		draw_colored_polygon(PackedVector2Array([base - side * 1.5, tip + dirv * 2.0, base + side * 1.5]), OUTLINE)
+		draw_colored_polygon(PackedVector2Array([base - side, tip, base + side]), lt.darkened(0.15))
+	for i in range(2):   # near legs
+		var hx := (-14.0 + i * 24.0) * f
+		var ph := gait + i * PI
+		_joint_leg(Vector2(hx, 10.0), Vector2(hx + (sin(ph) * 8.0 + 4.0) * f, 28.0 - maxf(0.0, cos(ph)) * 5.0), 12.0, dk, dk.darkened(0.25), 6.0)
+	# head: low and heavy, snout to the ground while walking, raised with jaws open in the tell
+	var sniff := sin(_t * 6.0) * 1.5
+	var head := Vector2(30.0 * f, (0.0 if tell else 10.0) + sniff)
+	_shell(head, Vector2(13, 10), c.darkened(0.1), dk, lt, (-0.3 if tell else 0.25) * f)
+	var snout := head + Vector2(12.0 * f, 4.0)
+	_shell(snout, Vector2(7, 5), c.darkened(0.2), dk, lt)
+	draw_circle(snout + Vector2(5.0 * f, 0.0), 1.6, OUTLINE)
+	if tell:   # jaws: two hooked mandibles open toward the hero
+		for s: float in [-1.0, 1.0]:
+			var r0 := snout + Vector2(2.0 * f, 3.0 * s)
+			var r1 := r0 + Vector2(9.0 * f, 8.0 * s)
+			draw_line(r0, r1, OUTLINE, 4.0, true)
+			draw_line(r0, r1, lt, 2.0, true)
+	return head + Vector2(4.0 * f, -4.0)
+
+
+
+## Key crab (Seal Vaults) and draft crab (Palimpsest Sea): a wide carapace and two raised claws.
+## The key crab's shell is a brass lock plate with a keyhole and its claws are key bits; the draft
+## crab is folded wet paper, layered like a stack of drafts, with lines of old text on its back.
+func _draw_crab(f: float, c: Color, dk: Color, lt: Color, motif: String) -> Vector2:
+	var tell := state == S.WINDUP
+	var gait := _t * (9.0 if state == S.IDLE else 16.0)
+	for side: int in [0, 1]:
+		var far := side == 0
+		for i in range(3):
+			var hx := (-12.0 + i * 12.0)
+			var ph := gait + i * 2.1 + (PI if far else 0.0)
+			var foot := Vector2(hx * 1.7 + sin(ph) * 5.0, 28.0 - maxf(0.0, cos(ph)) * 4.0)
+			_joint_leg(Vector2(hx * 0.8, 4.0), foot, 12.0, dk.darkened(0.4 if far else 0.0), dk.darkened(0.55 if far else 0.15), 3.0 if far else 4.0)
+	var body := Vector2(0, 0)
+	if motif == "key":
+		var plate := PackedVector2Array([Vector2(-32, 4), Vector2(-26, -14), Vector2(0, -20), Vector2(26, -14), Vector2(32, 4), Vector2(20, 14), Vector2(-20, 14)])
+		var rim := PackedVector2Array()
+		for p in plate:
+			rim.append(p * 1.1)
+		draw_colored_polygon(rim, OUTLINE)
+		draw_colored_polygon(plate, dk)
+		var top := PackedVector2Array()
+		for p in plate:
+			top.append(p * 0.9 + Vector2(0, -2))
+		draw_colored_polygon(top, c)
+		for r in [Vector2(-22, -6), Vector2(22, -6), Vector2(-14, 8), Vector2(14, 8)]:   # rivets
+			draw_circle(r, 2.2, dk)
+			draw_circle(r + Vector2(-0.6, -0.6), 1.0, lt)
+		draw_circle(Vector2(0, -6), 5.0, OUTLINE)   # the keyhole
+		draw_colored_polygon(PackedVector2Array([Vector2(-3, -4), Vector2(3, -4), Vector2(2, 6), Vector2(-2, 6)]), OUTLINE)
+		draw_line(Vector2(-20, -12), Vector2(10, -17), Color(lt, 0.7), 2.0, true)
+	else:
+		for layer in range(3):   # three folded sheets, each a little smaller and lighter
+			var k := 1.0 - layer * 0.18
+			var off := Vector2(0, -layer * 4.0)
+			var sheet := PackedVector2Array([Vector2(-30, 6) * k + off, Vector2(-22, -12) * k + off, Vector2(0, -17) * k + off, Vector2(22, -12) * k + off, Vector2(30, 6) * k + off])
+			var rim := PackedVector2Array()
+			for p in sheet:
+				rim.append(p + (p - off).normalized() * 2.5)
+			draw_colored_polygon(rim, OUTLINE)
+			draw_colored_polygon(sheet, c.lerp(lt, layer * 0.3))
+		for k in range(3):   # lines of old text, running
+			draw_line(Vector2(-14, -12 + k * 5), Vector2(12, -13 + k * 5), Color(dk, 0.7), 1.5, true)
+	# claws: raised and open in the tell
+	for s: float in [-1.0, 1.0]:
+		var front := s == f
+		var shoulder := Vector2(s * 26.0, -4.0)
+		var hand := shoulder + Vector2(s * 14.0, -18.0 if tell else -6.0)
+		var open := 0.8 if tell else 0.25 + 0.1 * sin(_t * 4.0 + s)
+		draw_line(shoulder, hand, OUTLINE, 7.0, true)
+		draw_line(shoulder, hand, dk if not front else c.darkened(0.15), 4.5, true)
+		var up := Vector2(s * 12.0, -6.0).rotated(-open * s)
+		var low := Vector2(s * 12.0, 4.0).rotated(open * 0.5 * s)
+		if motif == "key":   # a key bit for a pincer: shaft and teeth
+			draw_line(hand, hand + up, OUTLINE, 6.0, true)
+			draw_line(hand, hand + up, lt, 3.0, true)
+			draw_line(hand + up * 0.6, hand + up * 0.6 + Vector2(0, 4), lt, 2.5, true)
+			draw_line(hand + up * 0.9, hand + up * 0.9 + Vector2(0, 4), lt, 2.5, true)
+		else:
+			draw_colored_polygon(PackedVector2Array([hand, hand + up, hand + up * 0.5 + Vector2(0, 3)]), c.lightened(0.15))
+		draw_line(hand, hand + low, OUTLINE, 5.0, true)
+		draw_line(hand, hand + low, c.darkened(0.1), 3.0, true)
+	# eyes on short stalks
+	for s: float in [-0.4, 0.4]:
+		var stalk := Vector2(s * 14.0 + 6.0 * f, -16.0)
+		draw_line(stalk, stalk + Vector2(0, -8), OUTLINE, 3.0, true)
+		draw_circle(stalk + Vector2(0, -9), 3.2, OUTLINE)
+	return body + Vector2(6.0 * f + 5.6 * f, -25.0)
+
+
+## Tick beetle (Clockwork Calendar): its shell is a brass clock face whose hands sweep while it
+## walks and jump to midnight in the tell; its legs are little gear-jointed rods.
+func _draw_clock_beetle(f: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var gait := _t * (10.0 if state == S.IDLE else 18.0)
+	for side: int in [0, 1]:
+		var far := side == 0
+		for i in range(3):
+			var hx := -14.0 + i * 13.0
+			var ph := gait + i * 2.1 + (PI if far else 0.0)
+			var foot := Vector2(hx * 1.4 + sin(ph) * 6.0 * f, 28.0 - maxf(0.0, cos(ph)) * 5.0)
+			_joint_leg(Vector2(hx, 6.0), foot, 10.0, dk.darkened(0.4 if far else 0.0), dk.darkened(0.5 if far else 0.2), 3.0)
+			if not far:
+				draw_circle(Vector2(hx, 6.0), 3.5, OUTLINE)
+				draw_circle(Vector2(hx, 6.0), 2.2, lt)
+	var face := Vector2(-4.0 * f, -4.0)
+	_shell(face, Vector2(26, 20), c, dk, lt)
+	draw_arc(face, 15.0, 0.0, TAU, 28, Color(dk, 0.9), 2.0, true)
+	for h in range(12):   # hour ticks
+		var a := h * TAU / 12.0
+		draw_line(face + Vector2(cos(a) * 12.0, sin(a) * 10.0), face + Vector2(cos(a) * 15.0, sin(a) * 12.5), dk, 1.5, true)
+	var hand_a := -PI * 0.5 if tell else _t * 2.0
+	draw_line(face, face + Vector2(cos(hand_a) * 11.0, sin(hand_a) * 9.0), OUTLINE, 2.5, true)
+	draw_line(face, face + Vector2(cos(hand_a * 0.083 - 1.2) * 7.0, sin(hand_a * 0.083 - 1.2) * 6.0), OUTLINE, 3.0, true)
+	draw_circle(face, 2.2, lt)
+	var head := Vector2(24.0 * f, -2.0)
+	_shell(head, Vector2(9, 8), dk.lightened(0.1), dk.darkened(0.3), lt)
+	for s: float in [-1.0, 1.0]:   # antennae like a clock's winding keys
+		var tip := head + Vector2(10.0 * f, -14.0 + s * 3.0 + sin(_t * 8.0 + s) * 2.0)
+		draw_line(head + Vector2(4.0 * f, -4.0), tip, OUTLINE, 2.0, true)
+		draw_circle(tip, 2.5, lt)
+	return head + Vector2(4.0 * f, -2.0)
+
+
+## Footnote mite (Footnote Caverns): a tiny round reader marked with an asterisk, carrying the
+## little number of its footnote on its back; quick ink-stroke legs.
+func _draw_mite(f: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var gait := _t * (14.0 if state == S.IDLE else 24.0)
+	for i in range(4):
+		var hx := -12.0 + i * 8.0
+		var ph := gait + i * 1.6
+		draw_line(Vector2(hx, 10.0), Vector2(hx + sin(ph) * 6.0 - 3.0, 28.0 - maxf(0.0, cos(ph)) * 4.0), OUTLINE, 3.5, true)
+		draw_line(Vector2(hx, 10.0), Vector2(hx + sin(ph) * 6.0 - 3.0, 28.0 - maxf(0.0, cos(ph)) * 4.0), dk, 2.0, true)
+	var crouch := 4.0 if tell else 0.0
+	var body := Vector2(-2.0 * f, 4.0 + crouch)
+	_shell(body, Vector2(20, 16), c, dk, lt)
+	for k in range(3):   # the asterisk
+		var a := k * PI / 3.0 + (_t * 3.0 if tell else 0.0)
+		draw_line(body + Vector2(cos(a), sin(a)) * 8.0, body - Vector2(cos(a), sin(a)) * 8.0, dk, 3.0, true)
+	draw_circle(body, 2.0, lt)
+	var head := body + Vector2(16.0 * f, -6.0)
+	_shell(head, Vector2(8, 7), dk.lightened(0.15), dk.darkened(0.3), lt)
+	return head + Vector2(3.0 * f, -1.0)
+
+
+# ------------------------------------------------------------ stationery bodies (third art pass)
+# The owner's direction: every enemy (and boss) is stationery come to life, a writing tool or a
+# desk object from the Writer's world. Each kind keeps its behaviour (arch) and region colours and
+# takes one of these bodies. They walk on little bent-wire legs, like paper clips.
+
+const BODY := {
+	"thorn_crawler": "pencil", "bloom_spitter": "inkpot", "seed_moth": "plane",
+	"comma_guard": "ruler", "sky_eye": "pushpin", "vane_bird": "plane",
+	"stitch_spider": "scissors", "needle_darter": "pen", "spool_roller": "tape",
+	"cinder_note": "envelope", "ash_heap": "eraser", "char_page": "stapler",
+	"reflection_twin": "compass", "prism_mote": "inkpot", "glass_hopper": "paperclip",
+	"footnote_mite": "pushpin", "asterisk_spinner": "sharpener", "dagger_bat": "notebook",
+	"wax_golem": "stamp", "key_crab": "stapler", "seal_drop": "inkpot",
+	"kite_scribe": "plane", "gust_page": "envelope", "quill_hawk": "pen",
+	"ink_eel": "pen", "draft_crab": "notebook", "bubble_reader": "inkpot",
+	"date_wheel": "tape", "tick_beetle": "stamp", "pendulum_bob": "compass",
+	"blank_one": "eraser", "tear_fly": "plane", "void_mouth": "stapler",
+	"stray_stroke": "pencil", "wax_drip": "eraser", "blot_spitter": "inkpot",
+	"index_hound": "ruler", "cross_ref": "paperclip", "dust_reader": "pushpin",
+	"spill_leech": "sharpener", "rain_drop": "paperclip", "gutter_gull": "envelope",
+	"knot_serpent": "pen", "reed_stalker": "pencil", "dot_spitter": "inkpot",
+	"puppet_player": "scissors", "shadow_double": "compass", "curtain_bat": "notebook",
+	"scribble": "pencil", "eraser_crumb": "eraser", "sketch_bird": "plane",
+}
+const STEEL := Color(0.72, 0.74, 0.8)
+const STEEL_DK := Color(0.38, 0.4, 0.47)
+const WOOD := Color(0.93, 0.76, 0.52)
+const GRAPHITE := Color(0.18, 0.18, 0.22)
+
+
+func _ink_poly(pts: PackedVector2Array, fill: Color, w := 3.5) -> void:
+	var out := Geometry2D.offset_polygon(pts, w)
+	if not out.is_empty():
+		draw_colored_polygon(out[0], OUTLINE)
+	# form lighting: lit from above, sinking into shadow and grime toward the underside
+	var top := INF
+	var bottom := -INF
+	for q in pts:
+		top = minf(top, q.y)
+		bottom = maxf(bottom, q.y)
+	var span := maxf(bottom - top, 1.0)
+	var cols := PackedColorArray()
+	var base := _grim(fill, 0.22) if fill.a > 0.99 else fill
+	for q in pts:
+		var t := (q.y - top) / span
+		cols.append(base.lightened(0.1 * (1.0 - t)).lerp(Color(GRIME, base.a), 0.5 * t * t))
+	draw_polygon(pts, cols)
+	# hairline cracks and an ink stain, fixed per body part so they never crawl
+	if span > 10.0 and pts.size() >= 3:
+		var cx := Vector2.ZERO
+		for q in pts:
+			cx += q
+		cx /= float(pts.size())
+		var h := fposmod(sin(pts[0].x * 3.1 + pts[1].y * 7.7 + float(kind.length())) * 4375.85, 1.0)
+		var a := pts[int(h * pts.size()) % pts.size()]
+		var mid := a.lerp(cx, 0.45) + Vector2(4.0 * (h - 0.5), 3.0)
+		draw_polyline(PackedVector2Array([a.lerp(cx, 0.08), mid, mid.lerp(cx, 0.4) + Vector2(-3.0, 2.0)]), Color(GRIME, 0.75 * base.a), 1.3, true)
+		if h > 0.55:
+			draw_circle(cx + Vector2((h - 0.75) * 14.0, span * 0.2), span * 0.12, Color(GRIME, 0.35 * base.a))
+
+
+## Two or four little legs of bent wire under a body, stepping in turn.
+func _wire_legs(xs: Array, f: float, top: float, fast: bool) -> void:
+	var gait := _t * (18.0 if fast else 10.0)
+	for i in range(xs.size()):
+		var x := float(xs[i]) * f
+		var ph := gait + i * PI
+		var foot := Vector2(x + sin(ph) * 7.0 * f, 28.0 - maxf(0.0, cos(ph)) * 6.0)
+		# jointed like an insect's: the knee rises above the body, the shin ends in a hooked claw
+		var knee := Vector2(x + (x * 0.25 + 9.0 * f), top - 8.0 - maxf(0.0, cos(ph)) * 3.0)
+		var claw := foot + Vector2(-4.0 * f, -5.0)
+		var leg := PackedVector2Array([Vector2(x, top), knee, foot, claw])
+		draw_polyline(leg, OUTLINE, 5.5, true)
+		draw_polyline(PackedVector2Array([Vector2(x, top), knee, foot]), STEEL_DK.darkened(0.35), 2.4, true)
+		draw_line(knee, knee.lerp(foot, 0.35), Color(STEEL, 0.5), 1.0, true)   # a glint on the shin
+
+
+func _draw_stationery(body: String, f: float, c: Color, dk: Color, lt: Color) -> Vector2:
+	var tell := state == S.WINDUP
+	var act := state == S.ACT
+	var bob := sin(_t * 9.0) * 1.5
+	match body:
+		"pencil":   # lying on its side, sharpened end first; charges point-first
+			_wire_legs([-18, 12], f, 8.0, act)
+			var y := -4.0 + bob
+			var tilt := (-0.12 if tell else 0.0) * f
+			draw_set_transform(Vector2(0, y), tilt, Vector2.ONE)
+			_ink_poly(PackedVector2Array([Vector2(-30 * f, -9), Vector2(18 * f, -9), Vector2(18 * f, 9), Vector2(-30 * f, 9)]), c)
+			draw_line(Vector2(-30 * f, -3), Vector2(18 * f, -3), lt, 3.0)   # the facets of the hexagon
+			draw_line(Vector2(-30 * f, 4), Vector2(18 * f, 4), dk, 2.0)
+			_ink_poly(PackedVector2Array([Vector2(18 * f, -9), Vector2(36 * f, -2), Vector2(36 * f, 2), Vector2(18 * f, 9)]), WOOD)
+			_ink_poly(PackedVector2Array([Vector2(32 * f, -3.5), Vector2(42 * f, 0), Vector2(32 * f, 3.5)]), GRAPHITE, 2.0)
+			_ink_poly(PackedVector2Array([Vector2(-40 * f, -9), Vector2(-30 * f, -9), Vector2(-30 * f, 9), Vector2(-40 * f, 9)]), STEEL)
+			for k in range(3):
+				draw_line(Vector2((-38 + k * 3) * f, -9), Vector2((-38 + k * 3) * f, 9), STEEL_DK, 1.5)
+			_ink_poly(PackedVector2Array([Vector2(-50 * f, -8), Vector2(-40 * f, -9), Vector2(-40 * f, 9), Vector2(-50 * f, 8)]), Color(0.93, 0.55, 0.6))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return Vector2(8 * f, y - 1)
+		"pen":   # a fountain pen; flies or darts nib-first, a bead of ink at the nib
+			var y2 := (-4.0 + bob) if not flies() else sin(_t * 3.0) * 4.0
+			var ang := (_aim.angle() if act and flies() else (PI if f < 0 else 0.0))
+			draw_set_transform(Vector2(0, y2), ang, Vector2.ONE)
+			_ink_poly(PackedVector2Array([Vector2(-40, -7), Vector2(12, -8), Vector2(16, 0), Vector2(12, 8), Vector2(-40, 7), Vector2(-44, 0)]), c)
+			draw_line(Vector2(-38, -3), Vector2(10, -4), lt, 2.5)
+			draw_line(Vector2(-30, -9), Vector2(-4, -9), Color(0.95, 0.78, 0.35), 3.0)   # gold clip
+			draw_circle(Vector2(-4, -9), 2.5, Color(0.95, 0.78, 0.35))
+			_ink_poly(PackedVector2Array([Vector2(14, -6), Vector2(36, 0), Vector2(14, 6)]), Color(0.95, 0.8, 0.4), 2.5)
+			draw_line(Vector2(20, 0), Vector2(36, 0), OUTLINE, 1.2)   # the slit of the nib
+			if tell:
+				draw_circle(Vector2(38, 0), 4.0 + sin(_t * 30.0), dk)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if not flies():
+				_wire_legs([-20, 4], f, y2 + 6.0, act)
+			return Vector2(0, y2 - 2)
+		"eraser":   # a worn block of eraser in a paper sleeve; crouches before it hops
+			_wire_legs([-12, 12], f, 14.0, act)
+			var sq := 4.0 if tell else 0.0
+			var top := -14.0 + bob + sq
+			_ink_poly(PackedVector2Array([Vector2(-26, 14), Vector2(-26, top + 4), Vector2(-20, top), Vector2(20, top), Vector2(26 * 1.0, top + 6), Vector2(26, 14)]), c)
+			draw_line(Vector2(-22, top + 3), Vector2(18, top + 3), lt, 3.0)
+			_ink_poly(PackedVector2Array([Vector2(-8, top - 1), Vector2(14, top - 1), Vector2(14, 15), Vector2(-8, 15)]), Color(0.92, 0.9, 0.84), 2.0)
+			draw_line(Vector2(-4, top + 8), Vector2(10, top + 8), dk, 2.0)
+			draw_line(Vector2(-4, top + 14), Vector2(6, top + 14), dk, 2.0)
+			for k in range(3):   # crumbs at its feet
+				draw_circle(Vector2(-30.0 + k * 9.0 + sin(_t * 2.0 + k) * 2.0, 26.0), 2.0, Color(c, 0.8))
+			return Vector2(18 * f, top + 9)
+		"ruler":   # a long wooden ruler stalking on four wire legs; swings its end before it charges
+			_wire_legs([-26, -8, 10, 26], f, 6.0, act)
+			var raise := -0.18 * f if tell else 0.0
+			draw_set_transform(Vector2(0, -4 + bob), raise, Vector2.ONE)
+			_ink_poly(PackedVector2Array([Vector2(-42, -8), Vector2(42, -8), Vector2(42, 8), Vector2(-42, 8)]), c)
+			draw_line(Vector2(-40, -5), Vector2(40, -5), lt, 2.0)
+			for k in range(17):
+				var x := -38.0 + k * 4.75
+				draw_line(Vector2(x, 8), Vector2(x, 8 - (6.0 if k % 4 == 0 else 3.0)), dk, 1.4)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return Vector2(34 * f, -8 + bob)
+		"scissors":   # walks on its finger rings, blades for jaws that open wide in the tell
+			var open := (0.6 if tell else 0.15 + 0.12 * sin(_t * 6.0))
+			var pivot := Vector2(6 * f, -6 + bob)
+			for s: float in [-1.0, 1.0]:
+				var blade := PackedVector2Array([pivot, pivot + Vector2(42 * f, -4).rotated(-open * s * f), pivot + Vector2(40 * f, 4).rotated(-open * s * f)])
+				_ink_poly(blade, STEEL if s > 0 else STEEL_DK, 2.5)
+				var ring := pivot + Vector2(-20 * f, 14 * s * 0.8 + 6)
+				draw_line(pivot, ring, OUTLINE, 7.0, true)
+				draw_line(pivot, ring, c, 4.0, true)
+				draw_arc(ring, 9.0, 0, TAU, 18, OUTLINE, 7.0, true)
+				draw_arc(ring, 9.0, 0, TAU, 18, c, 4.0, true)
+			draw_circle(pivot, 3.5, OUTLINE)
+			draw_circle(pivot, 2.0, lt)
+			return pivot + Vector2(4 * f, -4)
+		"paperclip":   # a springy loop of wire that coils before it jumps
+			var k2 := 0.8 if tell else 1.0
+			var pts := PackedVector2Array([Vector2(-20, 10), Vector2(-20, -10 * k2), Vector2(18, -10 * k2), Vector2(18, 6), Vector2(-14, 6), Vector2(-14, -4 * k2), Vector2(12, -4 * k2), Vector2(12, 2)])
+			for i in range(pts.size()):
+				pts[i] = Vector2(pts[i].x * f, pts[i].y + bob + (0.0 if flies() else 14.0))
+			draw_polyline(pts, OUTLINE, 7.0, true)
+			draw_polyline(pts, c, 4.0, true)
+			draw_polyline(pts, Color(lt, 0.6), 1.5, true)
+			return pts[2] + Vector2(-4 * f, 4)
+		"pushpin":   # a thumbtack: domed head, collar, steel point; the shooter flings pins
+			var y3 := 6.0 + bob
+			if not flies():
+				_wire_legs([-10, 10], f, y3 + 6.0, act)
+			draw_line(Vector2(0, y3), Vector2(0, y3 + 18), OUTLINE, 5.0, true)
+			draw_line(Vector2(0, y3), Vector2(0, y3 + 18), STEEL, 2.5, true)
+			_shell(Vector2(0, y3 - 14), Vector2(18, 13), c, dk, lt)
+			_ink_poly(PackedVector2Array([Vector2(-12, y3 - 4), Vector2(12, y3 - 4), Vector2(8, y3 + 2), Vector2(-8, y3 + 2)]), c.darkened(0.25), 2.0)
+			return Vector2(6 * f, y3 - 16)
+		"stapler":   # the top jaw lifts in the tell and snaps down when it shoots
+			_wire_legs([-20, 16], f, 14.0, act)
+			var lift := 0.45 if tell else (0.05 if state != S.RECOVER else 0.25)
+			_ink_poly(PackedVector2Array([Vector2(-34 * f, 14), Vector2(30 * f, 14), Vector2(34 * f, 8), Vector2(-34 * f, 8)]), dk)
+			var hinge := Vector2(-30 * f, 4 + bob)
+			var arm := PackedVector2Array([Vector2(0, -8), Vector2(62, -10), Vector2(66, -2), Vector2(60, 4), Vector2(0, 4)])
+			for i in range(arm.size()):
+				arm[i] = hinge + Vector2(arm[i].x * f, arm[i].y).rotated(-lift * f)
+			_ink_poly(arm, c)
+			draw_line(arm[0] + Vector2(4 * f, 0), arm[1] - Vector2(6 * f, -2), lt, 2.5)
+			draw_circle(hinge, 4.0, OUTLINE)
+			draw_circle(hinge, 2.4, STEEL)
+			return hinge + Vector2(48 * f, -10).rotated(-lift * f)
+		"inkpot":   # a squat glass bottle of ink with a cork; it rocks and spits
+			var rock := (sin(_t * 30.0) * 0.08 if tell else sin(_t * 2.0) * 0.04)
+			draw_set_transform(Vector2(0, 26), rock, Vector2.ONE)
+			_ink_poly(PackedVector2Array([Vector2(-22, 0), Vector2(-24, -22), Vector2(-12, -32), Vector2(12, -32), Vector2(24, -22), Vector2(22, 0)]), Color(0.75, 0.85, 0.95, 0.55))
+			draw_colored_polygon(PackedVector2Array([Vector2(-21, -2), Vector2(-22, -18), Vector2(22, -18), Vector2(21, -2)]), c)   # the ink inside
+			_ink_poly(PackedVector2Array([Vector2(-8, -32), Vector2(-8, -42), Vector2(8, -42), Vector2(8, -32)]), WOOD.darkened(0.2), 2.5)
+			draw_line(Vector2(-18, -26), Vector2(-20, -8), Color(1, 1, 1, 0.5), 3.0)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return Vector2(4 * f, 14)
+		"sharpener":   # a little metal box with a blade; a curl of shaving turns at its mouth
+			_wire_legs([-12, 12], f, 12.0, act)
+			_ink_poly(PackedVector2Array([Vector2(-20, 14), Vector2(-20, -12 + bob), Vector2(20, -12 + bob), Vector2(20, 14)]), c)
+			draw_line(Vector2(-16, -8 + bob), Vector2(16, -8 + bob), lt, 2.5)
+			draw_circle(Vector2(12 * f, 0), 7.0, OUTLINE)
+			draw_circle(Vector2(12 * f, 0), 4.5, dk)
+			var spin := _t * (12.0 if act else 3.0)
+			for k in range(6):
+				var a := spin + k * 0.9
+				draw_circle(Vector2(12 * f, 0) + Vector2(cos(a), sin(a)) * (10.0 + k * 2.0) * Vector2(f, 1), 2.5, WOOD)
+			return Vector2(-6 * f, -2 + bob)
+		"compass":   # a drawing compass: needle leg and pencil leg, stepping or swinging like a pendulum
+			var top2 := Vector2(0, -26 + bob) if not flies() else Vector2(0, -20)
+			var swing := sin(_t * (8.0 if act else 4.0)) * 0.35
+			var spread := 0.7 if tell else 0.4
+			var l1 := top2 + Vector2(0, 50).rotated(spread + swing)
+			var l2 := top2 + Vector2(0, 50).rotated(-spread + swing)
+			draw_line(top2, l1, OUTLINE, 7.0, true)
+			draw_line(top2, l1, STEEL, 4.0, true)
+			draw_line(top2, l2, OUTLINE, 7.0, true)
+			draw_line(top2, l2, c, 4.0, true)
+			draw_line(l2, l2 + (l2 - top2).normalized() * 6.0, GRAPHITE, 3.0, true)
+			_shell(top2, Vector2(7, 7), c, dk, lt)
+			draw_line(top2, top2 + Vector2(0, -10), OUTLINE, 4.0, true)
+			return top2
+		"tape":   # a roll of tape trundling on its edge, its loose end flapping behind
+			var roll := Vector2(0, 2)
+			var turn := _t * (9.0 if act else 3.0) * f
+			draw_arc(roll, 24.0, 0, TAU, 32, OUTLINE, 12.0, true)
+			draw_arc(roll, 24.0, 0, TAU, 32, c, 8.0, true)
+			draw_arc(roll, 13.0, 0, TAU, 24, OUTLINE, 4.0, true)
+			draw_arc(roll, 24.0, turn, turn + 1.2, 10, lt, 3.0, true)
+			var end := roll + Vector2(-24 * f, 10)
+			draw_polyline(PackedVector2Array([end, end + Vector2(-12 * f, 2 + sin(_t * 9.0) * 3.0), end + Vector2(-22 * f, 6 + sin(_t * 9.0 + 1.0) * 5.0)]), Color(c, 0.8), 3.0, true)
+			return roll
+		"envelope":   # flies with its flap beating like a wing; charges flap-first
+			var beat := sin(_t * (14.0 if act else 7.0)) * 0.5
+			_ink_poly(PackedVector2Array([Vector2(-26, -14), Vector2(26, -14), Vector2(26, 16), Vector2(-26, 16)]), c)
+			draw_line(Vector2(-26, 16), Vector2(0, 0), dk, 2.0)
+			draw_line(Vector2(26, 16), Vector2(0, 0), dk, 2.0)
+			_ink_poly(PackedVector2Array([Vector2(-26, -14), Vector2(26, -14), Vector2(0, -14 + 18 * cos(beat * PI))]), lt, 2.5)
+			draw_circle(Vector2(0, 2), 5.0, Color(0.75, 0.15, 0.15))   # the wax seal
+			return Vector2(0, 2)
+		"notebook":   # its covers are its wings; the pages riffle as it flies or walks
+			var flap := sin(_t * (12.0 if act else 6.0))
+			if not flies():
+				_wire_legs([-10, 10], f, 10.0, act)
+			for s: float in [-1.0, 1.0]:
+				var tip := Vector2(s * 34, -6 - flap * 14.0)
+				_ink_poly(PackedVector2Array([Vector2(0, -12), tip, tip + Vector2(0, 26), Vector2(0, 14)]), c)
+				draw_line(Vector2(0, -6), tip + Vector2(-s * 4, 6), Color(0.95, 0.93, 0.86), 3.0)
+			for k in range(5):   # the spiral binding
+				draw_arc(Vector2(0, -10 + k * 6), 3.0, 0, TAU, 10, STEEL, 1.6, true)
+			return Vector2(4 * f, -2)
+		"stamp":   # a rubber stamp: wooden knob and handle on an inked base; it slams down to land
+			_wire_legs([-14, 14], f, 16.0, act)
+			var press := 6.0 if tell else 0.0
+			_ink_poly(PackedVector2Array([Vector2(-24, 18), Vector2(-24, 8), Vector2(24, 8), Vector2(24, 18)]), c)
+			draw_line(Vector2(-22, 18), Vector2(22, 18), dk, 3.0)
+			_ink_poly(PackedVector2Array([Vector2(-6, 8), Vector2(-5, -12 + press), Vector2(5, -12 + press), Vector2(6, 8)]), WOOD)
+			_shell(Vector2(0, -18 + press), Vector2(12, 9), WOOD.darkened(0.1), WOOD.darkened(0.4), Color(1, 0.95, 0.85))
+			return Vector2(8 * f, 12)
+		_:   # paper plane
+			var dirv := (_aim if act else Vector2(f, sin(_t * 2.0) * 0.15)).normalized()
+			draw_set_transform(Vector2.ZERO, dirv.angle(), Vector2.ONE)
+			_ink_poly(PackedVector2Array([Vector2(32, 0), Vector2(-24, -18), Vector2(-14, 0)]), c, 2.5)
+			_ink_poly(PackedVector2Array([Vector2(32, 0), Vector2(-14, 0), Vector2(-24, 14)]), lt, 2.5)
+			draw_line(Vector2(32, 0), Vector2(-18, 4), dk, 1.5)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return Vector2(10, 0).rotated(dirv.angle())

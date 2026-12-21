@@ -5,6 +5,7 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  pull_request:          # checks, smoke test, screenshots and the APK for review; publishes nothing
   workflow_dispatch:
 
 permissions:
@@ -51,6 +52,13 @@ jobs:
           echo "--- the area each error appeared in:"
           awk '/SMOKE: entering/{room=$3} /ERROR/{print room}' smoke.log | sort | uniq -c | head -60 || true
           grep -q "SMOKE RESULT: DONE" smoke.log
+          if grep -q "SCRIPT ERROR" smoke.log; then echo "a script error appeared while playing the rooms"; exit 1; fi
+
+      - name: Glitch sweep of every room (stuck in rock, out of the room, runaway enemies)
+        run: |
+          timeout 2700 godot --headless --path . res://Tests/GlitchBot.tscn > glitch.log 2>&1 || true
+          grep -E "^GLITCH|SCRIPT ERROR" glitch.log | head -80 || true
+          grep -q "GLITCH RESULT: 0 issue" glitch.log
 
       - name: Screenshots on several phone shapes (virtual display)
         continue-on-error: true
@@ -69,6 +77,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Publish screenshots to the screenshots branch
+        if: github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
           [ -d shots ] || exit 0
@@ -154,12 +163,14 @@ jobs:
           path: build/android/*.apk
 
       - name: Move the demo tag to this build
+        if: github.ref == 'refs/heads/main'
         run: |
           git config --global --add safe.directory "$PWD"
           git tag -f demo
           git push -f origin refs/tags/demo
 
       - name: Publish the demo (one release, always the newest build)
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: demo

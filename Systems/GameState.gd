@@ -23,6 +23,29 @@ var coins := 0                    ## الحبر الذهبي: dropped by enemies
 var has_map := false              ## bought from the cartographer; until then the map can't be opened
 
 const MAP_PRICE := 20
+const REFILL_PRICE := 6   ## the cartographer re-stocks the belt between lecterns
+
+
+## How much of the whole game is done, 0..100. The owner (Dec 21): exploring does not count; 100%
+## means every item collected, every boss beaten (main, side and secret), every weapon and tool and
+## every ability gained. Weights: items 35, bosses 30, abilities 20, weapons and tools 15. Totals come
+## from the generated world and the game's own lists, so new bosses, tools and abilities count as soon
+## as they are added there.
+func completion_percent() -> float:
+	var items := 0
+	var bosses := 0
+	for r: Dictionary in RoomData.ROOMS:
+		items += (r.get("pickups", []) as Array).size() + (r.get("coins", []) as Array).size()
+		if r.has("boss"):
+			bosses += 1
+	var weapons := ToolArt.MAX_CHARGES.size() + 1   # the belt tools and the margin quill
+	var owned := tools_owned.size() + (1 if has_quill else 0)
+	# weights from the world bible (GAME_CHANGES.md): bosses 35, abilities 25, weapons 20, items 20
+	var p := 35.0 * float(bosses_defeated.size()) / float(maxi(bosses, 1))
+	p += 25.0 * float(unlocked_kinds.size()) / float(SurfaceResolver.Kind.size())
+	p += 20.0 * float(owned) / float(weapons)
+	p += 20.0 * float(collected.size()) / float(maxi(items, 1))
+	return clampf(p, 0.0, 100.0)
 
 # --- tools: the player's own loadout (Docs/Reference/items-abilities.md) ---
 var tools_owned: Array = []          ## tool ids found so far, e.g. "nib", "bomb", "snare"
@@ -105,6 +128,24 @@ func recover_coins() -> void:
 func add_coins(n: int) -> void:
 	coins += n
 	EventBus.coins_changed.emit(coins)
+
+
+## Belt tools refilled away from a lectern, for golden ink. False if none are owned, none are
+## spent, or the ink is short.
+func buy_refill() -> bool:
+	if tools_owned.is_empty() or coins < REFILL_PRICE:
+		return false
+	var spent := false
+	for t in tools_owned:
+		if int(tool_charges.get(t, 0)) < int(ToolArt.MAX_CHARGES.get(String(t), 3)):
+			spent = true
+	if not spent:
+		return false
+	coins -= REFILL_PRICE
+	refill_tools()
+	EventBus.coins_changed.emit(coins)
+	save_game()
+	return true
 
 
 func buy_map() -> bool:

@@ -2,15 +2,15 @@ class_name PageWisp
 extends Node2D
 ## الصفحة الطائرة (Drowned Ink Archive): a torn page folded like a bird, looking for a writer.
 ## It hovers around its shelf, swoops at the hero when he comes near, and pulls back after a touch
-## or a hit. Two sword cuts tear it apart. It flies, so walls and seams don't stop it; an inversion
-## link can't flip it either, only the blade answers it.
+## or a hit. Two sword cuts tear it apart. It flies, but stone stops it like any other body and it
+## never leaves its room; an inversion link can't flip it, only the blade answers it.
 ## Drawn in code with the same ink outline and parchment fill as the rest of the cast.
 
 signal defeated
 
 const HALF := Vector2(54, 38)
 const SIGHT := 7.0 * WorldPhysics.TILE
-const SPEED := 230.0
+const SPEED := 170.0
 const PARCHMENT := Color(0.93, 0.88, 0.76)
 const INK := Color(0.08, 0.07, 0.15)
 enum S { HOVER, WINDUP, SWOOP, RECOIL, DEAD }
@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		vel = vel.lerp((home - position).normalized() * SPEED * 0.8, minf(1.0, delta * 2.0))
 	else:
 		vel = vel.lerp(want * 1.5, minf(1.0, delta * 2.0))
-	position += vel * delta
+	_move(vel * delta)
 	if player != null and not player.dead and state != S.RECOIL \
 			and CombatSystem.rects_touch(global_position, HALF * 0.8, player.global_position, PlayerController.HALF):
 		player.take_hit(0.5, global_position)
@@ -89,6 +89,30 @@ func _physics_process(delta: float) -> void:
 		_timer = 1.2
 		vel = (global_position - player.global_position).normalized() * SPEED * 1.4
 	queue_redraw()
+
+
+## Moves by [param motion] but never into stone or through a room's opening: slides along what it
+## meets, one axis at a time, and turns back when it is boxed in.
+func _move(motion: Vector2) -> void:
+	if _blocked(global_position):   # already overlapping (spawned against a shelf): drift free
+		position += motion
+		return
+	var steps: Array[Vector2] = [motion, Vector2(motion.x, 0.0), Vector2(0.0, motion.y)]
+	for step in steps:
+		if not _blocked(global_position + step):
+			position += step
+			return
+	vel = -vel * 0.4
+
+
+func _blocked(at: Vector2) -> bool:
+	var params := PhysicsShapeQueryParameters2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = HALF * 1.1
+	params.shape = shape
+	params.transform = Transform2D(0.0, at)
+	params.collision_mask = WorldPhysics.LAYER_WORLD | WorldPhysics.LAYER_ENEMY_WALL
+	return not get_world_2d().direct_space_state.intersect_shape(params, 1).is_empty()
 
 
 ## Parried by the hero: flung away and stunned, wings folded, for a moment.

@@ -15,6 +15,7 @@ var _slash_size := Vector2.ZERO
 var _slash_down := false
 var _slash_seed := 0
 var _slash_flip := 1.0
+var _slash_wall := INF   ## how far along the swing the rock begins; the arc is pressed flat there
 var _idle_time := 0.0
 var _parry_t := 0.0
 var _parry_at := Vector2.ZERO   ## how long he has stood still; after a while he looks around
@@ -50,6 +51,12 @@ func show_slash(offset: Vector2, size: Vector2, down: bool) -> void:
 	_slash_off = offset
 	_slash_size = size
 	_slash_down = down
+	_slash_wall = INF
+
+
+## The blade met rock [param dist] px from the hero's centre along the swing: the arc stops there.
+func clip_slash(dist: float) -> void:
+	_slash_wall = dist
 
 
 func show_parry(at: Vector2) -> void:
@@ -110,15 +117,13 @@ func _draw_frames(blink: bool) -> bool:
 	var tex := ArtLibrary.frame_at(list, _anim_time, FPS.get(_anim, 8.0), loop)
 	if tex == null:
 		return false
-	if blink:
-		return true
 	var o := ArtLibrary.orient(player.traveler.gravity_dir, player.facing)
 	# feet of the 352x336 frame (drawn at K times that size) sit at (176, 314); the body's feet are at +HALF.y.
 	# Squash and stretch pivot on the feet so the character never sinks into the floor.
 	var feet_local := Vector2(0.0, PlayerController.HALF.y).rotated(o.x)
 	draw_set_transform(feet_local - feet_local * _squash.y, o.x, Vector2(o.y * _squash.x, _squash.y) * SCALE)
 	var feet_y := PlayerController.HALF.y / SCALE
-	draw_texture(tex, Vector2(-176.0 * ArtLibrary.K, feet_y - 314.0 * ArtLibrary.K))
+	draw_texture(tex, Vector2(-176.0 * ArtLibrary.K, feet_y - 314.0 * ArtLibrary.K), _hurt_tint())
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
@@ -129,7 +134,7 @@ func _draw() -> void:
 	var side := Vector2(-up.y, up.x)
 	var flip := float(player.facing)
 	var half := PlayerController.HALF
-	var blink := player.invuln > 0.0 and int(_time * 20.0) % 2 == 0
+	var blink := false   # (Dec 21) he no longer vanishes while hurt: _hurt_tint() fades him instead
 	# a soft contact shadow under the feet, on the ground below: dark ink, never red. In the air it
 	# stays on the ground and grows smaller and fainter with height, so jumps read clearly.
 	var feet := g * half.y
@@ -171,6 +176,18 @@ func _draw() -> void:
 	_draw_slash(flip)
 
 
+## While he cannot be hurt again he stays on screen: a red-white flash for the first moment of the
+## blow, then a soft pulse between full and half strength, never invisible (the owner lost sight of
+## him when every other frame was hidden).
+func _hurt_tint() -> Color:
+	if player.invuln <= 0.0 or _dead:
+		return Color.WHITE
+	var since := player.tuning.invulnerability - player.invuln
+	if since < 0.12 and player.controls_locked > 0.0:
+		return Color(1.0, 0.55, 0.5)
+	return Color(1, 1, 1, 0.55 + 0.45 * (0.5 + 0.5 * cos(_time * 22.0)))
+
+
 ## The cut: a wide, flat crescent of wet ink with a gold edge, swept sideways in front of the hero
 ## (downward for the pogo cut). It is drawn, not stamped: the edges wobble a little like a brush,
 ## it grows along the swing, thins at both tips, and flicks a few drops off its end.
@@ -207,18 +224,38 @@ func _draw_slash(flip: float) -> void:
 	var poly := outer.duplicate()
 	for i in range(inner.size() - 1, -1, -1):
 		poly.append(inner[i])
-	draw_colored_polygon(poly, Color(0.1, 0.09, 0.22, 0.55 * fade))           # wet ink body
-	# a brighter band along the leading (outer) edge, then a fine gold line on it
 	var band := outer.duplicate()
 	for i in range(outer.size() - 1, -1, -1):
 		band.append(outer[i].lerp(inner[i], 0.35))
-	draw_colored_polygon(band, Color(0.98, 0.84, 0.48, 0.55 * fade))
+	if _slash_wall < INF:   # the edge never enters the rock: cut the arc off at the surface
+		var dir := Vector2(0, 1) if _slash_down else Vector2(flip, 0)
+		var side := dir.orthogonal()
+		var keep := PackedVector2Array([dir * (_slash_wall - 2000.0) + side * 2000.0, dir * _slash_wall + side * 2000.0,
+			dir * _slash_wall - side * 2000.0, dir * (_slash_wall - 2000.0) - side * 2000.0])
+		for part in Geometry2D.intersect_polygons(poly, keep):
+			_fill(part, Color(0.1, 0.09, 0.22, 0.55 * fade))
+		for part in Geometry2D.intersect_polygons(band, keep):
+			_fill(part, Color(0.98, 0.84, 0.48, 0.55 * fade))
+		for i in range(outer.size()):   # the bright edge stops at the rock too
+			var d := outer[i].dot(dir)
+			if d > _slash_wall:
+				outer[i] -= dir * (d - _slash_wall)
+	else:
+		_fill(poly, Color(0.1, 0.09, 0.22, 0.55 * fade))           # wet ink body
+		_fill(band, Color(0.98, 0.84, 0.48, 0.55 * fade))          # a brighter band along the leading edge
 	draw_polyline(outer, Color(1.0, 0.97, 0.86, 0.95 * fade), 3.0, true)
 	# drops flicked off the end of the stroke
 	var tip := outer[outer.size() - 1]
 	for i in range(4):
 		var d := Vector2(rng.randf_range(10, 46) * flip, rng.randf_range(-22, 22)).rotated(rot)
 		draw_circle(tip + d * (0.6 + e), rng.randf_range(2.5, 6.0), Color(0.1, 0.09, 0.22, 0.8 * fade))
+
+
+## Fills a polygon only when it is a valid shape: a stroke squeezed thin against rock or frozen by
+## a hit-stop can fold over itself, and the engine then logs an error every frame.
+func _fill(poly: PackedVector2Array, col: Color) -> void:
+	if poly.size() >= 3 and not Geometry2D.triangulate_polygon(poly).is_empty():
+		draw_colored_polygon(poly, col)
 
 
 ## Parry spark: a white-gold star of strokes and a ring spreading from where the blows met.

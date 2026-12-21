@@ -17,6 +17,9 @@ const LAYER_PLAYER := 2
 const LAYER_ENEMIES := 4
 const LAYER_HURTBOX := 8
 const LAYER_TRIGGERS := 16
+## Invisible walls across a room's openings: they stop enemies (never the hero), so every enemy
+## stays in the room it lives in.
+const LAYER_ENEMY_WALL := 32
 
 const KIND_NAMES := ["اتصال", "انعكاس", "دوران"]
 const KIND_COLORS := [Color(0.18, 0.38, 0.85), Color(0.82, 0.2, 0.2), Color(0.85, 0.62, 0.1)]

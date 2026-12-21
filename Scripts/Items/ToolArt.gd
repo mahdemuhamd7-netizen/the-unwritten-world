@@ -1,17 +1,37 @@
 class_name ToolArt
 extends RefCounted
 ## The tools' shapes, drawn in code so the same drawing serves the world pickup, the tool button,
-## the flying throw and the Tools page. Ink outline, flat fills, gold accents, like everything else.
-## Tools: "nib" (سن القلم), "bomb" (قنبلة الحبر), "snare" (شَرَك الخيط).
+## the flying throw and the Tools page. Each tool is a painted icon (tools/make_items_v3.py): a real,
+## worn object of the kingdom. The code shapes below are the fallback if an icon is missing.
+## Tools: "nib" (عقب القلم الأخير), "bomb" (جمرة العرش), "snare" (خيط المسّاح).
 
 const INK := Color(0.08, 0.07, 0.15)
 const GOLD := Color(0.96, 0.77, 0.34)
 const PARCH := Color(0.93, 0.88, 0.76)
 const MAX_CHARGES := {"nib": 5, "bomb": 3, "snare": 3}
 const ORDER := ["nib", "bomb", "snare"]
+const ICONS := {"nib": "res://Assets/Art/Items/tool_stub.png", "bomb": "res://Assets/Art/Items/tool_ember.png",
+	"snare": "res://Assets/Art/Items/tool_spool.png"}
+## The stub is drawn along the diagonal (tip up-right), so a throw angle is measured from there.
+const ICON_ANGLE := {"nib": -PI * 0.25}
+static var _tex := {}
+
+
+static func _icon(tool: String) -> Texture2D:
+	if not _tex.has(tool):
+		var path: String = ICONS.get(tool, "")
+		_tex[tool] = load(path) if path != "" and ResourceLoader.exists(path) else null
+	return _tex[tool]
 
 
 static func draw(ci: CanvasItem, tool: String, c: Vector2, s: float, alpha := 1.0, rot := 0.0) -> void:
+	var tex := _icon(tool)
+	if tex != null:
+		var size := 64.0 * s
+		ci.draw_set_transform(c, rot - float(ICON_ANGLE.get(tool, 0.0)) if tool == "nib" else rot, Vector2.ONE)
+		ci.draw_texture_rect(tex, Rect2(-size * 0.5, -size * 0.5, size, size), false, Color(1, 1, 1, alpha))
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var dir := Vector2(cos(rot), sin(rot))
 	var n := dir.orthogonal()
 	match tool:
@@ -25,7 +45,7 @@ static func draw(ci: CanvasItem, tool: String, c: Vector2, s: float, alpha := 1.
 			ci.draw_polyline(rim, Color(INK, alpha), 2.5 * maxf(s, 0.6), true)
 			ci.draw_line(tip, c - dir * 4.0 * s, Color(GOLD, alpha), 2.0 * maxf(s, 0.6), true)
 			ci.draw_circle(c - dir * 5.0 * s, 3.2 * s, Color(INK, alpha))
-		"bomb":   # a round ink flask with a gold collar and a burning wick
+		"bomb":   # fallback: a coal with a burning crack
 			ci.draw_circle(c, 17.0 * s, Color(INK, alpha))
 			ci.draw_arc(c, 17.0 * s, 0.0, TAU, 28, Color(0.4, 0.42, 0.7, alpha), 2.0 * maxf(s, 0.6), true)
 			ci.draw_circle(c + Vector2(-6, -6) * s, 4.5 * s, Color(0.75, 0.8, 1.0, 0.8 * alpha))

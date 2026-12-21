@@ -1,156 +1,136 @@
 {
  "id": "sea_6",
- "order": 129,
+ "order": 141,
  "title": "بحر الطِّرس 6",
  "region": "sea",
  "size": [
-  32,
-  12
+  34,
+  14
  ],
  "spawn": [
-  3,
-  9
+  2,
+  11
  ],
- "ink": 2,
+ "ink": 1,
  "types": [
-  "continuity",
-  "inversion"
+  "continuity"
  ],
  "solids": [
   [
    0,
    0,
-   32,
+   34,
    1
   ],
   [
    0,
    0,
    1,
-   6
+   8
   ],
   [
    0,
-   9,
+   11,
    1,
    3
   ],
   [
-   31,
+   33,
    0,
    1,
-   6
+   8
   ],
   [
-   31,
-   9,
+   33,
+   11,
    1,
    3
   ],
   [
    0,
-   9,
-   32,
+   11,
+   34,
    3
   ],
   [
-   6,
-   7,
-   2,
+   5,
+   9,
+   3,
    2
   ],
   [
-   9,
+   10,
+   7,
+   3,
+   1
+  ],
+  [
+   15,
    5,
    4,
    1
   ],
   [
-   24,
+   22,
    7,
-   2,
-   2
+   3,
+   1
   ],
   [
-   19,
-   5,
-   4,
-   1
+   27,
+   9,
+   3,
+   2
   ]
  ],
- "seams": [
-  {
-   "id": "F1",
-   "face": "top",
-   "x": 14,
-   "y": 9,
-   "len": 3
-  },
-  {
-   "id": "C1",
-   "face": "bottom",
-   "x": 14,
-   "y": 0,
-   "len": 3
-  }
- ],
+ "seams": [],
  "links": [
   {
    "side": "left",
-   "at": 6,
+   "at": 8,
    "len": 3,
    "to": "sea_5"
   },
   {
    "side": "right",
-   "at": 6,
+   "at": 8,
    "len": 3,
    "to": "sea_7",
-   "sealed": true
+   "sealed": false
   }
  ],
- "goal": [
-  29,
-  7,
-  1,
-  2
- ],
- "lecterns": [
-  {
-   "x": 2,
-   "y": 9
-  }
- ],
- "goal_requires_clear": true,
  "enemies": [
   {
    "type": "draft_crab",
-   "x": 12,
-   "y": 9
+   "x": 13,
+   "y": 11
   },
   {
-   "type": "draft_crab",
-   "x": 18,
-   "y": 9
-  },
-  {
-   "type": "draft_crab",
-   "x": 26,
-   "y": 9
+   "type": "bubble_reader",
+   "x": 25,
+   "y": 11
   },
   {
    "type": "ink_eel",
-   "x": 16,
-   "y": 4
-  },
-  {
-   "type": "ink_eel",
-   "x": 10,
+   "x": 19,
    "y": 3
+  },
+  {
+   "type": "ink_eel",
+   "x": 8,
+   "y": 4
+  }
+ ],
+ "pickups": [
+  {
+   "id": "shard_sea_6",
+   "type": "heart_shard",
+   "x": 16,
+   "y": 5
   }
  ],
  "world_pos": [
-  1617,
-  -59
+  1883,
+  -93
  ]
 }

@@ -60,8 +60,8 @@ func _draw() -> void:
 		UIStyle.diamond(self, dc, 32.0, Color(0.05, 0.04, 0.13, 0.94) if not chosen else Color(kc.darkened(0.55), 0.95),
 			UIStyle.GOLD if open else Color(UIStyle.GOLD_DIM, 0.5), 3.0 if chosen else 2.0)
 		_kind_glyph(k, dc, kc.lightened(0.35) if open else Color(0.5, 0.48, 0.6, 0.6))
-		if chosen:
-			draw_string(get_theme_default_font(), dc + Vector2(-60, 56), Lang.kind(k), HORIZONTAL_ALIGNMENT_CENTER, 120, 22, UIStyle.PALE)
+		if chosen:   # no words in play: the chosen relation is marked by its glow and a gold bead under it
+			UIStyle.bead(self, dc + Vector2(0, 44), 5.0)
 	# golden ink: a gold drop and the count, under the portrait
 	var cc := Vector2(o.x + 40, o.y + 236)
 	if hud.coin_pulse > 0.0:

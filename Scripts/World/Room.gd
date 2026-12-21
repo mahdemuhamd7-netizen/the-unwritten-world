@@ -115,8 +115,10 @@ func build(p_data: Dictionary) -> void:
 	if data.has("boss"):
 		_boss(data["boss"])
 	_seal_exit()
+	_enemy_walls()
 	_pickups()
 	_surround()
+	_foliage(region)
 	if data.has("guide"):
 		var g := LinkGuide.new()
 		g.room = self
@@ -170,14 +172,42 @@ func _surround() -> void:
 		match String(l["side"]):
 			"left": cut = Rect2(-M, o.position.y, M + T, o.size.y)
 			"right": cut = Rect2(o.position.x, o.position.y, M + T, o.size.y)
-			"top": cut = Rect2(o.position.x, -M, o.size.x, M + T)
-			_: cut = Rect2(o.position.x, o.position.y, o.size.x, M + T)
+			"top":
+				cut = Rect2(o.position.x, -M, o.size.x, M + T)
+				art.shafts.append(Rect2(o.position.x, -1400.0, o.size.x, 1400.0))
+			_:
+				cut = Rect2(o.position.x, o.position.y, o.size.x, M + T)
+				art.shafts.append(Rect2(o.position.x, room_size.y, o.size.x, 1400.0))
 		var next: Array[Rect2] = []
 		for r in parts:
 			next.append_array(_subtract(r, cut))
 		parts = next
 	for r in parts:
 		art.solids.append(r)
+
+
+## Tufts on every open walkable top, kept clear of hazards and the sealed exits.
+func _foliage(region: String) -> void:
+	if art.terrain == null:
+		return
+	art.terrain.grow_roots()   # the rock is complete now (surround included)
+	var arch := Architecture.new()   # the kingdom's built stone behind the play
+	arch.room_size = room_size
+	arch.region = region
+	arch.seed_text = String(data["id"])
+	arch.solids = art.solids
+	add_child(arch)
+	var f := Foliage.new()
+	f.region = region
+	for top in art.terrain.open_tops(Rect2(Vector2.ZERO, room_size)):
+		var clear := true
+		for sp in art.spikes:
+			if sp.grow(24.0).intersects(Rect2(float(top["x0"]), float(top["y"]) - 30.0, float(top["x1"]) - float(top["x0"]), 40.0)):
+				clear = false
+		if clear:
+			f.tops.append(top)
+	add_child(f)
+	f.grow()
 
 
 func _subtract(r: Rect2, c: Rect2) -> Array[Rect2]:
@@ -225,6 +255,23 @@ func _seal_exit() -> void:
 		else:
 			art.gates.append(rect)
 			# no words: the gate's own colour says which relation opens it
+
+
+## Every opening of the room gets a wall only enemies feel: they stop at the threshold and never
+## wander into the next room. The hero passes as if it were not there.
+func _enemy_walls() -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = WorldPhysics.LAYER_ENEMY_WALL
+	body.collision_mask = 0
+	add_child(body)
+	for l in links():
+		var r := opening_rect(l)
+		match String(l["side"]):
+			"left": r = r.grow_individual(T, 0.0, -T * 0.5, 0.0)
+			"right": r = r.grow_individual(-T * 0.5, 0.0, T, 0.0)
+			"top": r = r.grow_individual(0.0, T, 0.0, -T * 0.5)
+			_: r = r.grow_individual(0.0, -T * 0.5, 0.0, T)
+		body.add_child(WorldObjects.rect_shape_node(r))
 
 
 func _pickups() -> void:
@@ -366,15 +413,25 @@ func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> 
 	var layer := ParallaxLayer.new()
 	layer.motion_scale = Vector2(motion, motion)
 	var k := _art_scale(tex)
-	layer.motion_mirroring = Vector2(tex.get_width() * k, 0)
+	var w := tex.get_width() * k
+	# A layer narrower than the screen left an empty band (half the screen dark on wide phones) when
+	# the camera moved, because the engine repeats a layer only once. Lay enough copies side by side
+	# to cover the widest phone (and the arena camera zoomed out) before it repeats.
+	# Every other copy is mirrored, so a painting whose left and right edges differ still joins
+	# without a hard vertical line where one copy meets the next (seen in the wide caverns).
+	var copies := maxi(2, int(ceil(3200.0 / w)))
+	copies += copies % 2
+	layer.motion_mirroring = Vector2(w * copies, 0)
 	pb.add_child(layer)
-	var spr := Sprite2D.new()
-	spr.texture = tex
-	spr.centered = false
-	spr.position = Vector2(0, y)
-	spr.scale = Vector2(k, k)
-	spr.modulate = _tint
-	layer.add_child(spr)
+	for i in range(copies):
+		var spr := Sprite2D.new()
+		spr.texture = tex
+		spr.centered = false
+		spr.position = Vector2(w * i, y)
+		spr.scale = Vector2(k, k)
+		spr.flip_h = i % 2 == 1
+		spr.modulate = _tint
+		layer.add_child(spr)
 	return layer
 
 

@@ -19,6 +19,17 @@ const WALL := {
 	"concordance": Color(1.0, 0.88, 0.6), "gutter": Color(0.5, 0.55, 0.7), "calligraphy": Color(0.55, 0.9, 0.8),
 	"theatre": Color(0.95, 0.6, 0.55), "draft": Color(0.92, 0.92, 0.9),
 }
+## What grows on each region's walkable tops: [kind, dark, light]. Kinds: grass (ink grass), reeds,
+## crystals (glass and ice shards), paper (curled leaves of paper).
+const FOLIAGE := {
+	"city": ["grass", "#1a1430", "#8a78c8"], "archive": ["reeds", "#0c2a2e", "#6fb8b0"], "press": ["grass", "#2a140c", "#d08a52"],
+	"garden": ["grass", "#12301c", "#9ae08a"], "tower": ["crystals", "#5a6a8a", "#eef4ff"], "bindery": ["reeds", "#3a0c10", "#e0707a"],
+	"ash": ["grass", "#1c100c", "#b0603a"], "glass": ["crystals", "#1a5a6a", "#c8fbff"], "footnote": ["reeds", "#2a200c", "#d8b868"],
+	"seal": ["grass", "#2a0c0c", "#d89060"], "wind": ["paper", "#6a7d96", "#ffffff"], "sea": ["reeds", "#0e2640", "#8fc8f0"],
+	"clock": ["grass", "#2a1e0a", "#e8c070"], "edge": ["paper", "#a8a8a6", "#ffffff"], "desk": ["paper", "#3a2414", "#f0d8a8"],
+	"concordance": ["grass", "#2e240a", "#f0d880"], "gutter": ["reeds", "#06080e", "#6a7aaa"], "calligraphy": ["reeds", "#0e2a22", "#9affd6"],
+	"theatre": ["paper", "#3a0e14", "#ffd08a"], "draft": ["paper", "#8a8a88", "#ffffff"],
+}
 const MUSIC := {
 	"city": "city_of_margins", "archive": "drowned_archive", "press": "lead_press",
 	"garden": "blooming_garden", "tower": "inverted_tower", "bindery": "bindery", "ash": "ash_index",

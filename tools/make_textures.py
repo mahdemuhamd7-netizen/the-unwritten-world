@@ -226,34 +226,103 @@ def paper(seed, base, ink=None):
     return col
 
 
+def painted_rock(seed, base, deep, hi, cells=26, moss=None, motif=None):
+    """Hand-painted rock mass (Dec 21, art pass): big rounded boulders of uneven size with a soft
+    ink contour that thins and breaks like a brush line, one hard shadow on the lower right, a thin
+    lit rim on the upper left, low-contrast mottling, a few hairline cracks and pebbles. The value
+    range is kept narrow so the gameplay edge (lit lip) stays the clearest thing in the scene, and
+    the depth map in TerrainArt sinks it into ink away from the air."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
+    # domain warp so cell borders wander like a hand-drawn line
+    wx = (fbm(rng, 3, 4) - 0.5) * 46.0
+    wy = (fbm(rng, 3, 4) - 0.5) * 46.0
+    px, py = (xx + wx) % N, (yy + wy) % N
+    pts = rng.random((cells, 2)).astype(np.float32) * N
+    # flatten the cells a little (wider than tall), like stacked strata
+    d1 = np.full((N, N), 1e9, np.float32); d2 = np.full((N, N), 1e9, np.float32)
+    idx = np.zeros((N, N), np.int32)
+    for i, (cx, cy) in enumerate(pts):
+        for ox in (-N, 0, N):
+            for oy in (-N, 0, N):
+                d = np.hypot((px - cx - ox) * 0.78, (py - cy - oy) * 1.15)
+                closer = d < d1
+                d2 = np.where(closer, d1, np.minimum(d2, d))
+                idx = np.where(closer, i, idx)
+                d1 = np.where(closer, d, d1)
+    gap = d2 - d1                                   # 0 on a border, grows toward the middle
+    tone = rng.random(cells).astype(np.float32)[idx]
+    body = np.clip(gap / 34.0, 0, 1) ** 0.6           # rounded boulder height
+    f = fbm(rng, 4, 5); f2 = fbm(rng, 24, 3)
+    B, D, H = C(base), C(deep), C(hi)
+    col = B[None, None, :] * (0.86 + 0.16 * tone[..., None] + 0.12 * (f[..., None] - 0.5) + 0.05 * (f2[..., None] - 0.5))
+    # form shading: one hard shadow tone on the lower right of each boulder, a rim on the upper left
+    gy, gx = np.gradient(blur_wrap(body, 2.0))
+    light = (-gx - gy)
+    shadow = np.clip(-light * 9.0, 0, 1)
+    shadow = (shadow > 0.35).astype(np.float32) * 0.85 + shadow * 0.15   # mostly one flat shadow shape
+    col = col * (1 - shadow[..., None] * 0.30) + D[None, None, :] * shadow[..., None] * 0.30
+    rim = np.clip(light * 14.0, 0, 1) * (body < 0.55)
+    col = col + (H - B)[None, None, :] * rim[..., None] * 0.22
+    # brush contour: thickness and opacity vary along the line, with breaks
+    press = np.clip(fbm(rng, 10, 3) * 1.6 - 0.25, 0, 1)
+    line = np.clip(1.0 - gap / (2.2 + 3.2 * press), 0, 1) * (0.35 + 0.65 * press)
+    col = col * (1 - line[..., None] * 0.78) + D[None, None, :] * line[..., None] * 0.78 * 0.6
+    # occlusion in the joints
+    ao = np.clip(1.0 - gap / 14.0, 0, 1)
+    col = col * (1 - blur_wrap(ao, 3.0)[..., None] * 0.18)
+    # hairline cracks and pebbles, sparse
+    cr = cracks(rng, 7, 50)
+    col = col * (1 - cr[..., None] * 0.35)
+    peb = np.zeros((N, N), np.uint8)
+    for _ in range(28):
+        x, y = rng.uniform(0, N), rng.uniform(0, N)
+        cv2.ellipse(peb, (int(x), int(y)), (int(rng.uniform(2, 5)), int(rng.uniform(1, 3))), rng.uniform(0, 180), 0, 360, 255, -1, cv2.LINE_AA)
+    pm = peb.astype(np.float32) / 255
+    col = col * (1 - pm[..., None] * 0.25) + H[None, None, :] * np.roll(pm, -1, 0)[..., None] * 0.06
+    if moss:   # moss gathers in the joints and on the upper faces
+        mm = np.clip((fbm(rng, 5, 5) - 0.55) * 3.5, 0, 1) * np.clip(ao * 1.6 + np.clip(light * 8, 0, 1) * 0.6, 0, 1)
+        col = col * (1 - mm[..., None] * 0.7) + C(moss)[None, None, :] * (0.75 + 0.4 * f2[..., None]) * mm[..., None] * 0.7
+    if motif == "pages":   # the archive's drowned pages: faint ruled lines pressed into the stone
+        ruled = ((yy % 22) < 1.2).astype(np.float32) * np.clip((fbm(rng, 3, 3) - 0.5) * 4, 0, 1)
+        col = col * (1 - blur_wrap(ruled, 0.6)[..., None] * 0.16)
+    if motif == "veins":   # polished veins for marble-like regions
+        v = np.abs(np.sin(fbm(rng, 3, 5) * 9.0 + xx / N * 5.0))
+        col = col + (H - col) * (1 - v[..., None] ** 0.12) * 0.25
+    return col
+
+
 WALLS = {
-    "BloomingGarden":   lambda: stone(41, "8a8f7a", 0.3, "3a4030", rows=4, cols=3, moss="4f7a3a"),
-    "InvertedTower":    lambda: stone(42, "c8ccd8", 0.2, "8a90a0", rows=3, cols=2, crack_n=6, polish=0.25),
+    "BloomingGarden":   lambda: painted_rock(41, "7a8a6a", "26301e", "c8d8a8", moss="4f7a3a"),
+    "InvertedTower":    lambda: painted_rock(42, "b8bccc", "5a6078", "f0f4ff", cells=18, motif="veins"),
     "Bindery":          lambda: leather(43, "7a1e22", "e8c8a0"),
-    "AshIndex":         lambda: stone(44, "4a3a34", 0.5, "1a1210", rows=6, cols=4, crack_n=30),
+    "AshIndex":         lambda: painted_rock(44, "4a3a34", "140c0a", "a0806a", cells=34),
     "GlassInkwells":    lambda: glass(45, "3a8a9a", "0e2a34"),
-    "FootnoteCaverns":  lambda: stone(46, "b08a5a", 0.4, "5a4228", rows=5, cols=3, crack_n=20),
-    "SealVaults":       lambda: stone(47, "8a2a22", 0.3, "3a1210", rows=8, cols=4, crack_n=10),
-    "WindScriptorium":  lambda: stone(48, "d8d2c4", 0.2, "9a948a", rows=4, cols=3, crack_n=8),
-    "PalimpsestSea":    lambda: stone(49, "4a6a8a", 0.35, "1a2a3a", rows=4, cols=3, moss="2a5a5a"),
+    "FootnoteCaverns":  lambda: painted_rock(46, "a08050", "3a2a14", "e8c890", cells=30),
+    "SealVaults":       lambda: painted_rock(47, "7a2a24", "2a0c0a", "d88a6a", cells=30),
+    "WindScriptorium":  lambda: painted_rock(48, "cfc8b8", "7a7466", "ffffff", cells=22),
+    "PalimpsestSea":    lambda: painted_rock(49, "4a6a8a", "14243a", "a8c8e8", moss="2a5a5a"),
     "ClockworkCalendar": lambda: plates(50, "9a7a3a", "e0c070", sheen=0.3),
     "EdgeOfPage":       lambda: paper(51, "b8b2a6"),   # darker than the white sky so floors read
     "WritersDesk":      lambda: planks(52, "6a4428", "2a1a10"),
-    "LostConcordance":  lambda: stone(53, "a88a4a", 0.3, "4a3a1a", rows=4, cols=2, crack_n=12, polish=0.12),
-    "GutterOfInk":      lambda: stone(54, "2a2c3a", 0.4, "0a0a10", rows=8, cols=4, crack_n=16, moss="1a3a2a"),
-    "GardenCalligraphy": lambda: stone(55, "3a7a6a", 0.3, "14302a", rows=3, cols=2, crack_n=6, polish=0.2),
+    "LostConcordance":  lambda: painted_rock(53, "a08848", "3a2e12", "f0d898", cells=20, motif="veins"),
+    "GutterOfInk":      lambda: painted_rock(54, "2e3040", "08080e", "6a7090", cells=32, moss="1a3a2a"),
+    "GardenCalligraphy": lambda: painted_rock(55, "3a7a6a", "10302a", "9ae0c8", cells=20, motif="veins"),
     "TheatreStories":   lambda: planks(56, "5a3a24", "1a0e08", width=6, painted="8a1e22"),
     "FirstDraft":       lambda: paper(57, "a8a49c", ink="3a3a3e"),
     "LeadPress":        lambda: plates(58, "5a5458", "b07a4a", rows=2, cols=3, sheen=0.15),
-    "DrownedArchive":   lambda: stone(59, "3a5a64", 0.35, "0e2028", rows=4, cols=3, moss="1e4a4a"),
+    "DrownedArchive":   lambda: painted_rock(59, "3a5a64", "0c1e24", "8ac0c4", moss="1e4a4a", motif="pages"),
+    "CityOfMargins":    lambda: painted_rock(60, "4a3c6e", "140e26", "a896dc"),
 }
 
 
 def save_wall(folder):
     col = np.clip(WALLS[folder](), 0, 1)
     os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
-    # drawn at 512 and saved at 384 px = 4 tiles of 96 px, so one course of blocks is about one tile
-    col = cv2.resize(col, (384, 384), interpolation=cv2.INTER_AREA)
+    # painted rock is kept at 512 px (about five tiles of 96 px), so its boulders read as big masses
+    # and the repeat is long; the older block materials are saved at 384 px = 4 tiles
+    if WALLS[folder].__code__.co_names[0] != "painted_rock":
+        col = cv2.resize(col, (384, 384), interpolation=cv2.INTER_AREA)
     Image.fromarray((col * 255).astype(np.uint8), "RGB").convert("RGBA").save(os.path.join(ROOT, folder, "wall_tile.png"))
 
 

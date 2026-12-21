@@ -1,125 +1,156 @@
 {
  "id": "draft_7",
- "order": 155,
+ "order": 168,
  "title": "المسودة الأولى 7",
  "region": "draft",
  "size": [
-  34,
-  14
+  32,
+  12
  ],
  "spawn": [
-  2,
-  11
+  3,
+  9
  ],
- "ink": 1,
+ "ink": 2,
  "types": [
-  "continuity"
+  "continuity",
+  "inversion"
  ],
  "solids": [
   [
    0,
    0,
-   34,
+   32,
    1
   ],
   [
    0,
    0,
    1,
-   8
+   6
   ],
   [
    0,
-   11,
+   9,
    1,
    3
   ],
   [
-   33,
+   31,
    0,
    1,
-   14
+   6
+  ],
+  [
+   31,
+   9,
+   1,
+   3
   ],
   [
    0,
-   11,
-   34,
+   9,
+   32,
    3
   ],
   [
    6,
-   9,
-   3,
+   7,
+   2,
    2
   ],
   [
-   11,
-   7,
-   3,
-   1
-  ],
-  [
-   16,
+   9,
    5,
-   3,
-   1
-  ],
-  [
-   21,
-   3,
    4,
    1
   ],
   [
-   26,
+   24,
    7,
-   3,
-   1
+   2,
+   2
   ],
   [
-   28,
-   9,
-   3,
-   2
+   19,
+   5,
+   4,
+   1
   ]
  ],
- "seams": [],
+ "seams": [
+  {
+   "id": "F1",
+   "face": "top",
+   "x": 14,
+   "y": 9,
+   "len": 3
+  },
+  {
+   "id": "C1",
+   "face": "bottom",
+   "x": 14,
+   "y": 0,
+   "len": 3
+  }
+ ],
  "links": [
   {
    "side": "left",
-   "at": 8,
+   "at": 6,
    "len": 3,
    "to": "draft_6"
+  },
+  {
+   "side": "right",
+   "at": 6,
+   "len": 3,
+   "to": "draft_8",
+   "sealed": true
   }
+ ],
+ "goal": [
+  29,
+  7,
+  1,
+  2
  ],
  "lecterns": [
   {
-   "x": 31,
-   "y": 11
+   "x": 2,
+   "y": 9
   }
  ],
+ "goal_requires_clear": true,
  "enemies": [
   {
    "type": "scribble",
-   "x": 20,
-   "y": 11
+   "x": 12,
+   "y": 9
+  },
+  {
+   "type": "scribble",
+   "x": 18,
+   "y": 9
+  },
+  {
+   "type": "eraser_crumb",
+   "x": 26,
+   "y": 9
   },
   {
    "type": "sketch_bird",
-   "x": 14,
+   "x": 16,
    "y": 4
-  }
- ],
- "pickups": [
+  },
   {
-   "id": "line_draft_7",
-   "type": "line",
-   "x": 22,
+   "type": "sketch_bird",
+   "x": 10,
    "y": 3
   }
  ],
  "world_pos": [
-  1880,
-  -37
+  2208,
+  -35
  ]
 }

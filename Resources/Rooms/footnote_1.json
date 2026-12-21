@@ -1,6 +1,6 @@
 {
  "id": "footnote_1",
- "order": 45,
+ "order": 47,
  "title": "كهوف الحواشي 1",
  "region": "footnote",
  "size": [
@@ -112,6 +112,6 @@
  ],
  "world_pos": [
   616,
-  -116
+  -244
  ]
 }

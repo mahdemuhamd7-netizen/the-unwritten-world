@@ -1,6 +1,6 @@
 class_name RoomArt
 extends Node2D
-## Room geometry drawn with the wall texture and a torn parchment edge on exposed top faces.
+## Room markers (seals, gates, spikes, anchors, goal). The rock itself is drawn by TerrainArt.
 ## Falls back to flat ink blocks if the textures are missing.
 
 var solids: Array[Rect2] = []
@@ -9,6 +9,7 @@ var anchors: Array[Rect2] = []
 var goal := Rect2()
 var seal := Rect2()        ## a sealed page across the exit; burns away when the puzzle is solved
 var gates: Array[Rect2] = []   ## ability gates: a red-ink seal that waits for a relation
+var shafts: Array[Rect2] = []  ## the passage beyond a ceiling or floor opening (drawn as a stone shaft)
 var _seal_fade := 1.0
 var _opening := false
 var _t := 0.0
@@ -16,6 +17,7 @@ var _t := 0.0
 
 var wall_folder := ""   ## region folder with its own wall material (Assets/Art/Environment/<folder>/wall_tile.png)
 var _wall: Texture2D
+var terrain: TerrainArt
 var _edge: Texture2D
 
 
@@ -27,14 +29,13 @@ func _ready() -> void:
 	if _wall == null:
 		_wall = ArtLibrary.texture("Environment/wall_tile.png")
 	_edge = ArtLibrary.texture("Environment/surface_edge.png")
-
-
-func _top_exposed(r: Rect2) -> bool:
-	var probe := Rect2(r.position + Vector2(4, -6), Vector2(r.size.x - 8, 4))
-	for o in solids:
-		if o != r and o.intersects(probe):
-			return false
-	return r.position.y > 0.0
+	if _wall != null:   # the rock itself is drawn once by TerrainArt, behind the markers
+		terrain = TerrainArt.new()
+		terrain.solids = solids
+		terrain.wall = _wall
+		terrain.edge = _edge
+		terrain.shafts = shafts
+		add_child(terrain)
 
 
 func _process(delta: float) -> void:
@@ -56,14 +57,6 @@ func _draw() -> void:
 	var fill := Color(0.36, 0.27, 0.2)
 	var edge := Color(0.18, 0.12, 0.08)
 	if _wall != null:
-		for r in solids:
-			draw_texture_rect(_wall, r, true)
-		for r in solids:
-			draw_rect(r, edge, false, 3.0)
-		if _edge != null:
-			for r in solids:
-				if _top_exposed(r):
-					draw_texture_rect(_edge, Rect2(r.position + Vector2(0, -6), Vector2(r.size.x, 40)), true)
 		_draw_markers()
 		return
 	for r in solids:
@@ -98,10 +91,29 @@ func _draw_seal() -> void:
 func _draw_gates_and_pickups() -> void:
 	for g in gates:
 		var pulse := 0.5 + 0.5 * sin(_t * 2.0)
-		draw_rect(g, Color(0.35, 0.06, 0.08, 0.9))
-		draw_rect(g, Color(0.07, 0.06, 0.11), false, 4.0)
+		# a living membrane of red ink stretched across the passage, not a flat box: torn wavering
+		# rims, darker folds, veins that run to the sigil, and the sigil's glow breathing in its heart
 		var c := g.get_center()
-		draw_circle(c, 30.0 + pulse * 5.0, Color(0.95, 0.25, 0.2, 0.18))
+		var pts := PackedVector2Array()
+		var n := 28
+		for i in range(n):
+			var a := TAU * float(i) / float(n)
+			var dir := Vector2(cos(a), sin(a))
+			var k := minf(g.size.x * 0.5 / maxf(absf(dir.x), 0.001), g.size.y * 0.5 / maxf(absf(dir.y), 0.001))
+			var wob := 1.0 + 0.04 * sin(a * 5.0 + _t * 1.3) + 0.03 * sin(a * 11.0 - _t * 0.9)
+			pts.append(c + dir * k * 0.98 * wob)
+		draw_colored_polygon(pts, Color(0.32, 0.04, 0.07, 0.94))
+		var inner := PackedVector2Array()
+		for p in pts:
+			inner.append(c + (p - c) * 0.72)
+		draw_colored_polygon(inner, Color(0.5, 0.08, 0.1, 0.55 + 0.15 * pulse))
+		for i in range(0, n, 3):   # veins
+			var q := pts[i]
+			draw_line(q, c + (q - c) * 0.25, Color(0.12, 0.01, 0.03, 0.75), 3.0, true)
+		var rim := pts.duplicate()
+		rim.append(pts[0])
+		draw_polyline(rim, Color(0.07, 0.03, 0.06), 6.0, true)
+		draw_circle(c, 34.0 + pulse * 6.0, Color(0.95, 0.25, 0.2, 0.16))
 		# the inversion seal itself, the same sigil you will be given by the boss
 		var tex := ArtLibrary.frame_at(ArtLibrary.frames("Items", "seal_inversion"), _t, 4.0)
 		if tex != null:
