@@ -37,7 +37,7 @@ const TEXT := {
 	"continue_journey": ["أكمل الرحلة", "Continue the journey"],
 	"new_journey": ["رحلة جديدة", "New journey"],
 	"begin": ["ابدأ الرحلة", "Begin the journey"],
-	"explored": ["المناطق المكتشفة: %d من %d", "Places found: %d of %d"],
+	"completion": ["اكتمال اللعبة: %d٪", "Game complete: %d%%"],
 	"subtitle": ["باليموريا", "The world that was never finished"],
 	"boss_calligrapher": ["الخطّاط الأعمى", "The Blind Calligrapher"],
 	"parry": ["صدّ!", "Parry!"],

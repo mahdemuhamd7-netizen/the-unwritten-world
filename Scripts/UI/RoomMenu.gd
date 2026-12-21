@@ -81,12 +81,12 @@ func _ready() -> void:
 		first.draw.connect(func() -> void:
 			UIStyle.diamond(first, Vector2(48, first.size.y * 0.5), 20.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
 			UIStyle.bead(first, Vector2(48, first.size.y * 0.5), 7.0))
-	var explored := Label.new()
-	explored.text = Lang.t("explored") % [GameState.visited_rooms.size(), RoomData.ROOMS.size()]
-	explored.add_theme_font_size_override("font_size", 26)
-	explored.add_theme_color_override("font_color", UIStyle.MUTED)
-	explored.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(explored)
+	var done := Label.new()
+	done.text = Lang.t("completion") % int(floor(GameState.completion_percent()))
+	done.add_theme_font_size_override("font_size", 26)
+	done.add_theme_color_override("font_color", UIStyle.MUTED)
+	done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(done)
 	var info := Label.new()
 	var unlocked := []
 	for k in GameState.unlocked_kinds:

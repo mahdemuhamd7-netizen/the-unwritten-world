@@ -24,6 +24,28 @@ var has_map := false              ## bought from the cartographer; until then th
 
 const MAP_PRICE := 20
 
+
+## How much of the whole game is done, 0..100 (the owner, Dec 20: one completion percentage of the
+## whole game instead of a count of places). Weighted: places seen 40, items and gold caches found 30,
+## rooms finished 15, bosses beaten 15. The totals come from the generated world, so new rooms count.
+func completion_percent() -> float:
+	var rooms := 0
+	var items := 0
+	var goals := 0
+	var bosses := 0
+	for r: Dictionary in RoomData.ROOMS:
+		rooms += 1
+		items += (r.get("pickups", []) as Array).size() + (r.get("coins", []) as Array).size()
+		if r.has("goal"):
+			goals += 1
+		if r.has("boss"):
+			bosses += 1
+	var p := 40.0 * float(visited_rooms.size()) / float(maxi(rooms, 1))
+	p += 30.0 * float(collected.size()) / float(maxi(items, 1))
+	p += 15.0 * float(completed_rooms.size()) / float(maxi(goals, 1))
+	p += 15.0 * float(bosses_defeated.size()) / float(maxi(bosses, 1))
+	return clampf(p, 0.0, 100.0)
+
 # --- tools: the player's own loadout (Docs/Reference/items-abilities.md) ---
 var tools_owned: Array = []          ## tool ids found so far, e.g. "nib", "bomb", "snare"
 var belt: Array = ["", ""]           ## the two slots the player chose; "" is empty
