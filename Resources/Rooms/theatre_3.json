@@ -1,6 +1,6 @@
 {
  "id": "theatre_3",
- "order": 124,
+ "order": 136,
  "title": "مسرح الحكايات 3",
  "region": "theatre",
  "size": [
@@ -130,7 +130,7 @@
   }
  ],
  "world_pos": [
-  1536,
+  1776,
   -27
  ]
 }

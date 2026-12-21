@@ -221,30 +221,41 @@ func _draw_slash(flip: float) -> void:
 		var inn := o * Vector2(1.0 - 0.45 * thick, 1.0 - 0.55 * thick)   # always inside the outer edge
 		outer.append(c + (o * Vector2(flip, 1.0)).rotated(rot))
 		inner.append(c + (inn * Vector2(flip, 1.0)).rotated(rot))
-	if _slash_wall < INF:   # the edge never enters the rock: flatten the arc against the surface
-		var dir := Vector2(0, 1) if _slash_down else Vector2(flip, 0)
-		for i in range(outer.size()):
-			var dout := outer[i].dot(dir)
-			if dout > _slash_wall:
-				outer[i] -= dir * (dout - _slash_wall)
-			var din := inner[i].dot(dir)
-			if din > _slash_wall - 2.0:
-				inner[i] -= dir * (din - _slash_wall + 2.0)
 	var poly := outer.duplicate()
 	for i in range(inner.size() - 1, -1, -1):
 		poly.append(inner[i])
-	draw_colored_polygon(poly, Color(0.1, 0.09, 0.22, 0.55 * fade))           # wet ink body
-	# a brighter band along the leading (outer) edge, then a fine gold line on it
 	var band := outer.duplicate()
 	for i in range(outer.size() - 1, -1, -1):
 		band.append(outer[i].lerp(inner[i], 0.35))
-	draw_colored_polygon(band, Color(0.98, 0.84, 0.48, 0.55 * fade))
+	if _slash_wall < INF:   # the edge never enters the rock: cut the arc off at the surface
+		var dir := Vector2(0, 1) if _slash_down else Vector2(flip, 0)
+		var side := dir.orthogonal()
+		var keep := PackedVector2Array([dir * (_slash_wall - 2000.0) + side * 2000.0, dir * _slash_wall + side * 2000.0,
+			dir * _slash_wall - side * 2000.0, dir * (_slash_wall - 2000.0) - side * 2000.0])
+		for part in Geometry2D.intersect_polygons(poly, keep):
+			_fill(part, Color(0.1, 0.09, 0.22, 0.55 * fade))
+		for part in Geometry2D.intersect_polygons(band, keep):
+			_fill(part, Color(0.98, 0.84, 0.48, 0.55 * fade))
+		for i in range(outer.size()):   # the bright edge stops at the rock too
+			var d := outer[i].dot(dir)
+			if d > _slash_wall:
+				outer[i] -= dir * (d - _slash_wall)
+	else:
+		_fill(poly, Color(0.1, 0.09, 0.22, 0.55 * fade))           # wet ink body
+		_fill(band, Color(0.98, 0.84, 0.48, 0.55 * fade))          # a brighter band along the leading edge
 	draw_polyline(outer, Color(1.0, 0.97, 0.86, 0.95 * fade), 3.0, true)
 	# drops flicked off the end of the stroke
 	var tip := outer[outer.size() - 1]
 	for i in range(4):
 		var d := Vector2(rng.randf_range(10, 46) * flip, rng.randf_range(-22, 22)).rotated(rot)
 		draw_circle(tip + d * (0.6 + e), rng.randf_range(2.5, 6.0), Color(0.1, 0.09, 0.22, 0.8 * fade))
+
+
+## Fills a polygon only when it is a valid shape: a stroke squeezed thin against rock or frozen by
+## a hit-stop can fold over itself, and the engine then logs an error every frame.
+func _fill(poly: PackedVector2Array, col: Color) -> void:
+	if poly.size() >= 3 and not Geometry2D.triangulate_polygon(poly).is_empty():
+		draw_colored_polygon(poly, col)
 
 
 ## Parry spark: a white-gold star of strokes and a ring spreading from where the blows met.

@@ -1,6 +1,6 @@
 {
  "id": "seal_1",
- "order": 65,
+ "order": 70,
  "title": "خزائن الأختام 1",
  "region": "seal",
  "size": [
@@ -77,7 +77,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "ash_7"
+   "to": "ash_8"
   },
   {
    "side": "right",
@@ -111,7 +111,7 @@
   }
  ],
  "world_pos": [
-  824,
+  884,
   -10
  ]
 }

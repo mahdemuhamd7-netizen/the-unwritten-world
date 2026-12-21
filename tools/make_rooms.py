@@ -133,14 +133,15 @@ rooms.append({
 # ---------------------------------------------------------------- vertical branches
 # Climbing shafts go up through holes in the ceiling. Each zigzag platform is 2 rows above the last
 # (jump height is 2.6 tiles), alternating sides so nothing walkable sits under another platform.
-def zigzag_shaft(rid, title, hint, holes_top_exit_rows):
-    W, H = 12, 22
+def zigzag_shaft(rid, title, hint, holes_top_exit_rows, H=22):
+    W = 12
     solids = [[0, 0, W, 1], [0, 0, 1, H], [W - 1, 0, 1, H], [0, H - 1, W, 1],
-              [5, 20, 2, 1],                                   # step up from the floor beside the hole
-              [7, 18, 4, 3],                                   # first ledge is a solid block (nothing to bump under)
-              [2, 16, 4, 1], [7, 14, 4, 1], [2, 12, 4, 1],
-              [7, 10, 4, 1], [2, 8, 4, 1], [7, 6, 4, 1], [1, 4, 5, 1]]
-    return {"id": rid, "order": 0, "title": title, "hint": hint, "size": [W, H], "spawn": [8, 18],
+              [5, H - 2, 2, 1],                                # step up from the floor beside the hole
+              [7, H - 4, 4, 3]]                                # first ledge is a solid block (nothing to bump under)
+    for k, y in enumerate(range(H - 6, 5, -2)):               # ledges zigzag up, 2 rows apart
+        solids.append([2 if k % 2 == 0 else 7, y, 4, 1])
+    solids.append([1, 4, 5, 1])
+    return {"id": rid, "order": 0, "title": title, "hint": hint, "size": [W, H], "spawn": [8, H - 4],
             "ink": 1, "types": ["continuity"], "solids": solids, "seams": []}
 
 rooms.append(zigzag_shaft("paper_chimney", "مدخنة الورق", "تسلّق. ما فوق السقف عالم آخر.", None))
@@ -469,8 +470,26 @@ def T_rest(): return dict(size=[34, 14], spawn=[2, 11], solids=box(34, 14) + [[0
 def T_hub(): return dict(size=[36, 14], spawn=[2, 11], solids=box(36, 14) + [[0, 11, 36, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 4, 1], [19, 3, 3, 1], [22, 7, 3, 1], [27, 9, 3, 2]],
                          ground=[(31, 11)], air=[(26, 4)], lecterns=[{"x": 32, "y": 11}], rows=(8, 8))
 
+def T_vast():
+    """A vast cavern (Dec 21, the owner: regions bigger in width AND height): 60 x 32 tiles, about
+    four ordinary rooms. A high walkway runs from the entry (top left) to the exit (top right),
+    broken over a drop into the depths, where the shard and the gold wait on the cavern floor.
+    Back up: a first climb rises east across the cavern, a second doubles back west above it to the
+    walkway. Steps rise 2 tiles with 1-2 tile gaps (T_climb's proven numbers). Entry and exit stay
+    at one height so the rest of the world keeps its place."""
+    W, H = 60, 32
+    solids = box(W, H) + [[0, 29, W, 3]]
+    a = [(7 + 5 * i, 27 - 2 * i) for i in range(7)]          # first climb, eastward: y 27 -> 15
+    b = [(33 - 5 * i, 13 - 2 * i) for i in range(4)]         # second climb, westward: y 13 -> 7
+    solids += [[x, y, 3, 1] for x, y in a + b]
+    solids += [[1, 5, 17, 1], [22, 5, W - 22, 1]]             # the high walkway, broken over the drop
+    solids += [[1, 25, 4, 1]]                                 # a ledge in the west wall, off the first climb
+    return dict(size=[W, H], spawn=[2, 5], solids=solids,
+                ground=[(20, 29), (44, 29), (40, 5)], air=[(30, 21), (14, 15), (48, 11)],
+                shard=(2, 25), coin=(30, 29), rows=(2, 2))
+
 TEMPLATES = {"gate": T_gate, "hall": T_hall, "pit": T_pit, "climb": T_climb, "seam": T_seam, "invert": T_invert,
-             "arena": T_arena, "rest": T_rest, "hub": T_hub}
+             "arena": T_arena, "rest": T_rest, "hub": T_hub, "vast": T_vast}
 # slug, region key, Arabic name, creature kinds (walk/ground kinds first, flyers recognised by kind)
 REGION_LIST = [
     ("garden", "garden", "حديقة الهوامش المزهرة", ["thorn_crawler", "bloom_spitter", "seed_moth"]),
@@ -524,7 +543,7 @@ def make_area(slug, n, kind, rng, west):
 def region_seq(slug, end_hub):
     rng = _random.Random(slug)
     middle = rng.sample(["hall", "pit", "climb", "seam", "invert"], 4)
-    return ["gate"] + middle + ["arena", "hub" if end_hub else "rest"], rng
+    return ["gate"] + middle[:2] + ["vast"] + middle[2:] + ["arena", "hub" if end_hub else "rest"], rng
 
 def chain(prev_id, p_exit, items, west):
     """items: list of (rid, left_row, right_row). East: enter on the left; west: enter on the right."""
@@ -544,9 +563,12 @@ def build_region(slug, prev_id, p_exit, west, end_hub=False):
     items = [make_area(slug, i + 1, k, rng, west) for i, k in enumerate(kinds)]
     return chain(prev_id, p_exit, items, west), items[-1][0]
 
+BRANCH_SHAFT_H = 54   # tall enough that a region's vast cavern hangs clear of the region below
+
+
 def shaft_up(hub_id, rid, region, west_exit):
     """A climbing shaft above a hub's ceiling hole (x 19..21), opening sideways at its top."""
-    s = zigzag_shaft(rid, "", "", None)
+    s = zigzag_shaft(rid, "", "", None, BRANCH_SHAFT_H)
     s["region"] = region; s["links"] = []; s["title"] = rid
     if not west_exit:
         _mirror(s)

@@ -411,7 +411,10 @@ func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> 
 	# A layer narrower than the screen left an empty band (half the screen dark on wide phones) when
 	# the camera moved, because the engine repeats a layer only once. Lay enough copies side by side
 	# to cover the widest phone (and the arena camera zoomed out) before it repeats.
-	var copies := maxi(1, int(ceil(3200.0 / w)))
+	# Every other copy is mirrored, so a painting whose left and right edges differ still joins
+	# without a hard vertical line where one copy meets the next (seen in the wide caverns).
+	var copies := maxi(2, int(ceil(3200.0 / w)))
+	copies += copies % 2
 	layer.motion_mirroring = Vector2(w * copies, 0)
 	pb.add_child(layer)
 	for i in range(copies):
@@ -420,6 +423,7 @@ func _layer(pb: ParallaxBackground, tex: Texture2D, motion: float, y: float) -> 
 		spr.centered = false
 		spr.position = Vector2(w * i, y)
 		spr.scale = Vector2(k, k)
+		spr.flip_h = i % 2 == 1
 		spr.modulate = _tint
 		layer.add_child(spr)
 	return layer

@@ -21,7 +21,8 @@ var edge: Texture2D
 var roots: HangingRoots
 var _shade_rect := Rect2()
 var _shade: ImageTexture
-const SHADE_CELL := 8.0   ## size of one cell of the depth map
+const SHADE_CELL := 8.0   ## size of one cell of the depth map (doubled in vast rooms to keep loading quick)
+var _cell := SHADE_CELL
 
 
 func _ready() -> void:
@@ -239,8 +240,9 @@ func _depth_texture() -> ImageTexture:
 		bounds = bounds.merge(r)
 	var pad := DEPTH_FAR + 14.0
 	bounds = bounds.grow(pad)
-	var w := int(ceil(bounds.size.x / SHADE_CELL))
-	var h := int(ceil(bounds.size.y / SHADE_CELL))
+	_cell = SHADE_CELL if bounds.get_area() / (SHADE_CELL * SHADE_CELL) < 160000.0 else SHADE_CELL * 2.0
+	var w := int(ceil(bounds.size.x / _cell))
+	var h := int(ceil(bounds.size.y / _cell))
 	var big := 1.0e9
 	var dist := PackedFloat32Array()
 	dist.resize(w * h)
@@ -249,8 +251,8 @@ func _depth_texture() -> ImageTexture:
 	_fill(dist, w, h, bounds, inner, 0.0)   # the room's air...
 	for r in solids:
 		_fill(dist, w, h, bounds, r, big)   # ...minus its rock
-	var d1 := SHADE_CELL
-	var d2 := SHADE_CELL * 1.4142
+	var d1 := _cell
+	var d2 := _cell * 1.4142
 	for y in range(h):
 		for x in range(w):
 			var i := y * w + x
@@ -279,16 +281,16 @@ func _depth_texture() -> ImageTexture:
 			# shows in a band near the air and the heart of a mass is nearly solid ink
 			var t := clampf((d - DEPTH_NEAR) / (DEPTH_FAR - DEPTH_NEAR), 0.0, 1.0)
 			img.set_pixel(x, y, Color(INK, DEPTH_MAX * t * t * (3.0 - 2.0 * t)))
-	_shade_rect = Rect2(bounds.position, Vector2(w, h) * SHADE_CELL)
+	_shade_rect = Rect2(bounds.position, Vector2(w, h) * _cell)
 	return ImageTexture.create_from_image(img)
 
 
 ## Sets every depth-map cell whose centre lies inside [param r] to [param v].
 func _fill(dist: PackedFloat32Array, w: int, h: int, bounds: Rect2, r: Rect2, v: float) -> void:
-	var x0 := clampi(int(ceil((r.position.x - bounds.position.x) / SHADE_CELL - 0.5)), 0, w)
-	var x1 := clampi(int(ceil((r.end.x - bounds.position.x) / SHADE_CELL - 0.5)), 0, w)
-	var y0 := clampi(int(ceil((r.position.y - bounds.position.y) / SHADE_CELL - 0.5)), 0, h)
-	var y1 := clampi(int(ceil((r.end.y - bounds.position.y) / SHADE_CELL - 0.5)), 0, h)
+	var x0 := clampi(int(ceil((r.position.x - bounds.position.x) / _cell - 0.5)), 0, w)
+	var x1 := clampi(int(ceil((r.end.x - bounds.position.x) / _cell - 0.5)), 0, w)
+	var y0 := clampi(int(ceil((r.position.y - bounds.position.y) / _cell - 0.5)), 0, h)
+	var y1 := clampi(int(ceil((r.end.y - bounds.position.y) / _cell - 0.5)), 0, h)
 	for y in range(y0, y1):
 		for x in range(x0, x1):
 			dist[y * w + x] = v
