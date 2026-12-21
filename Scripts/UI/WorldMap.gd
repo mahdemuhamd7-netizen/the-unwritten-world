@@ -44,13 +44,16 @@ func _draw() -> void:
 	# world bounds in tiles
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
-	for r in RoomData.ROOMS:
+	for r in RoomData.ROOMS:   # framed on what the player knows: it grows as the world opens
+		if not (GameState.visited_rooms.has(String(r["id"])) or String(r["id"]) == current_room \
+				or GameState.has_region_map(String(r.get("region", "city")))):
+			continue
 		var p := Vector2(float(r["world_pos"][0]), float(r["world_pos"][1]))
 		var s := Vector2(float(r["size"][0]), float(r["size"][1]))
 		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
 		hi = Vector2(maxf(hi.x, p.x + s.x), maxf(hi.y, p.y + s.y))
 	var margin := Vector2(maxf(140.0, safe.x + 100.0), 230)
-	var scale_f := minf((view.x - margin.x * 2.0) / (hi.x - lo.x), (view.y - margin.y * 2.0) / (hi.y - lo.y))
+	var scale_f := minf(14.0, minf((view.x - margin.x * 2.0) / (hi.x - lo.x), (view.y - margin.y * 2.0) / (hi.y - lo.y)))   # no closer than 14 px a tile
 	var origin := (view - (hi - lo) * scale_f) * 0.5 - lo * scale_f
 	var font := ThemeDB.fallback_font
 	font = get_theme_default_font()
@@ -64,13 +67,16 @@ func _draw() -> void:
 	for r in RoomData.ROOMS:
 		var rid := String(r["id"])
 		var visited := GameState.visited_rooms.has(rid) or rid == current_room
-		if not visited:
+		var charted := GameState.has_region_map(String(r.get("region", "city")))
+		if not visited and not charted:
 			continue
 		var p := Vector2(float(r["world_pos"][0]), float(r["world_pos"][1]))
 		var s := Vector2(float(r["size"][0]), float(r["size"][1]))
 		var rect := Rect2(origin + p * scale_f, s * scale_f)
 		var here := rid == current_room
 		var fill := Color(0.3, 0.31, 0.43) if not here else Color(0.36, 0.4, 0.6)
+		if not visited:   # on the bought map but never walked: drawn faint, like ink not yet dry
+			fill = Color(0.17, 0.17, 0.26)
 		draw_rect(rect.grow(3.0), Color(0.02, 0.02, 0.06))
 		draw_rect(rect, fill)
 		draw_rect(rect, Color(UIStyle.GOLD, 0.55), false, 2.0)
@@ -86,4 +92,15 @@ func _draw() -> void:
 			var pp := rect.position + player_pos / WorldPhysics.TILE * scale_f
 			draw_circle(pp, 20.0 + 4.0 * a, Color(0.35, 0.6, 1.0, 0.25))
 			UIStyle.diamond(self, pp, 13.0, Color(0.45, 0.7, 1.0), Color(0.9, 0.95, 1.0), 2.0)
+	for reg in GameState.maps:   # each charted region's name over its rooms
+		var c := Vector2.ZERO
+		var n := 0
+		for r in RoomData.ROOMS:
+			if String(r.get("region", "city")) == String(reg):
+				c += Vector2(float(r["world_pos"][0]) + float(r["size"][0]) * 0.5, float(r["world_pos"][1]))
+				n += 1
+		if n > 0:
+			var at := origin + c / n * scale_f
+			draw_string_outline(font, at + Vector2(-300, -14), Lang.region(String(reg)), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, 8, Color(0.02, 0.02, 0.06))
+			draw_string(font, at + Vector2(-300, -14), Lang.region(String(reg)), HORIZONTAL_ALIGNMENT_CENTER, 600, 30, UIStyle.GOLD)
 	draw_string(font, Vector2(0, view.y - safe.w - 40), Lang.t("map_close"), HORIZONTAL_ALIGNMENT_CENTER, view.x, 28, UIStyle.MUTED)

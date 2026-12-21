@@ -20,9 +20,10 @@ var lost_coins := 0               ## golden ink left where the hero last fell
 var lost_room := ""
 var lost_pos := Vector2.INF
 var coins := 0                    ## الحبر الذهبي: dropped by enemies, found in caches, spent at the cartographer
-var has_map := false              ## bought from the cartographer; until then the map can't be opened
+var has_map := false              ## owns at least one region's map; until then the map can't be opened
+var maps: Array = []              ## regions whose map was bought (Dec 21, the owner: one map a region)
 
-const MAP_PRICE := 20
+const MAP_PRICE := 20             ## the first regions' maps; later regions cost more (map_price)
 const REFILL_PRICE := 6   ## the cartographer re-stocks the belt between lecterns
 
 
@@ -38,13 +39,18 @@ func completion_percent() -> float:
 		items += (r.get("pickups", []) as Array).size() + (r.get("coins", []) as Array).size()
 		if r.has("boss"):
 			bosses += 1
+	bosses += RegionBoss.BOSSES.size()   # every region's guardian
 	var weapons := ToolArt.MAX_CHARGES.size() + 1   # the belt tools and the margin quill
 	var owned := tools_owned.size() + (1 if has_quill else 0)
 	# weights from the world bible (GAME_CHANGES.md): bosses 35, abilities 25, weapons 20, items 20
 	var p := 35.0 * float(bosses_defeated.size()) / float(maxi(bosses, 1))
 	p += 25.0 * float(unlocked_kinds.size()) / float(SurfaceResolver.Kind.size())
 	p += 20.0 * float(owned) / float(weapons)
-	p += 20.0 * float(collected.size()) / float(maxi(items, 1))
+	var found := 0
+	for id in collected:   # broken stashes are not items
+		if not String(id).begins_with("stash_"):
+			found += 1
+	p += 20.0 * float(found) / float(maxi(items, 1))
 	return clampf(p, 0.0, 100.0)
 
 # --- tools: the player's own loadout (Docs/Reference/items-abilities.md) ---
@@ -57,7 +63,7 @@ var tool_charges := {}               ## tool id -> charges left (refilled when r
 func give_tool(tool: String) -> void:
 	if not tools_owned.has(tool):
 		tools_owned.append(tool)
-	tool_charges[tool] = int(ToolArt.MAX_CHARGES.get(tool, 3))
+	tool_charges[tool] = max_charges(tool)
 	if not belt.has(tool):
 		var free := belt.find("")
 		if free >= 0:
@@ -104,7 +110,7 @@ func spend_tool(tool: String) -> bool:
 
 func refill_tools() -> void:
 	for t in tools_owned:
-		tool_charges[t] = int(ToolArt.MAX_CHARGES.get(String(t), 3))
+		tool_charges[t] = max_charges(String(t))
 	EventBus.tools_changed.emit()
 
 
@@ -137,7 +143,7 @@ func buy_refill() -> bool:
 		return false
 	var spent := false
 	for t in tools_owned:
-		if int(tool_charges.get(t, 0)) < int(ToolArt.MAX_CHARGES.get(String(t), 3)):
+		if int(tool_charges.get(t, 0)) < max_charges(String(t)):
 			spent = true
 	if not spent:
 		return false
@@ -148,10 +154,34 @@ func buy_refill() -> bool:
 	return true
 
 
-func buy_map() -> bool:
-	if has_map or coins < MAP_PRICE:
+## The regions in the order the world opens, so a later region's map costs more.
+static var _region_order: Array = []
+
+
+static func region_order() -> Array:
+	if _region_order.is_empty():
+		var first := {}
+		for r in RoomData.ROOMS:
+			var reg := String(r.get("region", "city"))
+			first[reg] = mini(int(first.get(reg, 1 << 30)), int(r.get("order", 0)))
+		_region_order = first.keys()
+		_region_order.sort_custom(func(a: String, b: String) -> bool: return int(first[a]) < int(first[b]))
+	return _region_order
+
+
+func map_price(region: String) -> int:
+	return MAP_PRICE + 5 * int(maxi(region_order().find(region), 0) / 3)
+
+
+func has_region_map(region: String) -> bool:
+	return maps.has(region)
+
+
+func buy_map(region: String) -> bool:
+	if maps.has(region) or coins < map_price(region):
 		return false
-	coins -= MAP_PRICE
+	coins -= map_price(region)
+	maps.append(region)
 	has_map = true
 	EventBus.coins_changed.emit(coins)
 	save_game()
@@ -169,12 +199,29 @@ func _notification(what: int) -> void:
 
 ## The reading wheel holds four relations: the basic one and the first three others found
 ## (an equip screen to choose them comes with the upgrade screen).
+const WHEEL_SLOTS := 4
+var equipped: Array = []   ## relations the player put on the reading wheel (inventory); empty = the first found
+
+
 func equipped_kinds() -> Array[int]:
 	var out: Array[int] = []
-	for k in unlocked_kinds:
-		if out.size() < 4:
+	var src: Array = equipped if not equipped.is_empty() else unlocked_kinds
+	for k in src:
+		if out.size() < WHEEL_SLOTS and unlocked_kinds.has(int(k)) and not out.has(int(k)):
 			out.append(int(k))
 	return out
+
+
+## Puts a found relation on the wheel, or takes it off (the basic link always stays on).
+func toggle_equipped(kind: int) -> void:
+	if equipped.is_empty():
+		equipped = equipped_kinds()
+	if equipped.has(kind):
+		if kind != SurfaceResolver.Kind.CONTINUITY:
+			equipped.erase(kind)
+	elif unlocked_kinds.has(kind) and equipped.size() < WHEEL_SLOTS:
+		equipped.append(kind)
+	save_game()
 
 
 func is_unlocked(kind: int) -> bool:
@@ -225,6 +272,10 @@ func save_game() -> void:
 		"belt_active": belt_active,
 		"tool_charges": tool_charges,
 		"has_map": has_map,
+		"maps": maps,
+		"equipped": equipped,
+		"sword_level": sword_level,
+		"tool_levels": tool_levels,
 		"last_room": last_room,
 		"last_pos": [last_pos.x, last_pos.y] if last_pos != Vector2.INF else [],
 	})
@@ -257,7 +308,41 @@ func bonus_masks() -> float:
 
 
 func damage_multiplier() -> float:
-	return 1.5 if has_quill else 1.0
+	return (1.5 if has_quill else 1.0) * (1.0 + 0.25 * sword_level)
+
+
+## --- upgrades, paid in golden pages at a lectern (Dec 21, the owner: a place to improve the
+## tools and weapons). The sword sharpens three times; each belt tool can carry two more.
+var sword_level := 0
+var tool_levels := {}   ## tool id -> extra charges bought
+const SWORD_COSTS := [30, 70, 130]
+const TOOL_COSTS := [25, 60]
+
+
+func max_charges(tool: String) -> int:
+	return int(ToolArt.MAX_CHARGES.get(tool, 3)) + int(tool_levels.get(tool, 0))
+
+
+func upgrade_cost(what: String) -> int:
+	if what == "sword":
+		return SWORD_COSTS[sword_level] if sword_level < SWORD_COSTS.size() else -1
+	var lv := int(tool_levels.get(what, 0))
+	return TOOL_COSTS[lv] if lv < TOOL_COSTS.size() else -1
+
+
+func buy_upgrade(what: String) -> bool:
+	var cost := upgrade_cost(what)
+	if cost < 0 or coins < cost or (what != "sword" and not tools_owned.has(what)):
+		return false
+	coins -= cost
+	if what == "sword":
+		sword_level += 1
+	else:
+		tool_levels[what] = int(tool_levels.get(what, 0)) + 1
+		tool_charges[what] = max_charges(what)
+	EventBus.coins_changed.emit(coins)
+	save_game()
+	return true
 
 
 func visit(room_id: String, pos: Vector2) -> void:
@@ -294,6 +379,10 @@ func load_game() -> void:
 	belt_active = int(d.get("belt_active", 0))
 	tool_charges = d.get("tool_charges", {})
 	has_map = bool(d.get("has_map", false))
+	maps = d.get("maps", ["city"] if has_map else [])   # an older save's one map was the city's
+	equipped = d.get("equipped", [])
+	sword_level = int(d.get("sword_level", 0))
+	tool_levels = d.get("tool_levels", {})
 	last_room = String(d.get("last_room", "movement"))
 	var lp: Array = d.get("last_pos", [])
 	last_pos = Vector2(float(lp[0]), float(lp[1])) if lp.size() == 2 else Vector2.INF
@@ -318,6 +407,10 @@ func reset_progress() -> void:
 	lost_room = ""
 	lost_pos = Vector2.INF
 	has_map = false
+	maps = []
+	equipped = []
+	sword_level = 0
+	tool_levels = {}
 	tools_owned = []
 	belt = ["", ""]
 	belt_active = 0

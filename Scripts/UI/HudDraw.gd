@@ -69,11 +69,15 @@ func _draw() -> void:
 		_kind_glyph(k, dc, kc.lightened(0.35) if open else Color(0.5, 0.48, 0.6, 0.6))
 		if chosen:   # no words in play: the chosen relation is marked by its glow and a gold bead under it
 			UIStyle.bead(self, dc + Vector2(0, 44), 5.0)
-	# golden ink: a gold drop and the count, under the portrait
+	# golden pages: a gilt leaf and the count, under the portrait
 	var cc := Vector2(o.x + 40, o.y + 236)
 	if hud.coin_pulse > 0.0:
 		draw_circle(cc, 26.0 + 40.0 * hud.coin_pulse, Color(1.0, 0.8, 0.35, hud.coin_pulse))
-	_gold_drop(cc, 15.0)
+	var leaf := ArtLibrary.texture("Items/golden_page_0.png")
+	if leaf != null:
+		draw_texture_rect(leaf, Rect2(cc - Vector2(30, 30), Vector2(60, 60)), false)
+	else:
+		_gold_drop(cc, 15.0)
 	draw_string(get_theme_default_font(), cc + Vector2(26, 12), str(GameState.coins), HORIZONTAL_ALIGNMENT_LEFT, -1, 34, UIStyle.PALE)
 	# pause: a gold diamond in the top-right corner (the button itself is invisible and on top)
 	var pp := Vector2(size.x - hud.safe.z - 52, o.y + 48)

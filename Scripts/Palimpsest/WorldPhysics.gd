@@ -21,6 +21,7 @@ const LAYER_TRIGGERS := 16
 ## stays in the room it lives in.
 const LAYER_ENEMY_WALL := 32
 
+const KIND_KEYS := ["continuity", "inversion", "recurrence", "rebound", "dash", "spring", "feather", "pause"]
 const KIND_NAMES := ["اتصال", "انعكاس", "دوران", "ارتداد", "اندفاع", "وثبة", "ريشة", "وقفة"]
 const KIND_COLORS := [Color(0.18, 0.38, 0.85), Color(0.82, 0.2, 0.2), Color(0.85, 0.62, 0.1), Color(0.2, 0.72, 0.62),
 	Color(0.92, 0.42, 0.12), Color(0.55, 0.82, 0.25), Color(0.82, 0.8, 0.92), Color(0.58, 0.36, 0.86)]

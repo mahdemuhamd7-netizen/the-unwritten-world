@@ -17,6 +17,7 @@ const DEFAULTS := {
 	"read": {"anchor": "br", "off": Vector2(-325, -310), "r": 74.0, "label": "قراءة", "action": "read"},
 	"cycle": {"anchor": "br", "off": Vector2(-140, -355), "r": 60.0, "label": "نوع", "action": "cycle_type"},
 	"map": {"anchor": "tr", "off": Vector2(-172, 48), "r": 44.0, "label": "", "action": "map"},
+	"bag": {"anchor": "tr", "off": Vector2(-280, 48), "r": 44.0, "label": "", "action": "inventory"},
 	"tool": {"anchor": "br", "off": Vector2(-540, -108), "r": 64.0, "label": "", "action": "tool"},
 }
 const LAYOUT_KEY := "layout_v5"   # saved offsets from each button's corner (the old fraction layout is ignored)
@@ -279,7 +280,7 @@ func _draw() -> void:
 		if lit:
 			draw_circle(c, r + 14.0, Color(rim, 0.22))
 		var ra := minf(1.0, alpha + 0.35)
-		if btn == "map":   # a diamond, matching the pause diamond beside it
+		if btn == "map" or btn == "bag":   # a diamond, matching the pause diamond beside it
 			UIStyle.diamond(self, c, r, Color(GLASS, minf(1.0, alpha + 0.3)), Color(rim, ra), 3.0)
 		else:   # a glass disc, a gold rim with an outer hairline ring, and four gold studs
 			draw_circle(c, r, Color(GLASS, minf(1.0, alpha + (0.25 if lit else 0.1))))
@@ -332,13 +333,19 @@ func _glyph(btn: String, c: Vector2, r: float, col: Color) -> void:
 			var tool := GameState.active_tool()
 			ToolArt.draw(self, tool, c + Vector2(0, -4) * k, 1.25 * k, col.a, -PI * 0.25 if tool == "nib" else 0.0)
 			var left := int(GameState.tool_charges.get(tool, 0))
-			var most := int(ToolArt.MAX_CHARGES.get(tool, 3))
+			var most := GameState.max_charges(tool)
 			for i in range(most):
 				var a := PI * 0.5 + (i - (most - 1) * 0.5) * 0.32
 				var p := c + Vector2(cos(a), sin(a)) * r * 0.78
 				draw_circle(p, 6.0 * k, Color(0.96, 0.77, 0.34, col.a) if i < left else Color(0.3, 0.28, 0.4, col.a * 0.8))
 			if GameState.belt.count("") == 0:   # a small second diamond: there is another tool to hold for
 				UIStyle.bead(self, c + Vector2(r * 0.72, -r * 0.72), 9.0 * k, Color(0.96, 0.77, 0.34, col.a))
+		"bag":   # a satchel: its flap, its strap and the clasp
+			var body := Rect2(c.x - 26 * k, c.y - 12 * k, 52 * k, 40 * k)
+			draw_rect(body, col, false, w * 0.8)
+			draw_polyline(PackedVector2Array([body.position, Vector2(c.x, c.y + 8 * k), Vector2(body.end.x, body.position.y)]), col, w * 0.8, true)
+			draw_arc(Vector2(c.x, c.y - 12 * k), 18 * k, PI, TAU, 12, col, w * 0.6, true)
+			draw_circle(Vector2(c.x, c.y + 8 * k), 4.0 * k, col)
 		"map":   # a folded map
 			var pts := PackedVector2Array([Vector2(c.x - 30 * k, c.y - 20 * k), Vector2(c.x - 10 * k, c.y - 28 * k), Vector2(c.x + 10 * k, c.y - 20 * k),
 				Vector2(c.x + 30 * k, c.y - 28 * k), Vector2(c.x + 30 * k, c.y + 22 * k), Vector2(c.x + 10 * k, c.y + 30 * k),

@@ -1,6 +1,6 @@
 class_name InkCoin
 extends Area2D
-## الحبر الذهبي: the currency. A small gold drop in the shape of the hero's head (a round drop with a
+## أوراق ذهبية, golden pages: the currency. A small gold drop in the shape of the hero's head (a round drop with a
 ## hooked tip). Enemies spill a few when they fall; caches in the world hold more and are saved once
 ## taken. Drops pop out, fall, bounce once, then glide to the hero when he comes close.
 
@@ -77,18 +77,14 @@ func _on_body(b: Node) -> void:
 
 
 func _draw() -> void:
-	var k := 1.0 if value <= 1 else 1.7
+	# a golden page (Dec 21, the owner named the currency): a gilt leaf turning as it floats
+	var k := 0.36 if value <= 1 else 0.5
 	var bob := sin(_t * 3.0) * 3.0 if _settled else 0.0
-	var c := Vector2(0, bob)
-	var r := 11.0 * k
-	draw_circle(c, r + 8.0, Color(1.0, 0.8, 0.35, 0.18 + 0.08 * sin(_t * 4.0)))
-	var pts := PackedVector2Array()
-	for i in range(18):
-		var a := -PI * 0.35 + i * (TAU - 0.9) / 17.0
-		pts.append(c + Vector2(cos(a), sin(a)) * r)
-	pts.append(c + Vector2(r * 0.9, -r * 1.7))   # the hooked tip
-	draw_colored_polygon(pts, Color(0.93, 0.72, 0.25))
-	var rim := pts.duplicate()
-	rim.append(pts[0])
-	draw_polyline(rim, Color(0.35, 0.22, 0.05), 2.0, true)
-	draw_circle(c + Vector2(-r * 0.35, -r * 0.3), r * 0.28, Color(1.0, 0.97, 0.8, 0.9))
+	draw_circle(Vector2(0, bob), 26.0 * k / 0.36, Color(1.0, 0.8, 0.35, 0.14 + 0.06 * sin(_t * 4.0)))
+	var frames := ArtLibrary.frames("Items", "golden_page")
+	var tex := ArtLibrary.frame_at(frames, _t, 9.0)
+	if tex == null:
+		draw_circle(Vector2(0, bob), 11.0, Color(0.93, 0.72, 0.25))
+		return
+	var w := tex.get_width() * k
+	draw_texture_rect(tex, Rect2(Vector2(-w * 0.5, bob - w * 0.5), Vector2(w, w)), false)

@@ -155,7 +155,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 func _die() -> void:
 	state = S.DEAD
 	collision_layer = 0
-	InkCoin.spill(get_parent(), position, 3)
+	# (Dec 21) no money from enemies: golden pages are hidden in jars, pen cases and desks
 	InkFX.splash(get_parent(), position, position, 18, Color(0.5, 0.5, 0.56), 520.0)
 	InkFX.scraps(get_parent(), position, 6)
 	defeated.emit()

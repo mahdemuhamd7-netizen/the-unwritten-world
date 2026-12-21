@@ -256,7 +256,7 @@ func _die() -> void:
 	if eaten >= 3:
 		SeamManager.grant_bonus_ink(20.0)
 		pass   # no words on screen: the world shows it
-	InkCoin.spill(get_parent(), position, 3)
+	# (Dec 21) no money from enemies: golden pages are hidden in jars, pen cases and desks
 	InkFX.splash(get_parent(), position, position, 26, Color(0.12, 0.12, 0.32), 640.0)
 	InkFX.scraps(get_parent(), position, 10)
 	defeated.emit()

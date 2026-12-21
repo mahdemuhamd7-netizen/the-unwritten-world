@@ -35,6 +35,14 @@ func reset_room(ink: int, kinds: Array[int]) -> void:
 	EventBus.relation_type_changed.emit(current_kind)
 
 
+## The reading wheel changed (the satchel): the room keeps its links, only the choice changes.
+func set_allowed(kinds: Array[int]) -> void:
+	allowed_kinds = kinds
+	if not kinds.has(current_kind):
+		current_kind = kinds[0] if kinds.size() > 0 else 0
+	EventBus.relation_type_changed.emit(current_kind)
+
+
 func register_seam(s: SeamNode2D) -> void:
 	if not seams.has(s):
 		seams.append(s)
