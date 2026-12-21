@@ -1,7 +1,7 @@
 """Phase 5 docs: WEAPONS_AND_ABILITIES.md, ITEMS_AND_COLLECTIBLES.md, GAMEPLAY_SYSTEMS.md, per-region Items.md."""
 import sys, os, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import world_data as w, abil_data as ab, items_data as it
+import world_data as w, abil_data as ab, items_data as it, placement_data as pl
 ar = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'); A = lambda v: str(v).translate(ar)
 ROOT = os.path.dirname(HERE)
 def folder(n): return glob.glob(os.path.join(ROOT, f'R{n:02d}_*'))[0]
@@ -18,6 +18,9 @@ rows = []
 for n in range(1, 32):
     t, ex, co, up, an, fx = ab.AB[n]
     rows.append(f"| {A(n)} | {w.ABIL[n]} | {t} | {ex} | {co} | {up} |")
+place_rows = '\n'.join(f"| {A(n)} | {w.ABIL[n]} | {pl.KIND[pl.PL[n][0]]} | {pl.PL[n][1]} | {pl.PL[n][2]} | {pl.PL[n][3]} |" for n in range(1, 32))
+style_rows = '\n'.join(f"| {a} | {b} | {c} | {d} | {e} |" for a, b, c, d, e in pl.STYLES)
+spell_rows = '\n'.join(f"| {a} | {b} | {c} |" for a, b, c in pl.SPELLS)
 anim = []
 for n in range(1, 32):
     t, ex, co, up, an, fx = ab.AB[n]
@@ -54,6 +57,31 @@ open(os.path.join(ROOT, 'WEAPONS_AND_ABILITIES.md'), 'w', encoding='utf-8').writ
 | # | القدرة | النوع | بالاستكشاف | بالقتال | الترقية |
 |---|---|---|---|---|---|
 {chr(10).join(rows)}
+
+## وين تنلكى القدرات
+بطلب صاحب اللعبة: القدرات ما تنعطى من الزعيم. كل قدرة بمحراب سري أو ورا تحدي منصات، وبعضها ويا لغز،
+وكلما كانت القدرة أنفع، كان الوصول لها أصعب. الزعيم الرئيسي يعطي ختم الطريق للمنطقة الجاية.
+
+| # | القدرة | المكان | الصعوبة | الوصف | يختبر |
+|---|---|---|---|---|---|
+{place_rows}
+
+## أساليب اللعب: الأقلام
+بطلب صاحب اللعبة: اللاعب يختار أسلوبه (مثلاً ساحر يستعمل الكلمات السحرية). أخذنا الإحساس العام لاختيار الأسلوب
+بألعاب الميترويدفانيا، بس الفكرة من عالمنا: مِداد يبدّل **ريشة القلم** بنهاية سيفه، وكل ريشة تغير طريقة الضرب وعدد الخانات.
+التبديل بس عند المقرأ، من شاشة التجهيز.
+
+| القلم | وين ينلكى | شنو يغير | الخانات | الأسلوب |
+|---|---|---|---|---|
+{style_rows}
+
+## الكلمات السحرية (تعاويذ)
+مِداد يكتب كلمة بالهواء وتصير فعل. تستهلك مقياس الذاكرة (نفس اللي يشفي)، فاللاعب يختار: يشفي لو يضرب.
+قلم الحبر يقويها ويخلي خانتين إلها.
+
+| الكلمة | وين تنلكى | تسوي |
+|---|---|---|
+{spell_rows}
 
 ## الحواشي (تمائم اللاعب)
 حواشي صغيرة يلكاها اللاعب بالسكتشات والمهام، ويركّب منها بخانات (تبدأ ٣ وتوصل ٨). كل حاشية تغير طريقة لعب شوية.
@@ -137,7 +165,9 @@ for n in range(1, 33):
     if c['vessel']: lines.append("- **قارورة حبر:** ١ (ورا لغز المنطقة الأصعب)")
     for f in it.FOOT[n]: lines.append(f"- **{f.split(':')[0]}:** {f.split(':',1)[1].strip()}")
     if n in it.TOOLS: lines.append(f"- **أداة الحزام: {it.TOOLS[n]}:** {it.TOOL_DESC[it.TOOLS[n]]}")
-    lines.append(f"- **القدرة:** {w.ABIL[n]} من الزعيم الرئيسي")
+    if n in pl.PL:
+        k, dif, how, test = pl.PL[n]
+        lines.append(f"- **القدرة: {w.ABIL[n]}:** {pl.KIND[k]} ({dif}): {how}")
     md = f"""# المنطقة {A(n)}: {w.REGIONS[n][0]}: المقتنيات
 
 > المرحلة الخامسة. أماكن كل شي بالتفصيل تنكتب ويا الألغاز والأسرار بالمرحلة السادسة.

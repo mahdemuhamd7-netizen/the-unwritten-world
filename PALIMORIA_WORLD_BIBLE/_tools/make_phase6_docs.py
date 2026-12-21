@@ -9,7 +9,7 @@ ar = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩'); A = lambda v: str(v).t
 ROOT = os.path.dirname(HERE)
 def folder(n): return glob.glob(os.path.join(ROOT, f'R{n:02d}_*'))[0]
 ACT = lambda n: 'الأول' if n <= 6 else ('الثاني' if n <= 16 else ('الثالث' if n <= 24 else 'الرابع'))
-MAIN = lambda n: f"اعبر {w.REGIONS[n][0]}، اهزم {CR[n]['bosses'][0][0]}، واكسب {w.ABIL[n]}"
+MAIN = lambda n: "انزل للمسودة الأولى، امشِ رحلتك بالعكس، واجه الكاتب، واختار السطر الأخير" if n == 32 else f"اعبر {w.REGIONS[n][0]}، لاقي محراب {w.ABIL[n]} واكسبها، واهزم {CR[n]['bosses'][0][0]} حتى تاخذ ختم الطريق"
 DECISIONS = {
  18: ("قرار البحر", "أهل البياض يريدون يصبون الممحو بالبحر حتى يغرق، والغوّاصون يطلبون مساعدتك تسد المصب",
       "سد المصب: البحر يبقى صافي، والمثلجة تكبر أسرع", "تركه: البحر يتعكر، بس المثلجة أبطأ"),
