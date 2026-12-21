@@ -104,5 +104,8 @@ func step(body: Node2D, center: Vector2, vel: Vector2, half: Vector2, dt: float)
 		SurfaceResolver.Kind.PAUSE:
 			hover_timer = WorldPhysics.PAUSE_TIME
 			t["vel"] = Vector2.ZERO
+		SurfaceResolver.Kind.ECHO, SurfaceResolver.Kind.QUILL:   # the body carries them out once it has moved
+			if body.has_method("seam_after"):
+				body.call_deferred("seam_after", link.kind, (t["from"] as SeamNode2D).global_position)
 	SeamManager.after_transit(link, body, self)
 	return t

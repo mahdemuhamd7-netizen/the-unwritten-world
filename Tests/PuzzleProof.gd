@@ -57,9 +57,16 @@ func _exit_run(kind: int) -> Dictionary:
 	var top := INF
 	var fall := 0.0
 	var still := 0
+	var echoes := 0
+	var on_ink := 0
 	var last_y := p.global_position.y
 	for f in range(240):
 		await get_tree().physics_frame
+		for n in main.get("room").get_children():
+			if n is InkEcho:
+				echoes += 1
+			elif n is InkLedge and (p as CharacterBody2D).is_on_floor() and absf(p.global_position.y - (n as Node2D).global_position.y) < 80.0:
+				on_ink += 1
 		var pos := p.global_position
 		if not crossed and pos.x > 13.0 * 96.0:
 			crossed = true
@@ -70,7 +77,7 @@ func _exit_run(kind: int) -> Dictionary:
 				still += 1
 		last_y = pos.y
 	var rise := (11.0 * 96.0 - top) / 96.0 if crossed else 0.0
-	return {"linked": link != null, "rise": rise, "fall": fall, "still": still}
+	return {"linked": link != null, "rise": rise, "fall": fall, "still": still, "echo": echoes, "on_ink": on_ink}
 
 
 func _report(room: String, ok: bool, why: String) -> void:
@@ -135,5 +142,9 @@ func _run() -> void:
 	_report("feather", r["fall"] <= WorldPhysics.FEATHER_TERMINAL + 1.0, "fastest fall after exit %.0f" % r["fall"])
 	r = await _exit_run(SurfaceResolver.Kind.PAUSE)
 	_report("pause", r["still"] >= 60, "frames held still in the air %d" % r["still"])
+	r = await _exit_run(SurfaceResolver.Kind.ECHO)
+	_report("echo", r["echo"] >= 60 and base["echo"] == 0, "frames an ink copy was out %d" % r["echo"])
+	r = await _exit_run(SurfaceResolver.Kind.QUILL)
+	_report("quill", r["on_ink"] >= 20, "frames stood on written ink %d (basic %d)" % [r["on_ink"], base["on_ink"]])
 	print("RESULT: ", "PASS" if _fails == 0 else "FAIL (%d)" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)

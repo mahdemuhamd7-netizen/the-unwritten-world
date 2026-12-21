@@ -5,7 +5,7 @@ extends RefCounted
 
 ## The basic link (CONTINUITY) and the optional ones found in hidden places (Dec 21, world bible):
 ## REBOUND to PAUSE map like the basic link, then change how the body leaves (SeamTraveler2D).
-enum Kind { CONTINUITY, INVERSION, RECURRENCE, REBOUND, DASH, SPRING, FEATHER, PAUSE }
+enum Kind { CONTINUITY, INVERSION, RECURRENCE, REBOUND, DASH, SPRING, FEATHER, PAUSE, ECHO, QUILL }
 
 const EPS := 2.0                    ## exit margin in front of the destination seam
 const FIT_TOL := 4.0                ## tolerance when checking that a body fits inside a seam

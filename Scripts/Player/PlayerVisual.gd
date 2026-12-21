@@ -39,6 +39,8 @@ const GHOST_SPEED := 1150.0
 const GHOST_EVERY := 0.035
 const GHOST_LIFE := 0.22
 var _ghosts: Array[Dictionary] = []   ## {pos (global), tex, rot, scale, off, life}
+var history: Array[Dictionary] = []   ## the last few seconds as drawn, for the REPETITION copy
+var _strike_mark: Array = []
 var _ghost_t := 0.0
 var _swing_lean := 0.0      ## radians: back in the wind-up, forward through the cut
 var _ghost_col := Color(0.6, 0.75, 1.0)
@@ -70,6 +72,7 @@ func show_slash(offset: Vector2, size: Vector2, down: bool) -> void:
 	_slash_off = offset
 	_slash_size = size
 	_slash_down = down
+	_strike_mark = [offset, size]
 	_slash_wall = INF
 
 
@@ -85,6 +88,14 @@ func show_parry(at: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var snap := {"at": _time, "pos": player.global_position, "anim": _anim, "time": _anim_time,
+		"turn": ArtLibrary.orient(player.traveler.gravity_dir, player.facing), "sq": _squash, "lean": _lean + _swing_lean}
+	if not _strike_mark.is_empty():
+		snap["strike"] = _strike_mark
+		_strike_mark = []
+	history.append(snap)
+	while history.size() > 2 and _time - float(history[0]["at"]) > WorldPhysics.ECHO_TIME:
+		history.pop_front()
 	_parry_t = maxf(_parry_t - delta / maxf(Engine.time_scale, 0.05), 0.0)
 	_slash_t = maxf(_slash_t - delta, 0.0)
 	_land_t = maxf(_land_t - delta, 0.0)

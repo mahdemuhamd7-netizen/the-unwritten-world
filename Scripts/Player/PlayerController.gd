@@ -356,3 +356,28 @@ func _on_died() -> void:
 	velocity = Vector2.ZERO
 	abilities.force_stop()
 	EventBus.player_died.emit()
+
+
+## The exit-kinds that act after the body has come out: REPETITION stands an ink copy at the seam
+## you went in by, FREE WRITING writes a ledge under your feet.
+func seam_after(kind: int, entry: Vector2) -> void:
+	if dead:
+		return
+	var host := get_parent()
+	if kind == SurfaceResolver.Kind.ECHO:
+		var e := InkEcho.new()
+		e.frames = visual.history.duplicate()
+		var shift := entry - global_position   # the copy does your moves again from where you went in
+		for i in range(e.frames.size()):
+			var fr: Dictionary = e.frames[i].duplicate()
+			fr["pos"] = (fr["pos"] as Vector2) + shift
+			e.frames[i] = fr
+		e.damage = tuning.attack_damage * GameState.damage_multiplier() * 0.6
+		e.tint = WorldPhysics.KIND_COLORS[kind]
+		host.add_child(e)
+	elif kind == SurfaceResolver.Kind.QUILL:
+		var l := InkLedge.new()
+		l.position = global_position + traveler.gravity_dir * (HALF.y + 14.0)
+		l.rotation = traveler.gravity_dir.angle() - PI * 0.5
+		l.tint = WorldPhysics.KIND_COLORS[kind]
+		host.add_child(l)

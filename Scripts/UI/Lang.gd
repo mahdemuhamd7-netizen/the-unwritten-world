@@ -90,6 +90,8 @@ const TEXT := {
 	"kind_5": ["وثبة", "Spring"],
 	"kind_6": ["ريشة", "Feather"],
 	"kind_7": ["وقفة", "Pause"],
+	"kind_8": ["تكرار", "Repetition"],
+	"kind_9": ["كتابة حرة", "Free Writing"],
 }
 
 ## What characters say. Each entry: [arabic, english].

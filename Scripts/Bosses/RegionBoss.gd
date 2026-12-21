@@ -98,6 +98,10 @@ var _base := Transform2D.IDENTITY
 var _mod := Color.WHITE
 
 
+## The relations the bible gives a region (Docs/Design/db/abilities.yaml) that its guardian keeps.
+const SEALS := {"mother_press": "seal_echo", "torn_margin": "seal_quill"}
+
+
 func setup(id: String) -> void:
 	boss_id = id
 	spec = BOSSES[id]
@@ -392,6 +396,10 @@ func _die() -> void:
 	if not GameState.bosses_defeated.has(boss_id):
 		GameState.bosses_defeated.append(boss_id)
 		GameState.save_game()
+	if SEALS.has(boss_id) and not GameState.collected.has("boss_" + String(SEALS[boss_id])):   # its region's relation, left where it fell
+		var seal := ItemPickup.new()
+		seal.setup("boss_" + String(SEALS[boss_id]), String(SEALS[boss_id]), Vector2(position.x, floor_y - T * 1.2))
+		get_parent().add_child.call_deferred(seal)
 	defeated.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "_squash", Vector2(1.6, 0.1), 0.9).set_trans(Tween.TRANS_BACK)

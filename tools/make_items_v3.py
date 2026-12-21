@@ -504,7 +504,9 @@ def wax_seal(kind, i):
                         "dash": (C("8a3a10"), C("200a02"), C("ff9a40")),
                         "spring": (C("3e5a14"), C("0c1404"), C("b8ff60")),
                         "feather": (C("6a6a78"), C("141418"), C("f0f0ff")),
-                        "pause": (C("4a2a6a"), C("0e0618"), C("c890ff"))}[kind]
+                        "pause": (C("4a2a6a"), C("0e0618"), C("c890ff")),
+                        "echo": (C("4a4656"), C("0c0a12"), C("d8d0ff")),
+                        "quill": (C("8a7438"), C("1e1606"), C("fff0b0"))}[kind]
     sway = 0.08 * math.sin(ph)
     c = rot((80, 92), (80, 20), sway)
     # the ribbon it hangs from, torn at the top
@@ -550,6 +552,13 @@ def wax_seal(kind, i):
     elif kind == "pause":
         sig = np.maximum(cv.poly([(c[0] - 12, c[1] - 15), (c[0] - 4, c[1] - 15), (c[0] - 4, c[1] + 15), (c[0] - 12, c[1] + 15)], smooth=False),
                          cv.poly([(c[0] + 4, c[1] - 15), (c[0] + 12, c[1] - 15), (c[0] + 12, c[1] + 15), (c[0] + 4, c[1] + 15)], smooth=False))
+    elif kind == "echo":   # a mark and its copy, the copy a step behind
+        sig = np.zeros_like(disc)
+        for dx, w in ((-7 + 2 * math.sin(ph), 2.0), (6, 2.8)):
+            sig = np.maximum(sig, cv.stroke([(c[0] + dx, c[1] - 16), (c[0] + dx + 6, c[1] - 2), (c[0] + dx - 2, c[1] + 6), (c[0] + dx + 4, c[1] + 16)], w))
+    elif kind == "quill":   # a nib writing a line under itself
+        sig = cv.poly([(c[0] + 4, c[1] - 18), (c[0] + 12, c[1] - 10), (c[0] - 2, c[1] + 6), (c[0] - 6, c[1] + 2)], smooth=False)
+        sig = np.maximum(sig, cv.stroke([(c[0] - 18, c[1] + 14), (c[0] - 4 + 8 * (0.5 + 0.5 * math.sin(ph)), c[1] + 12)], 2.4))
     else:
         ring = [(c[0] + math.cos(t) * 17, c[1] + math.sin(t) * 17) for t in np.linspace(ph, ph + TAU * 0.8, 24)]
         sig = cv.stroke(ring, 2.6)
@@ -566,7 +575,7 @@ def wax_seal(kind, i):
     return cv
 
 
-SETS = {**{f"wax_seal_{k}": (lambda kk: (lambda i: wax_seal(kk, i)))(k) for k in ("inversion", "recurrence", "rebound", "dash", "spring", "feather", "pause")},
+SETS = {**{f"wax_seal_{k}": (lambda kk: (lambda i: wax_seal(kk, i)))(k) for k in ("inversion", "recurrence", "rebound", "dash", "spring", "feather", "pause", "echo", "quill")},
         "writer_tear": writer_tear, "deputy_quill": deputy_quill, "vellum_line": vellum_line, "raven_quill": raven_quill}
 TOOLS = {"tool_ember": tool_ember, "tool_stub": tool_stub, "tool_spool": tool_spool}
 

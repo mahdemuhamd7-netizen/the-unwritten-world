@@ -31,6 +31,10 @@ const ITEMS := {
 		"text": "علاقة اختيارية: تطلع من الدرزة وتنزل ببطء مثل ريشة، وتتحكم بنزولك بين الشفرات."},
 	"seal_pause": {"sprite": "wax_seal_pause", "color": Color(0.78, 0.56, 1.0), "title": "ختم الوقفة",
 		"text": "علاقة اختيارية: تطلع من الدرزة وتوقف بالهوا لحظة، وتقفز منها لما تقرر."},
+	"seal_echo": {"sprite": "wax_seal_echo", "color": Color(0.7, 0.66, 0.8), "title": "ختم التكرار",
+		"text": "علاقة اختيارية من المطبعة: من تعبر الدرزة، نسخة من حبر تطلع من الدرزة الأولى وتعيد آخر ثلاث ثواني سويتها، ضربة بضربة. قاتل جنب نفسك، أو اترك نفسك تمسك مفتاح."},
+	"seal_quill": {"sprite": "wax_seal_quill", "color": Color(1.0, 0.92, 0.66), "title": "ختم الكتابة الحرة",
+		"text": "علاقة اختيارية من حافة الصفحة: من تطلع من الدرزة، القلم يكتب تحت رجلك حافة حبر قصيرة تشيلك كم ثانية وبعدين تنشف. اعبر فجوة ما انكتبت."},
 }
 
 
@@ -40,6 +44,8 @@ const ENGLISH := {
 	"seal_spring": ["Seal of Spring", "An optional relation: the second seam throws you upward like a spring. Reach heights your jump never could."],
 	"seal_feather": ["Seal of Feather", "An optional relation: you leave the seam and drift down like a feather, steering between the blades."],
 	"seal_pause": ["Seal of Pause", "An optional relation: you leave the seam and hang still in the air for a moment, then jump when you choose."],
+	"seal_echo": ["Seal of Repetition", "An optional relation from the Press: when you pass a seam, a copy in ink stands up at the first seam and does again your last three seconds, cut for cut. Fight beside yourself, or leave yourself holding a lever."],
+	"seal_quill": ["Seal of Free Writing", "An optional relation from the Edge of the page: as you leave a seam, the pen writes a short ledge of ink under your feet that holds a few seconds, then dries. Cross a gap the page left unwritten."],
 	"line": ["An Original Line", "A scrap of vellum in the Writer's hand, still glowing. The lines tell what was erased from the world."],
 	"heart_shard": ["The Writer's Tear", "A tear the Writer wept onto the page the night the story stopped. Four tears make a new head of ink."],
 	"ink_vessel": ["A Deputy's Quill", "The quill of a deputy who ruled the kingdom, its nib broken, a name on its gold band. More ink: one more relation in rooms of exploring and fighting."],
