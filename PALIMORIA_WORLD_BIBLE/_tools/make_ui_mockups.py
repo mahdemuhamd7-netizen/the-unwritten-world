@@ -194,9 +194,9 @@ def equip(out):
     # selected card
     d.rounded_rectangle([90*S, 590*S, 580*S, 830*S], radius=18*S, fill=NAVY, outline=GOLD, width=3*S)
     T(d, (555, 630), 'حاشية الفانوس', 28, GOLD, 'rm')
-    T(d, (555, 685), 'الحبر الذهبي ينجذب من بعيد', 21, PAPER, 'rm')
-    T(d, (555, 735), 'تاخذ خانتين', 20, DIM, 'rm')
-    for i in range(2): PG(d, [(140+i*50, 770), (170+i*50, 770), (170+i*50, 795), (155+i*50, 805), (140+i*50, 795)], fill=GOLD, outline=INK, width=2)
+    T(d, (555, 685), 'الحبر الذهبي اللي تجمعه يعمي الأعداء', 21, PAPER, 'rm')
+    T(d, (555, 735), 'تاخذ خانة وحدة', 20, DIM, 'rm')
+    for i in range(1): PG(d, [(140+i*50, 770), (170+i*50, 770), (170+i*50, 795), (155+i*50, 805), (140+i*50, 795)], fill=GOLD, outline=INK, width=2)
     age(im, 7).resize((W, H), Image.LANCZOS).convert('RGB').save(out, quality=92)
 
 if __name__ == '__main__':

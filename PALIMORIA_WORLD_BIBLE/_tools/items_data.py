@@ -52,3 +52,10 @@ TOOL_DESC = {"سن القلم":"رمية مستقيمة سريعة، ضرر ١",
  "قلم مبري متفجر":"ينغرز وينفجر بعد ثانية","كركي ورق حارس":"يحوم حول مِداد ويضرب","مصباح المحقّق":"يكشف ويوقف الأعداء الظلية",
  "الظرف الملغوم":"فخ على الأرض","قلم الضوء":"يظلل مساحة قدام مِداد","المقص الطاير":"يقطع خيوط وأعداء بخط"}
 SHOP = {n: None for n in range(1,33)}
+
+# Dec 21 items rework: tools, footnotes and powers now come from items_v2
+from items_v2 import TOOLS2, FOOT2, POWERS, VIS, COLLECT_VIS
+TOOLS = {n: v[0] for n, v in TOOLS2.items()}
+TOOL_DESC = {v[0]: v[1] for v in TOOLS2.values()}
+TOOL_LORE = {v[0]: v[2] for v in TOOLS2.values()}
+FOOT = {n: [f"{a}: {b}" for a, b in l] for n, l in FOOT2.items()}
