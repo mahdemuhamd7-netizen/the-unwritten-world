@@ -31,13 +31,19 @@ comments, commit messages and these instruction files stay in English.
 | Interface kit, touch layout, languages | Docs/Reference/ui.md |
 | Code architecture, pipelines, CI | Docs/Reference/tech.md |
 | Visual identity per region | Docs/ArtDirection/ART_BIBLE.md, Docs/Reference/world.md |
+| Everything designed so far, duplicates, open contradictions | Docs/Design/README.md |
 
 ## Skills, agents and commands (.claude/)
 Load only the skills a task needs:
+- Invent or review anything (region, map, boss, enemy, ability, weapon, item, quest, system), check
+  the world's consistency or look for duplicates → `palimoria-world-architect` first (design
+  database in Docs/Design), then the specialist skill below
 - Design a region / story / boss → `palimoria-worldbuilding` + `palimoria-art-direction`
 - New ability, weapon or item → `palimoria-items-abilities` + `palimoria-godot-developer`
 - Interface or HUD → `palimoria-ui-ux` + `palimoria-art-direction`
 - Hero art or animation → `palimoria-character-design`
+- Make what exists look finished (sharpness, light, atmosphere, effects, smooth animation) →
+  `palimoria-visual-polish` + `palimoria-quality-review`
 - Any code change → read the code first, then `palimoria-godot-developer`, then `palimoria-quality-review`
 - Cross-cutting or contradictory decisions → `palimoria-game-director`
 Commands: `/palimoria-design`, `/palimoria-build`, `/palimoria-review`, `/palimoria-world`,

@@ -21,8 +21,18 @@ const LAYER_TRIGGERS := 16
 ## stays in the room it lives in.
 const LAYER_ENEMY_WALL := 32
 
-const KIND_NAMES := ["اتصال", "انعكاس", "دوران"]
-const KIND_COLORS := [Color(0.18, 0.38, 0.85), Color(0.82, 0.2, 0.2), Color(0.85, 0.62, 0.1)]
+const KIND_NAMES := ["اتصال", "انعكاس", "دوران", "ارتداد", "اندفاع", "وثبة", "ريشة", "وقفة"]
+const KIND_COLORS := [Color(0.18, 0.38, 0.85), Color(0.82, 0.2, 0.2), Color(0.85, 0.62, 0.1), Color(0.2, 0.72, 0.62),
+	Color(0.92, 0.42, 0.12), Color(0.55, 0.82, 0.25), Color(0.82, 0.8, 0.92), Color(0.58, 0.36, 0.86)]
+## How the optional kinds change the way a body leaves the seam.
+const REBOUND_BOOST := 1.35
+const REBOUND_MIN := 1100.0
+const DASH_BOOST := 2.0
+const SPRING_SPEED := 2600.0
+const FEATHER_TIME := 2.5
+const FEATHER_TERMINAL := 260.0
+const PAUSE_TIME := 1.6
+const MOMENTUM_TIME := 0.55   ## after a dash or a rebound the air barely slows the body
 
 
 static func kind_from_name(name: String) -> int:
@@ -33,4 +43,14 @@ static func kind_from_name(name: String) -> int:
 			return SurfaceResolver.Kind.INVERSION
 		"recurrence":
 			return SurfaceResolver.Kind.RECURRENCE
+		"rebound":
+			return SurfaceResolver.Kind.REBOUND
+		"dash":
+			return SurfaceResolver.Kind.DASH
+		"spring":
+			return SurfaceResolver.Kind.SPRING
+		"feather":
+			return SurfaceResolver.Kind.FEATHER
+		"pause":
+			return SurfaceResolver.Kind.PAUSE
 	return -1

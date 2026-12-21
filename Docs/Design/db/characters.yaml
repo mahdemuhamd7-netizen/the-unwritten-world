@@ -1,0 +1,38 @@
+- id: midad
+  kind: character
+  name: {en: Midad, ar: مِداد}
+  region: any
+  status: built
+  summary: The hero, born from the last drop of ink in the Writer's pen. Design locked.
+  verbs: [slash, pogo, parry, teleport_link, flip_gravity, loop_return, throw]
+  shape: [drop_head, cloak]
+  material: [ink, parchment, gold_leaf]
+  story: [unfinished, choice, freedom]
+  locked: true
+  source: [Docs/Reference/hero.md, Docs/ArtDirection/reference_key_art.png]
+
+- id: cartographer
+  kind: character
+  name: {en: The Cartographer, ar: رسّامة الخرائط}
+  region: city
+  status: built
+  summary: Tall robe patched with maps, head a rolled scroll, quill staff with a lantern; sells the map for 20.
+  verbs: [buy_sell, give_map, tell_story]
+  shape: [tall, scroll, cloak]
+  material: [paper, quill_feather, candle]
+  story: [mapping]
+  voice: dry and proud of her maps
+  source: [Docs/Reference/world.md, Scripts/UI/Lang.gd, Scripts/Items/Vendor.gd]
+
+- id: the_writer_character
+  kind: character
+  name: {en: The Writer, ar: الكاتب}
+  region: draft
+  status: approved
+  summary: Wrote the city and stopped mid-line; met at the end, where the ending is chosen. Also the final boss.
+  verbs: [choose_ending]
+  shape: [hand]
+  material: [pencil_graphite, ink]
+  story: [authorship, unfinished, loneliness]
+  links: [the_writer, writers_hand]
+  source: [Docs/Reference/world.md]

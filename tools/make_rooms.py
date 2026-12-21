@@ -49,23 +49,22 @@ rooms.append({
 })
 
 rooms.append({
-    "id": "puzzle_3", "order": 3, "title": "اللغز 3: المرآة الحجرية",
-    "hint": "الانعكاس يقلب جاذبيتك. المرساة تعيدها.",
-    "size": [26, 10], "spawn": [2, 8], "ink": 1, "types": ["inversion"],
+    "id": "puzzle_3", "order": 3, "title": "اللغز 3: الجسر تحت الشوك",
+    "hint": "الشوك ما ينعبر مشياً. اكتب علاقة بين الأرضين، وانزل من هنا لتطلع من هناك.",
+    "size": [26, 10], "spawn": [2, 8], "ink": 1, "types": ["continuity"],
     "solids": box(26, 10) + [[0, 8, 26, 2], [0, 0, 26, 2]],
     "spikes": [[8, 7.6, 12, 0.4]],
     "seams": [
         {"id": "A", "face": "top", "x": 4, "y": 8, "len": 3},
-        {"id": "B", "face": "bottom", "x": 5, "y": 1, "len": 3},
+        {"id": "B", "face": "top", "x": 21, "y": 8, "len": 3},
     ],
-    "anchors": [[21, 2, 2, 0.6]],
     "goal": [23, 6, 1, 2],
 })
 
 rooms.append({
     "id": "puzzle_4", "order": 4, "title": "اللغز 4: البئر التي لا تنتهي",
-    "hint": "الدوران يزيد سرعة سقوطك. الرق المختوم لا ينكسر إلا بسرعة عالية.",
-    "size": [16, 16], "spawn": [2, 4], "ink": 1, "types": ["recurrence"],
+    "hint": "اربط الأرض بالسقف: كل ما تطيح، ترجع تطيح أسرع. الرق المختوم ما ينكسر إلا بسرعة عالية.",
+    "size": [16, 16], "spawn": [2, 4], "ink": 1, "types": ["continuity"],
     "solids": [[0, 0, 16, 2], [0, 2, 1, 14], [15, 2, 1, 14], [0, 4, 6, 5], [9, 4, 7, 5], [0, 14, 16, 2]],
     "brittle": [{"rect": [6, 9, 3, 1], "threshold": 2200}],
     "seams": [
@@ -93,7 +92,7 @@ rooms.append({
 
 rooms.append({
     "id": "enemies", "order": 6, "title": "غرفة عُثّ الهامش",
-    "hint": "العث يأكل العلاقات. اقلبه بالانعكاس ليكشف كيس الحبر.",
+    "hint": "العث يأكل العلاقات. اضربه بسيفك قبل ما يوصل للدرز.",
     "size": [30, 10], "spawn": [2, 8], "ink": 2, "types": ["continuity", "inversion"],
     "solids": box(30, 10) + [[0, 8, 30, 2], [8, 5, 3, 1], [19, 5, 3, 1]],
     "seams": [
@@ -164,7 +163,7 @@ PLACE = {
     "paper_chimney": {"pickups": [{"id": "shard_chimney", "type": "heart_shard", "x": 9, "y": 10}],
                       "coins": [{"id": "gold_chimney", "x": 2, "y": 8, "value": 5}]},
     "puzzle_2": {"pickups": [{"id": "shard_p2", "type": "heart_shard", "x": 18, "y": 6}], "guide": ["A", "B"]},
-    "puzzle_4": {"pickups": [{"id": "seal_recurrence", "type": "seal_recurrence", "x": 7, "y": 14}],
+    "puzzle_4": {"pickups": [{"id": "shard_p4", "type": "heart_shard", "x": 7, "y": 14}],
                  "coins": [{"id": "gold_puzzle_4", "x": 2, "y": 4, "value": 5}]},
     "puzzle_5": {"pickups": [{"id": "shard_p5", "type": "heart_shard", "x": 18, "y": 8}]},
     "movement": {"lecterns": [{"x": 3, "y": 10}], "pickups": [{"id": "tool_nib_start", "type": "tool_nib", "x": 7, "y": 10}], "coins": [{"id": "gold_movement", "x": 21, "y": 3, "value": 5}], "guide": ["A", "B"]},
@@ -530,6 +529,8 @@ REGION_LIST = [
     ("typewriter", "typewriter", "هضاب الآلة الكاتبة", ["type_hammer", "biting_key", "ribbon_coil"]),
 ]
 REGION_INFO = {slug: (key, name, kinds) for slug, key, name, kinds in REGION_LIST}
+SECRET_SEALS = {"garden_4": "seal_inversion", "clock_4": "seal_recurrence", "tower_4": "seal_pause", "glass_4": "seal_rebound",
+                "wind_4": "seal_feather", "gutter_4": "seal_dash", "desk_4": "seal_spring"}
 FLYERS = {"seed_moth", "vane_bird", "cinder_note", "prism_mote", "dagger_bat", "kite_scribe", "ink_eel", "pendulum_bob",
           "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird",
           "eraser_dust", "drafting_pen", "pin_bomb", "flying_shaving", "paper_crane", "sticky_note", "flying_stamp", "whiteout_flake", "glow_firefly", "thorn_star", "paper_clipping", "ribbon_coil"}
@@ -548,7 +549,14 @@ def make_area(slug, n, kind, rng, west):
     en += [{"type": rng.choice(flyers or walkers), "x": x, "y": y} for x, y in t["air"]]
     room["enemies"] = en
     pk = []
-    if "shard" in t: pk.append({"id": f"shard_{rid}", "type": "heart_shard", "x": t["shard"][0], "y": t["shard"][1]})
+    if "shard" in t:
+        # Dec 21, the owner: the extra relations are found, not given: each one waits in one region,
+        # far from the other, in the vast cavern's hidden west ledge, in place of that room's tear.
+        seal = SECRET_SEALS.get(rid)
+        if seal:
+            pk.append({"id": seal, "type": seal, "x": t["shard"][0], "y": t["shard"][1]})
+        else:
+            pk.append({"id": f"shard_{rid}", "type": "heart_shard", "x": t["shard"][0], "y": t["shard"][1]})
     if "vessel" in t: pk.append({"id": f"vessel_{rid}", "type": "ink_vessel", "x": t["vessel"][0], "y": t["vessel"][1]})
     if "line" in t: pk.append({"id": f"line_{rid}", "type": "line", "x": t["line"][0], "y": t["line"][1]})
     if pk: room["pickups"] = pk

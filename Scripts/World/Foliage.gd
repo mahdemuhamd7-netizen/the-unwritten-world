@@ -107,7 +107,13 @@ func _blade_color(shade: float) -> Color:
 	return _dark.lerp(_light, 0.25 + shade * 0.6)
 
 
+var _batch: MeshBatch   ## every blade of the room in one mesh, refilled each frame (was 600 to 2900 draw calls)
+
+
 func _draw() -> void:
+	if _batch == null:
+		_batch = MeshBatch.new(self)
+	_batch.begin()
 	for tf in _tufts:
 		var p: Vector2 = tf["pos"]
 		var sway := sin(_t * 1.6 + float(tf["phase"])) * 0.12 + sin(_t * 3.1 + float(tf["phase"]) * 1.7) * 0.04
@@ -119,19 +125,20 @@ func _draw() -> void:
 			match _kind:
 				"crystals":
 					var tip := base + Vector2(sin(ang * 0.3), -cos(ang * 0.3)) * length * 0.8
-					draw_colored_polygon(PackedVector2Array([base + Vector2(-5, 0), tip, base + Vector2(5, 0)]), col)
-					draw_line(base, tip, Color(1, 1, 1, 0.35), 1.5, true)
+					_batch.convex(PackedVector2Array([base + Vector2(-5, 0), tip, base + Vector2(5, 0)]), col)
+					_batch.line(base, tip, Color(1, 1, 1, 0.35), 1.5, true)
 				"paper":
 					var tip2 := base + Vector2(sin(ang), -cos(ang)) * length
 					var side := Vector2(cos(ang), sin(ang)) * 6.0
-					draw_colored_polygon(PackedVector2Array([base - side * 0.4, tip2 - side, tip2 + side * 0.6, base + side * 0.4]), col)
-					draw_line(base, tip2, _dark, 1.5, true)
+					_batch.poly(PackedVector2Array([base - side * 0.4, tip2 - side, tip2 + side * 0.6, base + side * 0.4]), col)
+					_batch.line(base, tip2, _dark, 1.5, true)
 				_:
 					_draw_blade(base, length, ang, col)
 	for fl in _flying:
 		var a := clampf(float(fl["life"]) / 0.9, 0.0, 1.0)
 		var d := Vector2(sin(float(fl["rot"])), -cos(float(fl["rot"]))) * float(fl["len"])
-		draw_line(fl["pos"] as Vector2 - d * 0.5, fl["pos"] as Vector2 + d * 0.5, Color(_blade_color(float(fl["shade"])), a), 3.0, true)
+		_batch.line(fl["pos"] as Vector2 - d * 0.5, fl["pos"] as Vector2 + d * 0.5, Color(_blade_color(float(fl["shade"])), a), 3.0, true)
+	_batch.flush(true)
 
 
 ## One tapered curved blade: three segments that bend more toward the tip.
@@ -143,4 +150,4 @@ func _draw_blade(base: Vector2, length: float, ang: float, col: Color) -> void:
 		p += Vector2(sin(a), -cos(a)) * length / 3.0
 		pts.append(p)
 	for i in range(3):
-		draw_line(pts[i], pts[i + 1], col, 4.0 - i * 1.2, true)
+		_batch.line(pts[i], pts[i + 1], col, 4.0 - i * 1.2, true)

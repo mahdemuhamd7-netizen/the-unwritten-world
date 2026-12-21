@@ -96,6 +96,7 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	pos.x = clampf(pos.x, half.x + 2.0, room.room_size.x - half.x - 2.0)
 	pos.y = clampf(pos.y, half.y + 2.0, room.room_size.y - half.y - 2.0)
 	player.position = pos
+	player.reset_physics_interpolation()
 	player.velocity = vel
 	room.clear_way(pos)
 	entry_pos = pos
@@ -118,6 +119,7 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	add_child(hud)
 	hud.setup(data, player, touch)
 	_transit_lock = 0.25
+	_prepare_neighbours(data)
 	if not seamless:   # walking from one place to the next is one connected world: no black flash
 		fade.color.a = 1.0
 		create_tween().tween_property(fade, "color:a", 0.0, 0.3)
@@ -235,3 +237,26 @@ func _on_boss_defeated(_boss_id: String) -> void:
 
 func _on_room_completed(room_id: String) -> void:
 	GameState.mark_room_completed(room_id)
+
+
+## The regions one opening away start loading their painted backdrops in the background now, so
+## walking on into them never stalls; backdrops of regions further off are let go.
+func _prepare_neighbours(data: Dictionary) -> void:
+	var keep: Array = [_backdrop_folder(String(data.get("region", "city")))]
+	for l in data.get("links", []):
+		var next := RoomData.get_room(String(l.get("to", "")))
+		if next.is_empty():
+			continue
+		var folder := _backdrop_folder(String(next.get("region", "city")))
+		if not keep.has(folder):
+			keep.append(folder)
+			for layer in ["bg_far", "bg_mid", "bg_near"]:
+				ArtLibrary.prefetch("Environment/%s/%s.png" % [folder, layer])
+	ArtLibrary.release_backdrops(keep)
+
+
+func _backdrop_folder(region: String) -> String:
+	var folder: String = RegionLook.ART.get(region, "CityOfMargins")
+	if not ResourceLoader.exists("res://Assets/Art/Environment/%s/bg_far.png" % folder):
+		folder = "CityOfMargins"
+	return folder

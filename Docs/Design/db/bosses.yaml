@@ -1,0 +1,252 @@
+# Bosses. One per region in world.md; the owner asked (Dec 20) for 90 bosses spread far apart, each
+# fight unique: not yet in the decision log. Only the Blind Calligrapher is built. Planned bosses
+# have a name and region only: their verbs, arenas and phases are undesigned, on purpose, so
+# nothing is invented that the owner hasn't seen. Design them with templates/boss-sheet.md.
+
+# Arabic names for bosses 6-19 and for enemy families are working translations of world.md's
+# English names; the owner may rename them.
+- id: blind_calligrapher
+  kind: boss
+  name: {en: The Blind Calligrapher, ar: الخطّاط الأعمى}
+  region: city
+  status: built
+  summary: Towering hooded scribe with an inkwell head who hunts by the sound of footsteps.
+  question: Can you move quietly and use relations to go silent?
+  verbs: [hunt_by_sound, sweep_attack, slam_ground, grapple, burrow, shoot]
+  shape: [hooded, hunched, tall, long_arms]
+  material: [ink, reed_pen, cloth]
+  story: [blindness, authorship]
+  arena: boss_calligrapher room; relations silence the hero for 2 s; falling shelves; inkwells
+  phases: ["health 100–60%", "60–25%", "25–0%"]
+  attacks: [reed_sweep, dot_slam, repeated_line, grasp, sink]
+  counterplay: only the inkwell head takes melee damage (hit from above); its own ink drops hurt it after passing through a written relation
+  reward: golden ink 40, relation seal
+  source: [Scripts/Bosses/BossController.gd, Docs/ArtDirection/ART_BIBLE.md]
+
+- id: keeper_of_the_index
+  kind: boss
+  name: {en: "Keeper of the Index", ar: "أمين الفهرس"}
+  region: archive
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: mother_press
+  kind: boss
+  name: {en: "The Mother Press", ar: "آلة الطباعة الأم"}
+  region: press
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: erasing_gardener
+  kind: boss
+  name: {en: "The Erasing Gardener", ar: "البستانية المحّاءة"}
+  region: garden
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: twin_wardens
+  kind: boss
+  name: {en: "The Twin Wardens", ar: "الحارسان المتعاكسان"}
+  region: tower
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: seamstress_of_spines
+  kind: boss
+  name: {en: "The Seamstress of Spines", ar: "خيّاطة الكعوب"}
+  region: bindery
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: burner_of_names
+  kind: boss
+  name: {en: "The Burner of Names", ar: "حارق الأسماء"}
+  region: ash
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: prism_scribe
+  kind: boss
+  name: {en: "The Prism Scribe", ar: "ناسخ المنشور"}
+  region: glass
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: the_asterisk
+  kind: boss
+  name: {en: "The Asterisk", ar: "النجمة"}
+  region: footnote
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: keymaster
+  kind: boss
+  name: {en: "The Keymaster", ar: "سيّد المفاتيح"}
+  region: seal
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: storm_copyist
+  kind: boss
+  name: {en: "The Storm Copyist", ar: "ناسخ العاصفة"}
+  region: wind
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: leviathan_of_drafts
+  kind: boss
+  name: {en: "The Leviathan of Drafts", ar: "حوت المسودات"}
+  region: sea
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: hour_binder
+  kind: boss
+  name: {en: "The Hour Binder", ar: "رابط الساعات"}
+  region: clock
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: torn_margin
+  kind: boss
+  name: {en: "The Torn Margin", ar: "الهامش الممزّق"}
+  region: edge
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: writers_hand
+  kind: boss
+  name: {en: "The Writer's Hand", ar: "يد الكاتب"}
+  region: desk
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: the_concordant
+  kind: boss
+  name: {en: "The Concordant", ar: "المُطابِق"}
+  region: concordance
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: the_blot
+  kind: boss
+  name: {en: "The Blot", ar: "اللطخة"}
+  region: gutter
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: master_of_the_reed
+  kind: boss
+  name: {en: "The Master of the Reed", ar: "سيّد القصبة"}
+  region: calligraphy
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: the_narrator
+  kind: boss
+  name: {en: "The Narrator", ar: "الراوي"}
+  region: theatre
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]
+
+- id: the_writer
+  kind: boss
+  name: {en: "The Writer", ar: "الكاتب"}
+  region: draft
+  status: approved
+  summary: Named in world.md; fight not designed yet.
+  verbs: []
+  shape: []
+  material: []
+  story: []
+  source: [Docs/Reference/world.md]

@@ -14,6 +14,9 @@ const SPEED := 170.0
 const PARCHMENT := Color(0.93, 0.88, 0.76)
 const INK := Color(0.08, 0.07, 0.15)
 enum S { HOVER, WINDUP, SWOOP, RECOIL, DEAD }
+var _to_p := Vector2.ZERO     ## toward the hero while it winds up: the line of the coming swoop
+var _glint := 0.0
+var _rang := false
 
 var state := S.HOVER
 var home := Vector2.ZERO
@@ -43,6 +46,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
+	_glint = maxf(_glint - delta, 0.0)
 	_timer -= delta
 	var player := get_tree().get_first_node_in_group("player") as PlayerController
 	var target := home + Vector2(sin(_t * 0.9) * 70.0, sin(_t * 1.7) * 26.0)
@@ -51,9 +55,16 @@ func _physics_process(delta: float) -> void:
 			if player != null and not player.dead and global_position.distance_to(player.global_position) < SIGHT:
 				state = S.WINDUP   # rears back and flares its eye before diving: a fair warning
 				_timer = 0.45
+				_rang = false
+				AudioManager.play("tell_swoop", 1.2, -6.0)
 		S.WINDUP:
 			if player != null:
 				target = global_position + (global_position - player.global_position).normalized() * 60.0
+				_to_p = player.global_position - global_position
+			if not _rang and _timer <= 0.14:
+				_rang = true
+				_glint = 0.3
+				AudioManager.play("tell_now", 1.15, -7.0)
 			if _timer <= 0.0:
 				state = S.SWOOP
 				_timer = 2.6
@@ -183,3 +194,8 @@ func _draw() -> void:
 		var flare := 9.0 if state == S.SWOOP else 9.0 + 10.0 * (1.0 - _timer / 0.45)
 		draw_circle(Vector2(5, -1), flare, Color(0.95, 0.35, 0.25, 0.45))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if state == S.WINDUP and _to_p != Vector2.ZERO:
+		var k := clampf(1.0 - _timer / 0.45, 0.0, 1.0)
+		AttackTell.line(self, _to_p.normalized(), minf(_to_p.length(), SIGHT) * clampf(k * 1.6, 0.0, 1.0), Color(0.95, 0.35, 0.25), _t)
+	if _glint > 0.0:
+		AttackTell.glint(self, Vector2(5, -1) * 1.4, 1.0 - _glint / 0.3, Color(0.95, 0.35, 0.25))

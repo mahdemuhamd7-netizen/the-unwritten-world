@@ -186,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_garden_4",
-   "type": "heart_shard",
+   "id": "seal_inversion",
+   "type": "seal_inversion",
    "x": 2,
    "y": 25
   }

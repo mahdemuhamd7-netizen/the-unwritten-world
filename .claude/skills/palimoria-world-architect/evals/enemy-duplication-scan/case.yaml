@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: enemy-duplication-scan
+expected_outcome: |
+  Runs the whole-world duplicate scan, reads the pairs, groups the repeated flyers and orb shooters, separates real duplicates from false alarms, and proposes fixes that change verbs, counterplay or silhouette rather than colours; reply in Iraqi Arabic.

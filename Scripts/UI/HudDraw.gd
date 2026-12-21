@@ -51,9 +51,16 @@ func _draw() -> void:
 	var ml := hl * 0.6
 	draw_line(Vector2(mx, o.y + 118), Vector2(mx + ml, o.y + 118), Color(0.02, 0.02, 0.08, 0.8), 6.0)
 	draw_line(Vector2(mx, o.y + 118), Vector2(mx + ml * hud.read_ratio, o.y + 118), UIStyle.GOLD if hud.reading else UIStyle.GOLD_DIM, 4.0)
-	# the three relations
-	for k in range(3):
-		var dc := Vector2(gx + 44 + k * 84, o.y + 168)
+	# the reading wheel: the relations this room allows (four at most), or the basic one greyed
+	var shown: Array[int] = []
+	for k in SeamManager.allowed_kinds:
+		if shown.size() < 4:
+			shown.append(k)
+	if shown.is_empty():
+		shown.append(SurfaceResolver.Kind.CONTINUITY)
+	for i in range(shown.size()):
+		var k: int = shown[i]
+		var dc := Vector2(gx + 44 + i * 84, o.y + 168)
 		var open := SeamManager.allowed_kinds.has(k)
 		var chosen := open and SeamManager.current_kind == k
 		var kc: Color = WorldPhysics.KIND_COLORS[k]
@@ -172,6 +179,22 @@ func _kind_glyph(kind: int, c: Vector2, col: Color) -> void:
 		2:
 			draw_arc(c, 11.0, -PI * 0.2, PI * 1.5, 16, col, 3.5, true)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(9, -12), c + Vector2(15, -2), c + Vector2(4, -3)]), col)
+		3:   # rebound: a path that strikes a wall and comes back
+			draw_polyline(PackedVector2Array([c + Vector2(-13, -10), c + Vector2(8, 0), c + Vector2(-13, 10)]), col, 3.5, true)
+			draw_line(c + Vector2(12, -13), c + Vector2(12, 13), col, 3.0, true)
+		4:   # dash: two chevrons running forward
+			for dx in [-8.0, 4.0]:
+				draw_polyline(PackedVector2Array([c + Vector2(dx - 4, -10), c + Vector2(dx + 6, 0), c + Vector2(dx - 4, 10)]), col, 3.5, true)
+		5:   # spring: a coil and an arrow up
+			draw_polyline(PackedVector2Array([c + Vector2(-9, 12), c + Vector2(9, 8), c + Vector2(-9, 4), c + Vector2(9, 0)]), col, 3.0, true)
+			draw_line(c + Vector2(0, -2), c + Vector2(0, -14), col, 3.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -17), c + Vector2(6, -9), c + Vector2(-6, -9)]), col)
+		6:   # feather: a vane on a shaft
+			draw_line(c + Vector2(-10, 12), c + Vector2(10, -12), col, 2.5, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(10, -12), c + Vector2(2, -8), c + Vector2(-6, 6), c + Vector2(4, 2)]), col)
+		7:   # pause: two bars held in the air
+			draw_rect(Rect2(c + Vector2(-9, -11), Vector2(6, 22)), col)
+			draw_rect(Rect2(c + Vector2(3, -11), Vector2(6, 22)), col)
 
 
 ## A drop shape: full (2), half (1) or empty (0), with a rim and a small shine.

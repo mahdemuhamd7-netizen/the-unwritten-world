@@ -87,6 +87,7 @@ func _foot(cx: float, y: float) -> float:
 		if r.position.x <= cx and r.end.x > cx and r.end.y > y + 1.0:
 			best = minf(best, maxf(r.position.y, y))
 	return best
+var _b: MeshBatch   ## the whole arcade as one mesh, drawn once (was 150 to 800 draw calls a frame)
 
 
 func _draw() -> void:
@@ -94,6 +95,7 @@ func _draw() -> void:
 	_props.clear()
 	if room_size == Vector2.ZERO:
 		return
+	_b = MeshBatch.new(self)
 	var r := _rng()
 	var floor_y := _floor_y()
 	var top := T * 1.0
@@ -134,12 +136,14 @@ func _draw() -> void:
 		if _style in ["branch", "curtain", "ruin"]:
 			continue
 		if s != storeys[storeys.size() - 1]:   # the gallery rail between storeys
-			draw_rect(Rect2(0, s.y - T * 0.18, room_size.x, T * 0.36), Color(_stone.darkened(0.3), 0.85))
+			_b.rect(Rect2(0, s.y - T * 0.18, room_size.x, T * 0.36), Color(_stone.darkened(0.3), 0.85))
 			var x2 := 0.0
 			while x2 < room_size.x:
-				draw_rect(Rect2(x2, s.y - T * 0.7, T * 0.1, T * 0.55), Color(_stone.darkened(0.35), 0.75))
+				_b.rect(Rect2(x2, s.y - T * 0.7, T * 0.1, T * 0.55), Color(_stone.darkened(0.35), 0.75))
 				x2 += T * 0.45
 	built.emit.call_deferred()
+	_b.flush()
+	_glow_node.queue_redraw()
 
 
 ## One bay of the arcade: the masonry above a pointed arch (the arch itself stays open, so the
@@ -170,8 +174,8 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 	band.append(Vector2(x0, spring))
 	var stone := Color(_stone.darkened(0.1), 0.97)
 	if Geometry2D.triangulate_polygon(band).size() > 0:
-		draw_colored_polygon(band, stone)
-	draw_rect(Rect2(x0, y0, x1 - x0, T * 0.5), Color(INK, 0.45))          # shadow under the vault
+		_b.poly(band, stone)
+	_b.rect(Rect2(x0, y0, x1 - x0, T * 0.5), Color(INK, 0.45))          # shadow under the vault
 	# courses of ashlar blocks in the band, joints staggered row to row
 	var cx := (a0 + a1) * 0.5
 	var yy := y0 + T * 0.55
@@ -180,15 +184,15 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 		var half := -1.0 if yy < apex_y else w * 0.5 * (1.0 - (spring - yy) / maxf(rise, 1.0)) + 4.0
 		var lft := cx - half if half >= 0.0 else x1
 		var rgt := cx + half if half >= 0.0 else x1
-		draw_line(Vector2(x0, yy), Vector2(lft, yy), Color(INK, 0.4), 2.5)
-		draw_line(Vector2(x0, yy + 3.0), Vector2(lft, yy + 3.0), Color(_stone.lightened(0.18), 0.25), 1.5)
+		_b.line(Vector2(x0, yy), Vector2(lft, yy), Color(INK, 0.4), 2.5)
+		_b.line(Vector2(x0, yy + 3.0), Vector2(lft, yy + 3.0), Color(_stone.lightened(0.18), 0.25), 1.5)
 		if half >= 0.0:
-			draw_line(Vector2(rgt, yy), Vector2(x1, yy), Color(INK, 0.4), 2.5)
-			draw_line(Vector2(rgt, yy + 3.0), Vector2(x1, yy + 3.0), Color(_stone.lightened(0.18), 0.25), 1.5)
+			_b.line(Vector2(rgt, yy), Vector2(x1, yy), Color(INK, 0.4), 2.5)
+			_b.line(Vector2(rgt, yy + 3.0), Vector2(x1, yy + 3.0), Color(_stone.lightened(0.18), 0.25), 1.5)
 		var jx := x0 + (T * 0.55 if row % 2 == 0 else T * 1.1)
 		while jx < x1:
 			if half < 0.0 or jx < cx - half or jx > cx + half:
-				draw_line(Vector2(jx, yy - T * 0.5 + 3.0), Vector2(jx, yy), Color(INK, 0.32), 2.0)
+				_b.line(Vector2(jx, yy - T * 0.5 + 3.0), Vector2(jx, yy), Color(INK, 0.32), 2.0)
 			jx += T * 1.1
 		yy += T * 0.5
 		row += 1
@@ -206,30 +210,30 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 	for k in range(arch.size() - 1, -1, -1):
 		volt.append(arch[k])
 	if Geometry2D.triangulate_polygon(volt).size() > 0:
-		draw_colored_polygon(volt, Color(_stone.lightened(0.14), 1.0))
+		_b.poly(volt, Color(_stone.lightened(0.14), 1.0))
 	for k in range(0, arch.size(), 2):   # joints between the wedge stones, pointing at the arch centre
 		var o := outer[mini(k, outer.size() - 1)]
-		draw_line(arch[k], o, Color(INK, 0.55), 2.0)
-	draw_polyline(outer, Color(_stone.lightened(0.4), 0.55), 3.0, true)    # lit top edge
-	draw_polyline(outer, Color(INK, 0.8), 1.5, true)
-	draw_polyline(arch, Color(INK, 0.95), 4.0, true)                       # the deep inner edge
+		_b.line(arch[k], o, Color(INK, 0.55), 2.0)
+	_b.polyline(outer, Color(_stone.lightened(0.4), 0.55), 3.0, true)    # lit top edge
+	_b.polyline(outer, Color(INK, 0.8), 1.5, true)
+	_b.polyline(arch, Color(INK, 0.95), 4.0, true)                       # the deep inner edge
 	# a keystone at the apex
 	var ks := Vector2(cx, apex_y)
-	draw_colored_polygon(PackedVector2Array([ks + Vector2(-T * 0.16, T * 0.12), ks + Vector2(-T * 0.22, -band_w - T * 0.08),
+	_b.poly(PackedVector2Array([ks + Vector2(-T * 0.16, T * 0.12), ks + Vector2(-T * 0.22, -band_w - T * 0.08),
 		ks + Vector2(T * 0.22, -band_w - T * 0.08), ks + Vector2(T * 0.16, T * 0.12)]), Color(_stone.lightened(0.24), 1.0))
-	draw_polyline(PackedVector2Array([ks + Vector2(-T * 0.16, T * 0.12), ks + Vector2(-T * 0.22, -band_w - T * 0.08),
+	_b.polyline(PackedVector2Array([ks + Vector2(-T * 0.16, T * 0.12), ks + Vector2(-T * 0.22, -band_w - T * 0.08),
 		ks + Vector2(T * 0.22, -band_w - T * 0.08), ks + Vector2(T * 0.16, T * 0.12)]), Color(INK, 0.9), 2.0, true)
 	var cxm := (a0 + a1) * 0.5
 	# a rose window high in the spandrel, lit from within, where there is room for one
 	if apex_y - y0 > T * 1.4 and r.randf() < 0.7:
 		var rc := Vector2(cxm, y0 + (apex_y - y0) * 0.55)
 		var rr := minf(T * 0.55, (apex_y - y0) * 0.32)
-		draw_circle(rc, rr + 6.0, Color(INK, 0.85))
-		draw_circle(rc, rr, Color(LAMP.darkened(0.25), 0.8))
+		_b.disc(rc, rr + 6.0, Color(INK, 0.85))
+		_b.disc(rc, rr, Color(LAMP.darkened(0.25), 0.8))
 		for k in range(8):
 			var ang := k * TAU / 8.0
-			draw_line(rc, rc + Vector2(cos(ang), sin(ang)) * rr, Color(INK, 0.85), 3.0)
-		draw_arc(rc, rr * 0.45, 0, TAU, 16, Color(INK, 0.85), 3.0)
+			_b.line(rc, rc + Vector2(cos(ang), sin(ang)) * rr, Color(INK, 0.85), 3.0)
+		_b.arc(rc, rr * 0.45, 0, TAU, 16, Color(INK, 0.85), 3.0)
 		_glows.append(rc)
 	# hanging in the opening: a torn banner or a lantern on a chain
 	var what := r.randf()
@@ -245,23 +249,23 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 func _column(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> void:
 	var w := T * 0.9
 	var shaft := Color(_stone.darkened(0.2), 1.0)
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), shaft)
-	draw_rect(Rect2(cx - w * 0.5, y0, w * 0.14, y1 - y0), Color(_stone.lightened(0.35), 0.55))   # lit edge
-	draw_rect(Rect2(cx + w * 0.22, y0, w * 0.28, y1 - y0), Color(INK, 0.5))                     # shadow side
+	_b.rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), shaft)
+	_b.rect(Rect2(cx - w * 0.5, y0, w * 0.14, y1 - y0), Color(_stone.lightened(0.35), 0.55))   # lit edge
+	_b.rect(Rect2(cx + w * 0.22, y0, w * 0.28, y1 - y0), Color(INK, 0.5))                     # shadow side
 	for k in range(3):   # flutes
 		var fx := cx - w * 0.22 + k * w * 0.2
-		draw_line(Vector2(fx, y0 + T * 0.6), Vector2(fx, y1 - T * 0.6), Color(INK, 0.4), 3.0)
-		draw_line(Vector2(fx - 3.0, y0 + T * 0.6), Vector2(fx - 3.0, y1 - T * 0.6), Color(_stone.lightened(0.2), 0.3), 1.5)
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), false, 3.0)
+		_b.line(Vector2(fx, y0 + T * 0.6), Vector2(fx, y1 - T * 0.6), Color(INK, 0.4), 3.0)
+		_b.line(Vector2(fx - 3.0, y0 + T * 0.6), Vector2(fx - 3.0, y1 - T * 0.6), Color(_stone.lightened(0.2), 0.3), 1.5)
+	_b.rect_line(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), 3.0)
 	# capital and plinth: stepped blocks wider than the shaft
 	for b in [Rect2(cx - w * 0.72, y0, w * 1.44, T * 0.28), Rect2(cx - w * 0.6, y0 + T * 0.28, w * 1.2, T * 0.22),
 			Rect2(cx - w * 0.62, y1 - T * 0.5, w * 1.24, T * 0.2), Rect2(cx - w * 0.78, y1 - T * 0.3, w * 1.56, T * 0.3)]:
-		draw_rect(b, Color(_stone.lightened(0.06), 1.0))
-		draw_rect(Rect2(b.position, Vector2(b.size.x, 3.0)), Color(_stone.lightened(0.4), 0.6))
-		draw_rect(b, Color(INK, 0.9), false, 2.5)
+		_b.rect(b, Color(_stone.lightened(0.06), 1.0))
+		_b.rect(Rect2(b.position, Vector2(b.size.x, 3.0)), Color(_stone.lightened(0.4), 0.6))
+		_b.rect_line(b, Color(INK, 0.9), 2.5)
 	for k in range(2):   # a few cracks
 		var y := r.randf_range(y0 + T, y1 - T)
-		draw_polyline(PackedVector2Array([Vector2(cx - w * 0.3, y), Vector2(cx - w * 0.05, y + 18), Vector2(cx + w * 0.1, y + 10)]), Color(INK, 0.6), 2.0, true)
+		_b.polyline(PackedVector2Array([Vector2(cx - w * 0.3, y), Vector2(cx - w * 0.05, y + 18), Vector2(cx + w * 0.1, y + 10)]), Color(INK, 0.6), 2.0, true)
 
 
 ## Where the lit lamps and windows hang, in this node's space (known once it has drawn).
@@ -370,23 +374,23 @@ func _bay_library(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGen
 		band.append(arch[k])
 	band.append(Vector2(x0, spring))
 	if Geometry2D.triangulate_polygon(band).size() > 0:
-		draw_colored_polygon(band, Color(_stone.darkened(0.1), 0.97))
-	draw_rect(Rect2(x0, y0, x1 - x0, T * 0.5), Color(INK, 0.45))
+		_b.poly(band, Color(_stone.darkened(0.1), 0.97))
+	_b.rect(Rect2(x0, y0, x1 - x0, T * 0.5), Color(INK, 0.45))
 	# a carved frieze under the vault: a moulding and a row of dentils
-	draw_line(Vector2(x0, y0 + T * 0.62), Vector2(x1, y0 + T * 0.62), Color(_stone.lightened(0.3), 0.5), 3.0)
+	_b.line(Vector2(x0, y0 + T * 0.62), Vector2(x1, y0 + T * 0.62), Color(_stone.lightened(0.3), 0.5), 3.0)
 	var dx := x0 + 6.0
 	while dx < x1 - 12.0:
-		draw_rect(Rect2(dx, y0 + T * 0.66, 12.0, 14.0), Color(_stone.lightened(0.12), 0.9))
+		_b.rect(Rect2(dx, y0 + T * 0.66, 12.0, 14.0), Color(_stone.lightened(0.12), 0.9))
 		dx += 22.0
 	var volt := PackedVector2Array(outer)
 	for k in range(arch.size() - 1, -1, -1):
 		volt.append(arch[k])
 	if Geometry2D.triangulate_polygon(volt).size() > 0:
-		draw_colored_polygon(volt, Color(_stone.lightened(0.14), 1.0))
+		_b.poly(volt, Color(_stone.lightened(0.14), 1.0))
 	for k in range(0, arch.size(), 3):
-		draw_line(arch[k], outer[k], Color(INK, 0.55), 2.0)
-	draw_polyline(outer, Color(INK, 0.8), 1.5, true)
-	draw_polyline(arch, Color(INK, 0.95), 4.0, true)
+		_b.line(arch[k], outer[k], Color(INK, 0.55), 2.0)
+	_b.polyline(outer, Color(INK, 0.8), 1.5, true)
+	_b.polyline(arch, Color(INK, 0.95), 4.0, true)
 	if r.randf() < 0.45:
 		_lantern(cx, spring - rad * squash + 4.0, spring - rad * squash + r.randf_range(T * 1.2, T * 2.4))
 
@@ -395,8 +399,8 @@ func _column_books(cx: float, y0: float, y1: float, r: RandomNumberGenerator) ->
 	var w := T * 1.5
 	var wood := _stone.lerp(Color(0.24, 0.15, 0.1), 0.45)
 	var hues: Array[Color] = [Color(0.42, 0.13, 0.13), Color(0.13, 0.27, 0.24), Color(0.36, 0.28, 0.12), Color(0.2, 0.17, 0.32), _banner]
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), wood)
-	draw_rect(Rect2(cx - w * 0.5 + 10.0, y0 + T * 0.4, w - 20.0, y1 - y0 - T * 0.7), Color(INK, 0.75))   # the dark back
+	_b.rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), wood)
+	_b.rect(Rect2(cx - w * 0.5 + 10.0, y0 + T * 0.4, w - 20.0, y1 - y0 - T * 0.7), Color(INK, 0.75))   # the dark back
 	var sy := y0 + T * 0.4
 	var shelf := T * 0.95
 	while sy + shelf < y1 - T * 0.3:
@@ -408,19 +412,19 @@ func _column_books(cx: float, y0: float, y1: float, r: RandomNumberGenerator) ->
 			if r.randf() < 0.1:   # a book leaning on its neighbour
 				var base := Vector2(bx, sy + shelf - 8.0)
 				var lean := PackedVector2Array([base, base + Vector2(bw, 0), base + Vector2(bw + bh * 0.35, -bh * 0.94), base + Vector2(bh * 0.35, -bh * 0.94)])
-				draw_colored_polygon(lean, col)
+				_b.poly(lean, col)
 				bx += bw + bh * 0.35 + 2.0
 				continue
-			draw_rect(Rect2(bx, sy + shelf - 8.0 - bh, bw, bh), col)
-			draw_line(Vector2(bx + 2.0, sy + shelf - 8.0 - bh * 0.75), Vector2(bx + bw - 2.0, sy + shelf - 8.0 - bh * 0.75), Color(LAMP, 0.25), 1.5)
+			_b.rect(Rect2(bx, sy + shelf - 8.0 - bh, bw, bh), col)
+			_b.line(Vector2(bx + 2.0, sy + shelf - 8.0 - bh * 0.75), Vector2(bx + bw - 2.0, sy + shelf - 8.0 - bh * 0.75), Color(LAMP, 0.25), 1.5)
 			bx += bw + 1.5
-		draw_rect(Rect2(cx - w * 0.5 + 6.0, sy + shelf - 8.0, w - 12.0, 8.0), wood.lightened(0.15))   # the shelf board
+		_b.rect(Rect2(cx - w * 0.5 + 6.0, sy + shelf - 8.0, w - 12.0, 8.0), wood.lightened(0.15))   # the shelf board
 		sy += shelf
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), false, 3.0)
-	draw_rect(Rect2(cx - w * 0.6, y0, w * 1.2, T * 0.32), wood.lightened(0.1))     # cornice
-	draw_rect(Rect2(cx - w * 0.6, y0, w * 1.2, T * 0.32), Color(INK, 0.9), false, 2.5)
-	draw_rect(Rect2(cx - w * 0.55, y1 - T * 0.3, w * 1.1, T * 0.3), wood.lightened(0.05))
-	draw_rect(Rect2(cx - w * 0.55, y1 - T * 0.3, w * 1.1, T * 0.3), Color(INK, 0.9), false, 2.5)
+	_b.rect_line(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), 3.0)
+	_b.rect(Rect2(cx - w * 0.6, y0, w * 1.2, T * 0.32), wood.lightened(0.1))     # cornice
+	_b.rect_line(Rect2(cx - w * 0.6, y0, w * 1.2, T * 0.32), Color(INK, 0.9), 2.5)
+	_b.rect(Rect2(cx - w * 0.55, y1 - T * 0.3, w * 1.1, T * 0.3), wood.lightened(0.05))
+	_b.rect_line(Rect2(cx - w * 0.55, y1 - T * 0.3, w * 1.1, T * 0.3), Color(INK, 0.9), 2.5)
 
 
 # --- iron: riveted girders, a lattice truss and the works hanging from it -------------------------
@@ -434,12 +438,12 @@ func _bay_iron(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenera
 	var ya := y0 + T * 0.5
 	var yb := y0 + T * 1.8
 	for y in [ya, yb]:
-		draw_rect(Rect2(x0, float(y), x1 - x0, T * 0.28), c)
-		draw_rect(Rect2(x0, float(y), x1 - x0, 3.0), Color(_light, 0.25))
-		draw_rect(Rect2(x0, float(y), x1 - x0, T * 0.28), Color(INK, 0.9), false, 2.5)
+		_b.rect(Rect2(x0, float(y), x1 - x0, T * 0.28), c)
+		_b.rect(Rect2(x0, float(y), x1 - x0, 3.0), Color(_light, 0.25))
+		_b.rect_line(Rect2(x0, float(y), x1 - x0, T * 0.28), Color(INK, 0.9), 2.5)
 		var rx := x0 + 14.0
 		while rx < x1:
-			draw_circle(Vector2(rx, float(y) + T * 0.14), 3.0, Color(INK, 0.7))
+			_b.disc(Vector2(rx, float(y) + T * 0.14), 3.0, Color(INK, 0.7))
 			rx += T * 0.4
 	var seg := T * 0.9
 	var k := 0
@@ -448,8 +452,8 @@ func _bay_iron(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenera
 		var ex := minf(sx + seg, x1)
 		var a := Vector2(sx, ya + T * 0.28) if k % 2 == 0 else Vector2(sx, yb)
 		var b := Vector2(ex, yb) if k % 2 == 0 else Vector2(ex, ya + T * 0.28)
-		draw_line(a, b, Color(INK, 0.9), 12.0)
-		draw_line(a, b, c, 8.0)
+		_b.line(a, b, Color(INK, 0.9), 12.0)
+		_b.line(a, b, c, 8.0)
 		sx = ex
 		k += 1
 	var cx := (x0 + x1) * 0.5
@@ -467,22 +471,22 @@ func _bay_iron(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenera
 func _column_iron(cx: float, y0: float, y1: float) -> void:
 	var w := T * 0.8
 	var c := _iron()
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), c.darkened(0.15))
-	draw_rect(Rect2(cx - w * 0.5, y0, w * 0.2, y1 - y0), c)          # the flanges
-	draw_rect(Rect2(cx + w * 0.3, y0, w * 0.2, y1 - y0), c.darkened(0.3))
-	draw_rect(Rect2(cx - w * 0.5, y0, 3.0, y1 - y0), Color(_light, 0.3))
+	_b.rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), c.darkened(0.15))
+	_b.rect(Rect2(cx - w * 0.5, y0, w * 0.2, y1 - y0), c)          # the flanges
+	_b.rect(Rect2(cx + w * 0.3, y0, w * 0.2, y1 - y0), c.darkened(0.3))
+	_b.rect(Rect2(cx - w * 0.5, y0, 3.0, y1 - y0), Color(_light, 0.3))
 	var y := y0 + T * 0.4
 	while y < y1 - T * 0.3:
-		draw_circle(Vector2(cx - w * 0.4, y), 3.5, Color(INK, 0.75))
-		draw_circle(Vector2(cx + w * 0.4, y), 3.5, Color(INK, 0.75))
+		_b.disc(Vector2(cx - w * 0.4, y), 3.5, Color(INK, 0.75))
+		_b.disc(Vector2(cx + w * 0.4, y), 3.5, Color(INK, 0.75))
 		y += T * 0.45
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), false, 3.0)
+	_b.rect_line(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), 3.0)
 	for g in [-1.0, 1.0]:   # gusset plates where the column meets the truss
 		var gp := PackedVector2Array([Vector2(cx + g * w * 0.5, y0 + T * 2.0), Vector2(cx + g * w * 1.4, y0 + T * 2.0), Vector2(cx + g * w * 0.5, y0 + T * 3.0)])
-		draw_colored_polygon(gp, c)
-		draw_polyline(gp + PackedVector2Array([gp[0]]), Color(INK, 0.9), 2.0, true)
-	draw_rect(Rect2(cx - w * 0.8, y1 - T * 0.25, w * 1.6, T * 0.25), c.darkened(0.1))
-	draw_rect(Rect2(cx - w * 0.8, y1 - T * 0.25, w * 1.6, T * 0.25), Color(INK, 0.9), false, 2.5)
+		_b.poly(gp, c)
+		_b.polyline(gp + PackedVector2Array([gp[0]]), Color(INK, 0.9), 2.0, true)
+	_b.rect(Rect2(cx - w * 0.8, y1 - T * 0.25, w * 1.6, T * 0.25), c.darkened(0.1))
+	_b.rect_line(Rect2(cx - w * 0.8, y1 - T * 0.25, w * 1.6, T * 0.25), Color(INK, 0.9), 2.5)
 
 
 # --- branch: trunks that grew into the shape of a hall ---------------------------------------------
@@ -501,10 +505,10 @@ func _bay_branch(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGene
 	var apex := Vector2(cx, g[4])
 	var bark := _stone.lerp(Color(0.2, 0.14, 0.1), 0.35)
 	# the canopy along the top: a dark band with a scalloped lower edge of leaves
-	draw_rect(Rect2(x0, y0, x1 - x0, T * 0.7), Color(_leafc().darkened(0.45), 0.95))
+	_b.rect(Rect2(x0, y0, x1 - x0, T * 0.7), Color(_leafc().darkened(0.45), 0.95))
 	var lx := x0
 	while lx < x1:
-		draw_circle(Vector2(lx, y0 + T * 0.7), r.randf_range(T * 0.25, T * 0.45), Color(_leafc().darkened(0.45), 0.95))
+		_b.disc(Vector2(lx, y0 + T * 0.7), r.randf_range(T * 0.25, T * 0.45), Color(_leafc().darkened(0.45), 0.95))
 		lx += T * 0.45
 	for side in [-1.0, 1.0]:   # two boughs that bend toward each other and meet at the apex
 		var foot := Vector2(cx + side * ((g[1] - g[0]) * 0.5 + T * 0.4), g[2] + T * 0.6)   # rooted in the trunk
@@ -513,15 +517,15 @@ func _bay_branch(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGene
 		for k in range(17):
 			var t := float(k) / 16.0
 			pts.append(foot.lerp(ctrl, t).lerp(ctrl.lerp(apex, t), t))
-		draw_polyline(pts, Color(INK, 0.9), T * 0.3, true)
-		draw_polyline(pts, bark, T * 0.22, true)
-		draw_polyline(pts, Color(_light, 0.18), 3.0, true)
+		_b.polyline(pts, Color(INK, 0.9), T * 0.3, true)
+		_b.polyline(pts, bark, T * 0.22, true)
+		_b.polyline(pts, Color(_light, 0.18), 3.0, true)
 		for k in range(2, pts.size(), 2):
 			var p := pts[k]
 			var n := (pts[k] - pts[k - 1]).normalized().orthogonal()
 			_leaf(p + n * T * 0.16, n.angle() + r.randf_range(-0.5, 0.5), r.randf_range(14.0, 22.0), _leafc())
 			if r.randf() < 0.3:
-				draw_circle(p - n * T * 0.12, 6.0, Color(_bloom(), 0.85))
+				_b.disc(p - n * T * 0.12, 6.0, Color(_bloom(), 0.85))
 	# vines hanging into the opening
 	for i in range(r.randi_range(1, 3)):
 		var vx := lerpf(g[0], g[1], r.randf_range(0.2, 0.8))
@@ -531,18 +535,18 @@ func _bay_branch(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGene
 		for k in range(13):
 			var t := float(k) / 12.0
 			vine.append(Vector2(vx + sin(t * 7.0 + i) * 6.0, vy + t * vlen))
-		draw_polyline(vine, Color(_leafc().darkened(0.2), 0.9), 3.0, true)
+		_b.polyline(vine, Color(_leafc().darkened(0.2), 0.9), 3.0, true)
 		for k in range(1, vine.size(), 2):
 			_leaf(vine[k], (PI * 0.25) if k % 4 == 1 else (PI * 0.75), 10.0, _leafc())
-		draw_circle(vine[vine.size() - 1], 5.0, Color(_bloom(), 0.85))
+		_b.disc(vine[vine.size() - 1], 5.0, Color(_bloom(), 0.85))
 
 
 func _leaf(at: Vector2, ang: float, size: float, col: Color) -> void:
 	var d := Vector2.from_angle(ang)
 	var o := d.orthogonal()
 	var lf := PackedVector2Array([at, at + d * size * 0.5 + o * size * 0.3, at + d * size, at + d * size * 0.5 - o * size * 0.3])
-	draw_colored_polygon(lf, col)
-	draw_line(at, at + d * size, Color(INK, 0.5), 1.5)
+	_b.poly(lf, col)
+	_b.line(at, at + d * size, Color(INK, 0.5), 1.5)
 
 
 func _column_trunk(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> void:
@@ -561,14 +565,14 @@ func _column_trunk(cx: float, y0: float, y1: float, r: RandomNumberGenerator) ->
 	for k in range(right.size() - 1, -1, -1):
 		poly.append(right[k])
 	if Geometry2D.triangulate_polygon(poly).size() > 0:
-		draw_colored_polygon(poly, bark)
-	draw_polyline(left, Color(_light, 0.2), 4.0, true)
+		_b.poly(poly, bark)
+	_b.polyline(left, Color(_light, 0.2), 4.0, true)
 	for k in range(3):   # bark grain that follows the twist
 		var grain := PackedVector2Array()
 		for j in range(left.size()):
 			grain.append(left[j].lerp(right[j], 0.3 + k * 0.2))
-		draw_polyline(grain, Color(INK, 0.35), 2.0, true)
-	draw_polyline(poly + PackedVector2Array([poly[0]]), Color(INK, 0.9), 3.0, true)
+		_b.polyline(grain, Color(INK, 0.35), 2.0, true)
+	_b.polyline(poly + PackedVector2Array([poly[0]]), Color(INK, 0.9), 3.0, true)
 
 
 # --- curtain: a stage, gilded pilasters, a scalloped valance and tied-back drapes -----------------
@@ -593,13 +597,13 @@ func _bay_curtain(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGen
 			d.append(Vector2(e + s * lerpf(w * 0.1, w * 0.26, t * t), lerpf(tie, y1, t)))
 		d.append(Vector2(e, y1))
 		if Geometry2D.triangulate_polygon(d).size() > 0:
-			draw_colored_polygon(d, red)
+			_b.poly(d, red)
 		for k in range(1, 4):   # folds
 			var f := float(k) / 4.0
-			draw_polyline(PackedVector2Array([Vector2(e + s * w * 0.3 * f, top), Vector2(e + s * w * 0.1 * f, tie), Vector2(e + s * w * 0.26 * f, y1)]), Color(INK, 0.4), 3.0, true)
-		draw_polyline(d + PackedVector2Array([d[0]]), Color(INK, 0.85), 2.5, true)
-		draw_circle(Vector2(e + s * w * 0.1, tie), 9.0, gold)
-		draw_line(Vector2(e + s * w * 0.1, tie), Vector2(e + s * w * 0.1, tie + T * 0.5), gold, 4.0)
+			_b.polyline(PackedVector2Array([Vector2(e + s * w * 0.3 * f, top), Vector2(e + s * w * 0.1 * f, tie), Vector2(e + s * w * 0.26 * f, y1)]), Color(INK, 0.4), 3.0, true)
+		_b.polyline(d + PackedVector2Array([d[0]]), Color(INK, 0.85), 2.5, true)
+		_b.disc(Vector2(e + s * w * 0.1, tie), 9.0, gold)
+		_b.line(Vector2(e + s * w * 0.1, tie), Vector2(e + s * w * 0.1, tie + T * 0.5), gold, 4.0)
 	# the valance: straight along the top, scalloped below, a gold fringe
 	var val := PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0)])
 	var m := maxi(2, int((x1 - x0) / (T * 1.3)))
@@ -609,10 +613,10 @@ func _bay_curtain(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGen
 		var p := Vector2(lerpf(x1, x0, t), y0 + T * 0.9 + sin(fmod(t * m, 1.0) * PI) * T * 0.4)
 		val.append(p)
 		fringe.append(p)
-	draw_colored_polygon(val, red.darkened(0.15))
-	draw_polyline(fringe, gold, 5.0, true)
-	draw_polyline(fringe, Color(INK, 0.6), 1.5, true)
-	draw_rect(Rect2(x0, y0, x1 - x0, T * 0.3), Color(INK, 0.5))
+	_b.poly(val, red.darkened(0.15))
+	_b.polyline(fringe, gold, 5.0, true)
+	_b.polyline(fringe, Color(INK, 0.6), 1.5, true)
+	_b.rect(Rect2(x0, y0, x1 - x0, T * 0.3), Color(INK, 0.5))
 	if r.randf() < 0.4:
 		_lantern((a0 + a1) * 0.5, y0 + T * 1.2, y0 + r.randf_range(T * 2.2, T * 3.4))
 
@@ -621,13 +625,13 @@ func _column_pilaster(cx: float, y0: float, y1: float) -> void:
 	var w := T * 0.8
 	var gold := LAMP.darkened(0.35)
 	var wood := _stone.lerp(Color(0.18, 0.08, 0.08), 0.4)
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), wood)
-	draw_rect(Rect2(cx - w * 0.3, y0 + T * 0.6, w * 0.6, y1 - y0 - T * 1.2), Color(gold, 0.6), false, 2.5)   # gilt panel
-	draw_line(Vector2(cx - w * 0.5 + 4.0, y0), Vector2(cx - w * 0.5 + 4.0, y1), Color(gold, 0.5), 2.0)
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), false, 3.0)
+	_b.rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), wood)
+	_b.rect_line(Rect2(cx - w * 0.3, y0 + T * 0.6, w * 0.6, y1 - y0 - T * 1.2), Color(gold, 0.6), 2.5)   # gilt panel
+	_b.line(Vector2(cx - w * 0.5 + 4.0, y0), Vector2(cx - w * 0.5 + 4.0, y1), Color(gold, 0.5), 2.0)
+	_b.rect_line(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), 3.0)
 	for b in [Rect2(cx - w * 0.7, y0, w * 1.4, T * 0.3), Rect2(cx - w * 0.7, y1 - T * 0.35, w * 1.4, T * 0.35)]:
-		draw_rect(b, gold.darkened(0.2))
-		draw_rect(b, Color(INK, 0.9), false, 2.5)
+		_b.rect(b, gold.darkened(0.2))
+		_b.rect_line(b, Color(INK, 0.9), 2.5)
 
 
 # --- glass: the arches glazed with leaded panes, some cracked ---------------------------------------
@@ -641,25 +645,25 @@ func _glaze(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator
 	pane.append(Vector2(a1, y1))
 	pane.append(Vector2(a0, y1))
 	if Geometry2D.triangulate_polygon(pane).size() > 0:
-		draw_colored_polygon(pane, Color(_light, 0.1))
+		_b.poly(pane, Color(_light, 0.1))
 	for k in range(1, 4):   # mullions, cut where they meet the arch
 		var x := lerpf(a0, a1, float(k) / 4.0)
 		var c := a1 if x < (a0 + a1) * 0.5 else a0
 		var yt := g[2] - sqrt(maxf(w * w - (x - c) * (x - c), 0.0)) * g[3]
-		draw_line(Vector2(x, yt), Vector2(x, y1), Color(INK, 0.75), 3.0)
+		_b.line(Vector2(x, yt), Vector2(x, y1), Color(INK, 0.75), 3.0)
 	var y := g[2]
 	while y < y1 - T * 0.5:
-		draw_line(Vector2(a0, y), Vector2(a1, y), Color(INK, 0.6), 2.5)
+		_b.line(Vector2(a0, y), Vector2(a1, y), Color(INK, 0.6), 2.5)
 		y += T * 1.2
 	for k in range(3):   # a few panes catch the light
 		var px := lerpf(a0, a1, r.randf_range(0.1, 0.8))
 		var py := r.randf_range(g[2], y1 - T)
-		draw_line(Vector2(px, py + T * 0.5), Vector2(px + T * 0.4, py), Color(_light, 0.35), 3.0)
+		_b.line(Vector2(px, py + T * 0.5), Vector2(px + T * 0.4, py), Color(_light, 0.35), 3.0)
 	if r.randf() < 0.6:   # a crack spreading from one point
 		var o := Vector2(lerpf(a0, a1, r.randf_range(0.2, 0.8)), r.randf_range(g[2], lerpf(g[2], y1, 0.6)))
 		for k in range(5):
 			var ang := r.randf() * TAU
-			draw_polyline(PackedVector2Array([o, o + Vector2.from_angle(ang) * T * 0.4, o + Vector2.from_angle(ang + 0.3) * T * 0.9]), Color(_light, 0.5), 1.5, true)
+			_b.polyline(PackedVector2Array([o, o + Vector2.from_angle(ang) * T * 0.4, o + Vector2.from_angle(ang + 0.3) * T * 0.9]), Color(_light, 0.5), 1.5, true)
 
 
 # --- ruin: columns snapped off, arches fallen, rubble at the foot --------------------------------
@@ -670,8 +674,8 @@ func _break_top(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> vo
 	for k in range(1, 6):
 		jag.append(Vector2(cx - w * 0.5 + w * k / 6.0, y0 - r.randf_range(4.0, T * 0.45)))
 	jag.append(Vector2(cx + w * 0.5, y0 + 2.0))
-	draw_colored_polygon(jag, _stone.darkened(0.2))
-	draw_polyline(jag, Color(INK, 0.9), 2.5, true)
+	_b.poly(jag, _stone.darkened(0.2))
+	_b.polyline(jag, Color(INK, 0.9), 2.5, true)
 	for k in range(r.randi_range(2, 4)):   # the fallen pieces
 		var bx := cx + r.randf_range(-T * 1.6, T * 1.6)
 		var bs := r.randf_range(T * 0.25, T * 0.5)
@@ -680,19 +684,19 @@ func _break_top(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> vo
 		var blk := PackedVector2Array()
 		for v in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 			blk.append(c + (v * bs * 0.5).rotated(rot))
-		draw_colored_polygon(blk, _stone.lightened(0.05))
-		draw_polyline(blk + PackedVector2Array([blk[0]]), Color(INK, 0.9), 2.0, true)
+		_b.poly(blk, _stone.lightened(0.05))
+		_b.polyline(blk + PackedVector2Array([blk[0]]), Color(INK, 0.9), 2.0, true)
 
 
 # --- sketch: the world still a draft, only pencil construction lines -------------------------------
 
 func _pencil(pts: PackedVector2Array, width: float, alpha: float) -> void:
 	var g := Color(0.16, 0.16, 0.2) if region == "draft" or region == "edge" else INK
-	draw_polyline(pts, Color(g, alpha), width, true)
+	_b.polyline(pts, Color(g, alpha), width, true)
 	var o := PackedVector2Array()
 	for p in pts:
 		o.append(p + Vector2(1.5, -1.0))
-	draw_polyline(o, Color(g, alpha * 0.5), width * 0.7, true)
+	_b.polyline(o, Color(g, alpha * 0.5), width * 0.7, true)
 
 
 func _bay_sketch(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) -> void:
@@ -704,7 +708,7 @@ func _bay_sketch(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGene
 	if r.randf() < 0.6:
 		_pencil(_pointed(g[0], g[1], g[2], g[3], T * 0.4), 1.5, 0.45)
 	for c in [g[0], g[1]]:   # the compass points the arch was struck from
-		draw_arc(Vector2(float(c), g[2]), 7.0, 0, TAU, 12, Color(0.16, 0.16, 0.2, 0.5), 1.5)
+		_b.arc(Vector2(float(c), g[2]), 7.0, 0, TAU, 12, Color(0.16, 0.16, 0.2, 0.5), 1.5)
 		_pencil(PackedVector2Array([Vector2(float(c) - T * 0.3, g[2]), Vector2(float(c) + T * 0.3, g[2])]), 1.0, 0.4)
 
 

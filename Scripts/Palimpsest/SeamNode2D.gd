@@ -16,6 +16,7 @@ var sealed := false         ## a wax seal: no relation may be written
 var blocked := false        ## something solid covers it (e.g. a fallen shelf)
 var _flash := 0.0
 var _pulse := 0.0
+var _batch: MeshBatch   ## the whole seam in one mesh a frame (it was a draw call per stitch)
 
 
 ## Tile coordinates of the solid tiles that own the face (same convention as tools/make_rooms.py).
@@ -93,12 +94,34 @@ func _draw() -> void:
 		col = Color(0.6, 0.12, 0.1, 0.8)
 	if _flash > 0.0:
 		col = Color(1, 1, 1)
-	draw_line(a, b, Color(col, col.a * 0.25), width + 12.0)   # soft glow under the stitch
-	draw_line(a, b, col, width)
-	# faint script marks that show the seam is "written"
+	if link != null:   # a linked seam is a sewn thread of its relation's colour, not a lit outline
+		col = Color(col.lerp(Color(0.98, 0.84, 0.5), 0.35), col.a)
+	if _batch == null:
+		_batch = MeshBatch.new(self)
+	_batch.begin()
+	# a soft glow that fades out from the thread (one quad pair, no hard edge)
+	var glow := Color(col, col.a * 0.22)
+	var clear := Color(col, 0.0)
+	var o := normal * (width + 9.0)
+	_batch.quad4(a, b, b + o, a + o, glow, glow, clear, clear)
+	_batch.quad4(a, b, b - o, a - o, glow, glow, clear, clear)
+	# the thread itself wavers a little, like a line drawn by hand
+	var pts := PackedVector2Array()
+	var n := maxi(2, int(length / 12.0) + 1)
+	for i in range(n):
+		var t := float(i) / float(n - 1)
+		var w := sin(t * length * 0.075 + _pulse * 1.4) * 1.6
+		pts.append(a + tangent * length * t + normal * w)
+	_batch.polyline(pts, Color(0.035, 0.025, 0.06, 0.55 * col.a), width + 3.0, true)
+	_batch.polyline(pts, col, width, true)
+	# cross stitches along it, as if the world were sewn shut there
 	var marks := int(length / 24.0)
 	for i in range(marks):
-		var p := tangent * (12.0 + i * 24.0) + normal * 10.0
-		draw_line(p, p + normal * 8.0 + tangent * 5.0, Color(col, col.a * 0.8), 3.0)
+		var c := tangent * (12.0 + i * 24.0) + normal * 3.0
+		var d1 := normal * 8.0 + tangent * 5.0
+		var d2 := normal * 8.0 - tangent * 5.0
+		_batch.line(c - d1, c + d1, Color(col, col.a * 0.75), 2.5, true)
+		_batch.line(c - d2, c + d2, Color(col, col.a * 0.45), 2.0, true)
+	_batch.flush(true)
 	if sealed:
 		draw_circle(tangent * length * 0.5 + normal * 10.0, 12.0, Color(0.7, 0.1, 0.1))

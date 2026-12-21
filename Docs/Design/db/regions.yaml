@@ -1,0 +1,437 @@
+# Regions of PALIMORIA. Seeded 2026-12-20 from Docs/Reference/world.md, Docs/World/*.md,
+# the art-direction region palettes and Resources/Rooms. Slots 21–32 are the owner's request
+# (Dec 20) for 32 regions; they are empty until designed and approved.
+# Schema: .claude/skills/palimoria-world-architect/references/design-database.md
+
+- id: city
+  kind: region
+  order: 1
+  name: {en: City of Margins, ar: مدينة الحواف}
+  region: city
+  status: built
+  hub: false
+  summary: The unfinished city where Midad is born; teaches the three built relations.
+  mood: night indigo, gold lanterns
+  temperature: cold
+  palette: "sky #1b1838 to #3b2f6e, indigo-purple cobbles #3a2c5e, gold #f5c457 lanterns, cold blue fog"
+  teaches: Continuity, Inversion, Recurrence
+  traversal: write links between seams (the core PALIMPSEST loop)
+  verbs: [teleport_link, flip_gravity, loop_return, slash, pogo, parry]
+  shape: [architecture, tall]
+  material: [paper, ink, stone, candle]
+  story: [authorship, unfinished, margins]
+  enemy_family: margin_moths
+  boss: blind_calligrapher
+  maqam: hijaz
+  connects: [archive]
+  source: [Docs/Reference/world.md, Resources/Rooms]
+
+- id: archive
+  kind: region
+  order: 2
+  name: {en: Drowned Ink Archive, ar: أرشيف الحبر الغارق}
+  region: archive
+  status: skeleton
+  summary: Where erased writing sank; flooded shelves under the city. Built 7 of 12 rooms.
+  mood: deep teal, still ink, shelves
+  temperature: cold
+  palette: "city layers tinted (0.55, 0.78, 0.82); candle gold and teal glints"
+  teaches: the relations in new places
+  traversal: relations over still ink and tall shelves
+  verbs: [teleport_link, flip_gravity, loop_return]
+  shape: [architecture, tall, layered]
+  material: [ink, paper, water_text, candle]
+  story: [erasure, drowning, memory]
+  enemy_family: page_wisps
+  boss: keeper_of_the_index
+  maqam: kurd
+  connects: [city, press]
+  source: [Docs/Reference/world.md, Docs/World/WORLD_PLAN.md]
+
+- id: press
+  kind: region
+  order: 3
+  name: {en: Lead Press, ar: مطبعة الرصاص}
+  region: press
+  status: skeleton
+  summary: The Writer's words cast in lead; the never-set type learned to crawl. 8 areas built.
+  mood: copper and coal, furnace light from below, gears in smoke
+  temperature: warm
+  palette: "coal #20160f to copper haze; soot iron with copper rivets; furnace orange; smoke grey"
+  teaches: Repetition relation (planned)
+  traversal: a copy repeats the hero's last 3 seconds
+  verbs: [repeat_copy]
+  shape: [machine_gears, architecture]
+  material: [lead_type, copper, iron, ink]
+  story: [printing, copying]
+  enemy_family: lead_letters
+  boss: mother_press
+  maqam: "hijaz on D (Docs/World/lead-press.md) / nahawand (WORLD_PLAN.md): conflict"
+  connects: [archive, ash]
+  source: [Docs/World/lead-press.md, Docs/Reference/world.md]
+
+- id: garden
+  kind: region
+  order: 4
+  name: {en: Blooming Margin Garden, ar: حديقة الهوامش المزهرة}
+  region: garden
+  status: skeleton
+  summary: Ink that grows leaves in the margins; a garden kept by an eraser.
+  mood: pale green, ink that grows leaves
+  temperature: neutral
+  palette: "dawn mint #cfe3c8; ink vines; pale stone with moss ink; soft yellow; mint mist"
+  teaches: Strike-through dash
+  traversal: horizontal dash that erases projectiles
+  verbs: [dash, erase]
+  shape: [flower, spiky]
+  material: [plant_ink, paper]
+  story: [growth, margins, erasure]
+  enemy_family: ink_thorns
+  boss: erasing_gardener
+  maqam: bayati
+  connects: [ash, wind]
+  source: [Docs/Reference/world.md]
+
+- id: tower
+  kind: region
+  order: 5
+  name: {en: Inverted Tower, ar: البرج المقلوب}
+  region: tower
+  status: skeleton
+  summary: A tower with the sky below and the ground above.
+  mood: silver, sky below
+  temperature: cold
+  palette: "silver sky below; upside-down balconies; grey marble; moonlight white"
+  teaches: permanent inversion, wall walking
+  traversal: walk on walls and ceilings under permanent inversion
+  verbs: [flip_gravity, cling_surface]
+  shape: [architecture, tall]
+  material: [stone, paper]
+  story: [reflection]
+  enemy_family: comma_guards
+  boss: twin_wardens
+  maqam: saba
+  connects: [seal, glass]
+  source: [Docs/Reference/world.md]
+
+- id: bindery
+  kind: region
+  order: 6
+  name: {en: Bindery of Threads, ar: مخيط الكعوب}
+  region: bindery
+  status: skeleton
+  summary: Where books were sewn; red thread and needles everywhere.
+  mood: red thread, needles, spines
+  temperature: warm
+  teaches: thread swing
+  traversal: swing on threads between anchors
+  verbs: [swing, grapple]
+  shape: [needle, insect_legs]
+  material: [thread, needle_steel, leather_binding]
+  story: [binding]
+  enemy_family: stitch_spiders
+  boss: seamstress_of_spines
+  connects: [wind, footnote]
+  source: [Docs/Reference/world.md]
+
+- id: ash
+  kind: region
+  order: 7
+  name: {en: Ash Index, ar: فهرس الرماد}
+  region: ash
+  status: skeleton
+  hub: true
+  summary: An index of burned names; a hub with shafts to the western and eastern branches.
+  mood: burnt pages, embers
+  temperature: warm
+  teaches: fire-proof ink upgrade
+  traversal: cross burning pages with fire-proof ink
+  verbs: [burn]
+  shape: [flame, page_sheet]
+  material: [burnt_paper, ink]
+  story: [burning, censorship, indexing]
+  enemy_family: cinder_notes
+  boss: burner_of_names
+  connects: [press, seal, garden]
+  source: [Docs/Reference/world.md]
+
+- id: glass
+  kind: region
+  order: 8
+  name: {en: Glass Inkwells, ar: محابر الزجاج}
+  region: glass
+  status: skeleton
+  summary: Halls of glass inkwells full of reflections.
+  mood: glass, reflections
+  temperature: cold
+  teaches: mirror seams
+  traversal: seams that mirror the hero's position or path
+  verbs: [mirror_copy, teleport_link]
+  shape: [shard, block]
+  material: [glass, ink]
+  story: [reflection]
+  enemy_family: reflection_twins
+  boss: prism_scribe
+  connects: [tower, edge]
+  source: [Docs/Reference/world.md]
+
+- id: footnote
+  kind: region
+  order: 9
+  name: {en: Footnote Caverns, ar: كهوف الحواشي}
+  region: footnote
+  status: skeleton
+  summary: Tiny cramped tunnels under the text, where footnotes live.
+  mood: tiny cramped tunnels, ochre
+  temperature: warm
+  teaches: shrink to footnote size
+  traversal: shrink to pass footnote-sized tunnels
+  verbs: [shrink]
+  shape: [tiny, star]
+  material: [paper, ink, dust]
+  story: [footnotes, secrets_locks]
+  enemy_family: footnote_mites
+  boss: the_asterisk
+  connects: [bindery]
+  source: [Docs/Reference/world.md]
+
+- id: seal
+  kind: region
+  order: 10
+  name: {en: Seal Vaults, ar: خزائن الأختام}
+  region: seal
+  status: skeleton
+  hub: true
+  summary: Wax-sealed vaults of locked letters; a hub for the second branch.
+  mood: wax, locks, keys
+  temperature: warm
+  teaches: seal breaking
+  traversal: break wax seals to open locked surfaces
+  verbs: [break_seal, unlock]
+  shape: [wax_drip, block]
+  material: [wax, brass]
+  story: [secrets_locks]
+  enemy_family: wax_golems
+  boss: keymaster
+  connects: [ash, clock, tower]
+  source: [Docs/Reference/world.md]
+
+- id: wind
+  kind: region
+  order: 11
+  name: {en: Wind Scriptorium, ar: صومعة الريح}
+  region: wind
+  status: skeleton
+  summary: An open-sky scriptorium where loose pages fly.
+  mood: open sky, loose pages
+  temperature: cold
+  teaches: page gliding
+  traversal: glide on a page
+  verbs: [glide]
+  shape: [kite, page_sheet, winged]
+  material: [paper, wind, quill_feather]
+  story: [copying]
+  enemy_family: kite_scribes
+  boss: storm_copyist
+  connects: [garden, bindery]
+  source: [Docs/Reference/world.md]
+
+- id: sea
+  kind: region
+  order: 12
+  name: {en: Palimpsest Sea, ar: بحر الطِّرس}
+  region: sea
+  status: skeleton
+  summary: Layered water made of old text written over and over.
+  mood: layered water of old text
+  temperature: cold
+  teaches: swimming through text
+  traversal: swim through layers of text water
+  verbs: [swim]
+  shape: [serpent, layered]
+  material: [water_text, ink]
+  story: [memory, drowning, erasure]
+  enemy_family: ink_eels
+  boss: leviathan_of_drafts
+  connects: [concordance, calligraphy]
+  notes: Overlaps the Gutter's ink-swimming current; see design-guidelines/originality.md.
+  source: [Docs/Reference/world.md]
+
+- id: clock
+  kind: region
+  order: 13
+  name: {en: Clockwork Calendar, ar: التقويم المسنّن}
+  region: clock
+  status: skeleton
+  summary: A brass calendar of dates that tick and turn.
+  mood: brass dates, ticking
+  temperature: warm
+  teaches: time-stopped seams
+  traversal: seams frozen in time hold their shape
+  verbs: [stop_time]
+  shape: [wheel, machine_gears]
+  material: [brass, clockwork]
+  story: [time]
+  enemy_family: date_wheels
+  boss: hour_binder
+  connects: [seal, concordance]
+  source: [Docs/Reference/world.md]
+
+- id: edge
+  kind: region
+  order: 14
+  name: {en: Edge of the Page, ar: حافة الورقة}
+  region: edge
+  status: skeleton
+  summary: The white void where the page is torn.
+  mood: white void, torn edge
+  temperature: neutral
+  teaches: free writing relation
+  traversal: draw a short temporary surface
+  verbs: [draw_surface]
+  shape: [page_sheet]
+  material: [paper]
+  story: [unfinished, freedom]
+  enemy_family: blank_ones
+  boss: torn_margin
+  connects: [glass, gutter]
+  notes: The First Draft (region 20) also lists free writing in world.md's older plan; keep it here.
+  source: [Docs/Reference/world.md]
+
+- id: desk
+  kind: region
+  order: 15
+  name: {en: The Writer's Desk, ar: مكتب الكاتب}
+  region: desk
+  status: skeleton
+  summary: The Writer's own desk at giant scale; every relation combined.
+  mood: giant candle, inkpot, quill
+  temperature: warm
+  teaches: all relations combined
+  traversal: combine every relation in one room
+  verbs: [teleport_link, flip_gravity, loop_return, repeat_copy]
+  shape: [architecture, giant]
+  material: [candle, ink, quill_feather, wax]
+  story: [authorship, loneliness]
+  enemy_family: stray_strokes
+  boss: writers_hand
+  connects: [calligraphy]
+  source: [Docs/Reference/world.md]
+
+- id: concordance
+  kind: region
+  order: 16
+  name: {en: The Lost Concordance, ar: الفهرس المفقود}
+  region: concordance
+  status: skeleton
+  hub: true
+  summary: An endless index of cross-references in gold and dust; third hub.
+  mood: gold and dust, endless cross-references
+  temperature: warm
+  teaches: warp between linked words
+  traversal: warp between linked words
+  verbs: [warp]
+  shape: [star, hound]
+  material: [gold_leaf, dust, paper]
+  story: [indexing, memory]
+  enemy_family: index_hounds
+  boss: the_concordant
+  connects: [clock, theatre, sea]
+  source: [Docs/Reference/world.md]
+
+- id: gutter
+  kind: region
+  order: 17
+  name: {en: Gutter of Spilled Ink, ar: مجرى الحبر المسكوب}
+  region: gutter
+  status: skeleton
+  summary: Black rivers where spilled ink runs; ink rain.
+  mood: black rivers, ink rain
+  temperature: cold
+  teaches: ink-swimming current
+  traversal: ride currents of spilled ink
+  verbs: [swim, ride_path]
+  shape: [serpent, blob]
+  material: [ink]
+  story: [erasure, drowning]
+  enemy_family: spill_leeches
+  boss: the_blot
+  connects: [edge]
+  notes: Near-duplicate of the Palimpsest Sea's traversal; needs a distinct rule (e.g. currents carry and the hero cannot swim against them, or ink that stains surfaces into seams).
+  source: [Docs/Reference/world.md]
+
+- id: calligraphy
+  kind: region
+  order: 18
+  name: {en: Garden of Calligraphy, ar: حديقة الخط}
+  region: calligraphy
+  status: skeleton
+  summary: Flowing letters grown into trees and bridges.
+  mood: flowing letters as trees and bridges
+  temperature: neutral
+  teaches: ride a stroke of calligraphy
+  traversal: ride along a calligraphy stroke
+  verbs: [ride_path]
+  shape: [serpent, letterform]
+  material: [reed_pen, ink, plant_ink]
+  story: [calligraphy, growth]
+  enemy_family: knot_serpents
+  boss: master_of_the_reed
+  connects: [sea, desk]
+  source: [Docs/Reference/world.md]
+
+- id: theatre
+  kind: region
+  order: 19
+  name: {en: Theatre of Stories, ar: مسرح الحكايات}
+  region: theatre
+  status: skeleton
+  summary: A paper stage of shadow puppets that perform the book.
+  mood: paper stage, shadow puppets
+  temperature: warm
+  teaches: swap with your shadow
+  traversal: swap places with your shadow
+  verbs: [swap_places, stalk_shadow]
+  shape: [puppet_jointed]
+  material: [paper, shadow, cloth]
+  story: [performance]
+  enemy_family: puppet_players
+  boss: the_narrator
+  connects: [concordance, draft]
+  source: [Docs/Reference/world.md]
+
+- id: draft
+  kind: region
+  order: 20
+  name: {en: The First Draft, ar: المسودة الأولى}
+  region: draft
+  status: skeleton
+  summary: Pencil lines on white; where the Writer is met and the ending chosen.
+  mood: pencil lines on white
+  temperature: neutral
+  teaches: ending choice
+  traversal: the ending choice (no new movement)
+  verbs: [choose_ending]
+  shape: [scribble_lines]
+  material: [pencil_graphite, eraser_rubber, paper]
+  story: [authorship, choice, unfinished]
+  enemy_family: scribbles
+  boss: the_writer
+  maqam: rast
+  connects: [theatre]
+  source: [Docs/Reference/world.md]
+
+# Requested slots: the owner asked for 32 regions (Dec 20), each bigger than the last, each with
+# its own story, concept and traversal system. Design them with templates/region-brief.md.
+- {id: region_21, kind: region, order: 21, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_21, status: requested, summary: Empty slot.}
+- {id: region_22, kind: region, order: 22, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_22, status: requested, summary: Empty slot.}
+- {id: region_23, kind: region, order: 23, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_23, status: requested, summary: Empty slot.}
+- {id: region_24, kind: region, order: 24, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_24, status: requested, summary: Empty slot.}
+- {id: region_25, kind: region, order: 25, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_25, status: requested, summary: Empty slot.}
+- {id: region_26, kind: region, order: 26, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_26, status: requested, summary: Empty slot.}
+- {id: region_27, kind: region, order: 27, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_27, status: requested, summary: Empty slot.}
+- {id: region_28, kind: region, order: 28, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_28, status: requested, summary: Empty slot.}
+- {id: region_29, kind: region, order: 29, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_29, status: requested, summary: Empty slot.}
+- {id: region_30, kind: region, order: 30, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_30, status: requested, summary: Empty slot.}
+- {id: region_31, kind: region, order: 31, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_31, status: requested, summary: Empty slot.}
+- {id: region_32, kind: region, order: 32, name: {en: "(unnamed)", ar: "(بلا اسم)"}, region: region_32, status: requested, summary: Empty slot.}

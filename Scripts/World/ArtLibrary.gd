@@ -30,15 +30,42 @@ static func frames(folder: String, anim: String) -> Array[Texture2D]:
 	return list
 
 
+static var _pending := {}
+
+
 static func texture(path: String) -> Texture2D:
 	var full := "res://Assets/Art/" + path
 	if _cache.has(full):
 		return _cache[full]
 	var t: Texture2D = null
-	if ResourceLoader.exists(full):
+	if _pending.has(full):   # already loading in the background: take it (waits only for the rest)
+		_pending.erase(full)
+		t = ResourceLoader.load_threaded_get(full) as Texture2D
+	elif ResourceLoader.exists(full):
 		t = load(full) as Texture2D
 	_cache[full] = t
 	return t
+
+
+## Starts loading [param path] on a background thread, so that a later texture() finds it ready.
+## (Dec 21: each region's painted backdrop, three 3776x2304 paintings, held the game for most of a
+## second the moment the hero walked into the next region.)
+static func prefetch(path: String) -> void:
+	var full := "res://Assets/Art/" + path
+	if _cache.has(full) or _pending.has(full) or not ResourceLoader.exists(full):
+		return
+	if ResourceLoader.load_threaded_request(full, "Texture2D") == OK:
+		_pending[full] = true
+
+
+## Lets go of the region backdrops whose folders are not in [param keep], so the paintings of
+## every region visited do not pile up in a phone's memory.
+static func release_backdrops(keep: Array) -> void:
+	for key in _cache.keys():
+		var k := String(key)
+		if k.begins_with("res://Assets/Art/Environment/") and k.get_file().begins_with("bg_"):
+			if not keep.has(k.get_base_dir().get_file()):
+				_cache.erase(key)
 
 
 ## Pick the frame of an animation running at fps, from elapsed time.

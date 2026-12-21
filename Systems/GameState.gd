@@ -168,6 +168,16 @@ func _notification(what: int) -> void:
 		save_game()
 
 
+## The reading wheel holds four relations: the basic one and the first three others found
+## (an equip screen to choose them comes with the upgrade screen).
+func equipped_kinds() -> Array[int]:
+	var out: Array[int] = []
+	for k in unlocked_kinds:
+		if out.size() < 4:
+			out.append(int(k))
+	return out
+
+
 func is_unlocked(kind: int) -> bool:
 	return unlocked_kinds.has(kind)
 
@@ -243,9 +253,10 @@ func collect(pickup_id: String, kind := "line") -> void:
 			has_quill = true
 		"tool_nib", "tool_bomb", "tool_snare":
 			give_tool(kind.substr(5))
-		"seal_recurrence":
-			if not unlocked_kinds.has(SurfaceResolver.Kind.RECURRENCE):
-				unlocked_kinds.append(SurfaceResolver.Kind.RECURRENCE)
+		_ when kind.begins_with("seal_"):   # a hidden relation seal: inversion, recurrence, rebound, ...
+			var k := WorldPhysics.kind_from_name(kind.substr(5))
+			if k >= 0:
+				unlock_kind(k)
 	save_game()
 
 
