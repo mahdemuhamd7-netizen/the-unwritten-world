@@ -88,7 +88,7 @@ def letterq(d, ox, oy):  # R29 Latin Q, rolling typewriter letter
 
 ITEMS = [(crumple,'ورقة المسودة المجعدة · ١'),(compass,'الفرجار الصغير · ٩'),(bubble,'الفقاعة الزجاجية · ١٠'),(brackets,'الأقواس الصغيرة · ١١'),
  (alarm,'المنبّه · ١٦'),(boat,'القارب الورقي · ١٧'),(jelly,'قنديل الفاصلة · ١٨'),(lens,'العدسة المكبرة · ٢٠'),
- (mailbox,'صندوق البريد · ٢١'),(bee,'النحلة الخطاطة · ٢٤'),(spider,'العنكبوت الظلي · ٢٥'),(letterq,'حرف الـQ · ٢٩')]
+ (mailbox,'صندوق البريد · ٢١'),(bee,'دبور القصب · ٢٤'),(spider,'العنكبوت الظلي · ٢٥'),(letterq,'حرف الـQ · ٢٩')]
 def main(out):
     cols, rows = 4, 3
     W, H = cols*CW, rows*(CH+50)+80
