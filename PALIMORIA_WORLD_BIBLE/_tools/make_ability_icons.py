@@ -57,4 +57,5 @@ def main(out):
     ft=ImageFont.truetype(FONT,38*S); t='أيقونات القدرات الـ٣١ (تصور للواجهة، رسم بالكود)'
     tw=d.textlength(t,font=ft,direction='rtl',language='ar'); d.text(((W*S-tw)/2,20*S),t,font=ft,fill=GOLD,direction='rtl',language='ar')
     im.resize((W,H),Image.LANCZOS).convert('RGB').save(out,quality=92)
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

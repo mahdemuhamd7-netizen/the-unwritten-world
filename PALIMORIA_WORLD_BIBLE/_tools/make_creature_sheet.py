@@ -115,4 +115,5 @@ def main(out):
     tw = d.textlength(t, font=f, direction='rtl', language='ar')
     d.text(((W*S-tw)/2, 18*S), t, font=f, fill=INK, direction='rtl', language='ar')
     sheet.resize((W, H), Image.LANCZOS).convert('RGB').save(out, quality=92)
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

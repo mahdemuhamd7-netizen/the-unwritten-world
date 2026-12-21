@@ -127,4 +127,5 @@ def main(out):
         i = n-1; c = cols-1-(i % cols); r = i // cols
         sheet.alpha_composite(tile(n), (12 + c*(TW+12), 70 + 12 + r*(TH+12)))
     sheet.convert('RGB').save(out, quality=90)
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])
