@@ -96,7 +96,7 @@ func build(p_data: Dictionary) -> void:
 		elif Creature.KINDS.has(String(e["type"])):
 			var cr := Creature.new()
 			cr.setup(String(e["type"]))
-			cr.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - (0.0 if cr.flies() else Creature.HALF.y + 2.0))
+			cr.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - (0.0 if cr.flies() else Creature.HALF.y * cr.size + 2.0))
 			add_child(cr)
 			puzzle.register_enemy(cr)
 		elif String(e["type"]) == "wisp":
