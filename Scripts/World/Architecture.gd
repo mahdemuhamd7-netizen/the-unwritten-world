@@ -27,7 +27,7 @@ func _ready() -> void:
 	var look: Array = RegionLook.FOLIAGE.get(region, RegionLook.FOLIAGE["city"])
 	var dark := Color(String(look[1]))
 	var light := Color(String(look[2]))
-	_stone = dark.lerp(light, 0.22).lerp(Color(0.16, 0.17, 0.24), 0.45)
+	_stone = dark.lerp(light, 0.18).lerp(Color(0.12, 0.12, 0.17), 0.5)   # darker than the fog, so it reads as a silhouette
 	_banner = light.lerp(Color(0.55, 0.12, 0.16), 0.55).darkened(0.25)
 	_glow_node = Node2D.new()
 	var mat := CanvasItemMaterial.new()
@@ -91,32 +91,73 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 	var w := a1 - a0
 	var rise := w * 0.866                        # a true pointed (equilateral) arch
 	var spring := minf(y0 + T * 1.3 + rise, lerpf(y0, y1, 0.55))
+	# a low storey squashes the arch rather than letting it punch through the top of the wall
+	var squash := clampf((spring - y0 - T * 1.1) / rise, 0.2, 1.0)
+	rise *= squash
 	var apex_y := spring - rise
 	var arch := PackedVector2Array()
 	for k in range(13):   # left half: an arc centred on the right springing point
 		var ang := PI + (PI / 3.0) * float(k) / 12.0
-		arch.append(Vector2(a1, spring) + Vector2(cos(ang), sin(ang)) * w)
+		arch.append(Vector2(a1, spring) + Vector2(cos(ang), sin(ang) * squash) * w)
 	for k in range(1, 13):   # right half: an arc centred on the left springing point
 		var ang := -PI / 3.0 + (PI / 3.0) * float(k) / 12.0
-		arch.append(Vector2(a0, spring) + Vector2(cos(ang), sin(ang)) * w)
+		arch.append(Vector2(a0, spring) + Vector2(cos(ang), sin(ang) * squash) * w)
 	# the spandrel band: from the top of the storey down to the arch, the arch left open
 	var band := PackedVector2Array([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, spring)])
 	for k in range(arch.size() - 1, -1, -1):
 		band.append(arch[k])
 	band.append(Vector2(x0, spring))
-	var stone := Color(_stone.darkened(0.15), 0.9)
-	draw_colored_polygon(band, stone)
-	draw_rect(Rect2(x0, y0, x1 - x0, T * 0.5), Color(INK, 0.35))          # shadow under the vault
-	draw_polyline(arch, Color(_stone.lightened(0.12), 0.7), 6.0, true)     # the lit voussoirs
-	draw_polyline(arch, Color(INK, 0.6), 2.0, true)
-	# courses of stone in the band
-	var yy := y0 + T * 0.6
+	var stone := Color(_stone.darkened(0.1), 0.97)
+	if Geometry2D.triangulate_polygon(band).size() > 0:
+		draw_colored_polygon(band, stone)
+	draw_rect(Rect2(x0, y0, x1 - x0, T * 0.5), Color(INK, 0.45))          # shadow under the vault
+	# courses of ashlar blocks in the band, joints staggered row to row
+	var cx := (a0 + a1) * 0.5
+	var yy := y0 + T * 0.55
+	var row := 0
 	while yy < spring - 10.0:
-		var half := 0.0 if yy < apex_y else w * 0.5 * (1.0 - (spring - yy) / maxf(rise, 1.0)) + 4.0
-		var cx := (a0 + a1) * 0.5
-		draw_line(Vector2(x0, yy), Vector2(cx - half, yy), Color(INK, 0.18), 2.0)
-		draw_line(Vector2(cx + half, yy), Vector2(x1, yy), Color(INK, 0.18), 2.0)
+		var half := -1.0 if yy < apex_y else w * 0.5 * (1.0 - (spring - yy) / maxf(rise, 1.0)) + 4.0
+		var lft := cx - half if half >= 0.0 else x1
+		var rgt := cx + half if half >= 0.0 else x1
+		draw_line(Vector2(x0, yy), Vector2(lft, yy), Color(INK, 0.4), 2.5)
+		draw_line(Vector2(x0, yy + 3.0), Vector2(lft, yy + 3.0), Color(_stone.lightened(0.18), 0.25), 1.5)
+		if half >= 0.0:
+			draw_line(Vector2(rgt, yy), Vector2(x1, yy), Color(INK, 0.4), 2.5)
+			draw_line(Vector2(rgt, yy + 3.0), Vector2(x1, yy + 3.0), Color(_stone.lightened(0.18), 0.25), 1.5)
+		var jx := x0 + (T * 0.55 if row % 2 == 0 else T * 1.1)
+		while jx < x1:
+			if half < 0.0 or jx < cx - half or jx > cx + half:
+				draw_line(Vector2(jx, yy - T * 0.5 + 3.0), Vector2(jx, yy), Color(INK, 0.32), 2.0)
+			jx += T * 1.1
 		yy += T * 0.5
+		row += 1
+	# the archivolt: a moulded band of wedge stones round the opening, lit on its upper edge
+	var outer := PackedVector2Array()
+	var band_w := T * 0.42
+	for k in range(13):
+		var ang := PI + (PI / 3.0) * float(k) / 12.0
+		outer.append(Vector2(a1, spring) + Vector2(cos(ang), sin(ang) * squash) * (w + band_w))
+	for k in range(1, 13):
+		var ang := -PI / 3.0 + (PI / 3.0) * float(k) / 12.0
+		outer.append(Vector2(a0, spring) + Vector2(cos(ang), sin(ang) * squash) * (w + band_w))
+	outer[0] = Vector2(a0 - band_w, spring)
+	var volt := PackedVector2Array(outer)
+	for k in range(arch.size() - 1, -1, -1):
+		volt.append(arch[k])
+	if Geometry2D.triangulate_polygon(volt).size() > 0:
+		draw_colored_polygon(volt, Color(_stone.lightened(0.14), 1.0))
+	for k in range(0, arch.size(), 2):   # joints between the wedge stones, pointing at the arch centre
+		var o := outer[mini(k, outer.size() - 1)]
+		draw_line(arch[k], o, Color(INK, 0.55), 2.0)
+	draw_polyline(outer, Color(_stone.lightened(0.4), 0.55), 3.0, true)    # lit top edge
+	draw_polyline(outer, Color(INK, 0.8), 1.5, true)
+	draw_polyline(arch, Color(INK, 0.95), 4.0, true)                       # the deep inner edge
+	# a keystone at the apex
+	var ks := Vector2(cx, apex_y)
+	draw_colored_polygon(PackedVector2Array([ks + Vector2(-T * 0.16, T * 0.12), ks + Vector2(-T * 0.22, -band_w - T * 0.08),
+		ks + Vector2(T * 0.22, -band_w - T * 0.08), ks + Vector2(T * 0.16, T * 0.12)]), Color(_stone.lightened(0.24), 1.0))
+	draw_polyline(PackedVector2Array([ks + Vector2(-T * 0.16, T * 0.12), ks + Vector2(-T * 0.22, -band_w - T * 0.08),
+		ks + Vector2(T * 0.22, -band_w - T * 0.08), ks + Vector2(T * 0.16, T * 0.12)]), Color(INK, 0.9), 2.0, true)
 	var cxm := (a0 + a1) * 0.5
 	# a rose window high in the spandrel, lit from within, where there is room for one
 	if apex_y - y0 > T * 1.4 and r.randf() < 0.7:
@@ -156,14 +197,24 @@ func _bay(x0: float, x1: float, y0: float, y1: float, r: RandomNumberGenerator) 
 
 func _column(cx: float, y0: float, y1: float, r: RandomNumberGenerator) -> void:
 	var w := T * 0.9
-	var base := Color(_stone.darkened(0.25), 0.92)
-	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), base)
-	draw_rect(Rect2(cx - w * 0.5, y0, w * 0.2, y1 - y0), Color(_stone.lightened(0.1), 0.4))   # lit edge
-	draw_rect(Rect2(cx + w * 0.25, y0, w * 0.25, y1 - y0), Color(INK, 0.35))                 # shadow edge
-	draw_rect(Rect2(cx - w * 0.7, y1 - T * 0.55, w * 1.4, T * 0.55), Color(_stone.darkened(0.35), 0.95))   # plinth
+	var shaft := Color(_stone.darkened(0.2), 1.0)
+	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), shaft)
+	draw_rect(Rect2(cx - w * 0.5, y0, w * 0.14, y1 - y0), Color(_stone.lightened(0.35), 0.55))   # lit edge
+	draw_rect(Rect2(cx + w * 0.22, y0, w * 0.28, y1 - y0), Color(INK, 0.5))                     # shadow side
+	for k in range(3):   # flutes
+		var fx := cx - w * 0.22 + k * w * 0.2
+		draw_line(Vector2(fx, y0 + T * 0.6), Vector2(fx, y1 - T * 0.6), Color(INK, 0.4), 3.0)
+		draw_line(Vector2(fx - 3.0, y0 + T * 0.6), Vector2(fx - 3.0, y1 - T * 0.6), Color(_stone.lightened(0.2), 0.3), 1.5)
+	draw_rect(Rect2(cx - w * 0.5, y0, w, y1 - y0), Color(INK, 0.9), false, 3.0)
+	# capital and plinth: stepped blocks wider than the shaft
+	for b in [Rect2(cx - w * 0.72, y0, w * 1.44, T * 0.28), Rect2(cx - w * 0.6, y0 + T * 0.28, w * 1.2, T * 0.22),
+			Rect2(cx - w * 0.62, y1 - T * 0.5, w * 1.24, T * 0.2), Rect2(cx - w * 0.78, y1 - T * 0.3, w * 1.56, T * 0.3)]:
+		draw_rect(b, Color(_stone.lightened(0.06), 1.0))
+		draw_rect(Rect2(b.position, Vector2(b.size.x, 3.0)), Color(_stone.lightened(0.4), 0.6))
+		draw_rect(b, Color(INK, 0.9), false, 2.5)
 	for k in range(2):   # a few cracks
 		var y := r.randf_range(y0 + T, y1 - T)
-		draw_polyline(PackedVector2Array([Vector2(cx - w * 0.3, y), Vector2(cx - w * 0.05, y + 18), Vector2(cx + w * 0.1, y + 10)]), Color(INK, 0.4), 2.0, true)
+		draw_polyline(PackedVector2Array([Vector2(cx - w * 0.3, y), Vector2(cx - w * 0.05, y + 18), Vector2(cx + w * 0.1, y + 10)]), Color(INK, 0.6), 2.0, true)
 
 
 func _draw_glows() -> void:
