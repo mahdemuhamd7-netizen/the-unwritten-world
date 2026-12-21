@@ -238,8 +238,9 @@ def link(a, side, at, length, b, extra=None, thick=1):
 
 _walls = [0]
 def _way_on(prev, to={}):
-    """The way on: a boss waits behind a breakable wall; a room with a goal has one every second time."""
-    if "boss" in to: return {"wall": True}
+    """The way on: a region's boss waits behind a breakable wall; a room with a goal has one every
+    second time."""
+    if "boss" in to and to["id"] != "boss_calligrapher": return {"wall": True}
     if "goal" not in prev: return {}
     _walls[0] += 1
     return {"wall": True} if _walls[0] % 2 == 0 else {}
