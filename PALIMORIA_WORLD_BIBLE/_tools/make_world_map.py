@@ -21,7 +21,7 @@ def rooms_for(n):
     """Random page cells inside the region box: a connected web of rectangles."""
     name, x, y, bw, bh, base, acc, layer = w.REGIONS[n]
     rng = random.Random(n * 7919)
-    pages = 12 + 2 * n
+    pages = 20 + 3 * n
     count = max(6, pages // 3)
     cells = []
     for _ in range(count):
@@ -32,7 +32,7 @@ def rooms_for(n):
         rx = x + 0.15 + rng.uniform(0, max(0.01, bw - rw - 0.3))
         ry = y + 0.15 + rng.uniform(0, max(0.01, bh - rh - 0.3))
         cells.append((rx, ry, rw, rh))
-    sketches = 2 + math.ceil(n / 2)
+    sketches = 4 + n
     sk = [cells[i] for i in rng.sample(range(len(cells)), min(len(cells), sketches // 2 + 1))]
     return cells, sk
 

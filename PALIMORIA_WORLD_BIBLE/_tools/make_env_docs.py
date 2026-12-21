@@ -11,8 +11,8 @@ ROOT = os.path.dirname(HERE)
 
 def dims(n):
     """Region footprint in screens: grows in width AND height (owner's rule, Dec 21)."""
-    wide = 6 + n
-    tall = 4 + round(n * 0.6)
+    wide = round(10 + 1.5 * n)
+    tall = 6 + n
     return wide, tall
 
 def bullets(items):
@@ -22,7 +22,7 @@ for n in range(1, 33):
     e = ENV[n]
     name = w.REGIONS[n][0]
     folder = glob.glob(os.path.join(ROOT, f'R{n:02d}_*'))[0]
-    pages = 12 + 2 * n
+    pages = 20 + 3 * n
     wide, tall = dims(n)
     vert = math.ceil(pages * 0.4)
     far, mid, fog, game, near = e['layers']
