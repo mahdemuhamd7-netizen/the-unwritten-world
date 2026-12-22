@@ -198,6 +198,13 @@ jobs:
             PALIMORIA, Android demo, updated with every change (build ${{ github.run_number }}).
             Download the APK on your phone and install it (allow installs from unknown sources).
 
+      - name: Name the near-final file by its build number (a new name each build, so a phone never resumes an old download)
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          mkdir -p build/release
+          cp build/android/${EXPORT_NAME}.apk build/release/PALIMORIA-0.1.${{ github.run_number }}.apk
+          sha256sum build/release/*.apk
+
       - name: Publish the near-final build (run by hand on a branch)
         if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
         uses: softprops/action-gh-release@v2
@@ -208,7 +215,7 @@ jobs:
           prerelease: false
           make_latest: true
           overwrite_files: true
-          files: build/android/*.apk
+          files: build/release/*.apk
           body: |
             النسخة شبه النهائية من باليموريا للأندرويد (البناء رقم ${{ github.run_number }}، من فرع ${{ github.ref_name }}).
             حمّل الملف على جوالك وثبّته (فعّل التثبيت من مصادر غير معروفة).
