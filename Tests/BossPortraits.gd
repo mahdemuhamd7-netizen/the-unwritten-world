@@ -15,7 +15,9 @@ func _ready() -> void:
 	for i in range(ids.size()):
 		var b := RegionBoss.new()
 		b.setup(String(ids[i]))
-		b.position = Vector2(260 + (i % 10) * 470, 560 + int(i / 10) * 1060)
+		var line := 900.0 + int(i / 10) * 1060.0   # every guardian stood on one floor line
+		var hy := RegionBoss.size_of(String(ids[i])).y * RegionBoss.K
+		b.position = Vector2(260 + (i % 10) * 470, line - hy if not RegionBoss.RIG[String(ids[i])].get("fly", false) else line - hy - 120.0)
 		row.add_child(b)
 		b.set_physics_process(false)   # after entering: the tree turns it back on
 	for k in range(10):
