@@ -9,6 +9,7 @@ ceiling must be jumpable through from a reachable place, and so must the goal.
 Run: python3 tools/check_reach.py [room ids...]   (no ids: every room with a "region")
 """
 import json
+import multiprocessing
 import sys
 
 sys.path.insert(0, "tools")
@@ -105,10 +106,7 @@ def check(rid):
         if not any(spans[i][1] == p["y"] and spans[i][0] <= p["x"] < spans[i][0] + spans[i][2] for i in seen) and not p.get("reach_skip"):
             problems.append(f"pickup {p['id']} at ({p['x']}, {p['y']}) not reachable on foot")
     status = "OK" if not problems else "FAIL"
-    print(f"{rid}: {len(seen)}/{n} places reachable  {status}")
-    for p in problems:
-        print("   -", p)
-    return not problems
+    return not problems, "\n".join([f"{rid}: {len(seen)}/{n} places reachable  {status}"] + [f"   - {p}" for p in problems])
 
 
 if __name__ == "__main__":
@@ -116,6 +114,10 @@ if __name__ == "__main__":
     if not ids:
         import glob, os
         ids = [os.path.basename(f)[:-5] for f in sorted(glob.glob("Resources/Rooms/*.json")) if "region" in load(os.path.basename(f)[:-5])]
-    ok = all([check(r) for r in ids])
+    ok = True
+    with multiprocessing.Pool() as pool:   # every room is proven on its own: one per core
+        for good, report in pool.imap(check, ids):
+            print(report, flush=True)
+            ok = ok and good
     print("ALL ROOMS REACHABLE" if ok else "SOME ROOMS FAIL")
     sys.exit(0 if ok else 1)

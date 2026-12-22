@@ -1,6 +1,6 @@
 {
  "id": "gutter_1",
- "order": 99,
+ "order": 152,
  "title": "مجرى الحبر المسكوب 1",
  "region": "gutter",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "gutter_2",
-   "sealed": false
+   "to": "gutter_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  1421,
+  1378,
   -264
  ]
 }

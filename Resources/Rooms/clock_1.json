@@ -1,6 +1,6 @@
 {
  "id": "clock_1",
- "order": 80,
+ "order": 115,
  "title": "التقويم المسنّن 1",
  "region": "clock",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "clock_2",
-   "sealed": false
+   "to": "clock_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  1166,
+  1132,
   -15
  ]
 }

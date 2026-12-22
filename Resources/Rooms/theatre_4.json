@@ -1,6 +1,6 @@
 {
  "id": "theatre_4",
- "order": 138,
+ "order": 205,
  "title": "مسرح الحكايات 4",
  "region": "theatre",
  "size": [
@@ -149,23 +149,22 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "theatre_5",
-   "sealed": false
+   "to": "theatre_5"
   }
  ],
  "enemies": [
   {
-   "type": "puppet_player",
+   "type": "shadow_double",
    "x": 20,
    "y": 29
   },
   {
-   "type": "shadow_double",
+   "type": "puppet_player",
    "x": 44,
    "y": 29
   },
   {
-   "type": "shadow_double",
+   "type": "puppet_player",
    "x": 40,
    "y": 5
   },
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1810,
-  -21
+  1754,
+  -26
  ]
 }

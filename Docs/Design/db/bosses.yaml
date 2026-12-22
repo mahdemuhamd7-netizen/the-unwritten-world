@@ -1,7 +1,7 @@
 # Bosses. One per region in world.md; the owner asked (Dec 20) for 90 bosses spread far apart, each
-# fight unique: not yet in the decision log. Only the Blind Calligrapher is built. Planned bosses
-# have a name and region only: their verbs, arenas and phases are undesigned, on purpose, so
-# nothing is invented that the owner hasn't seen. Design them with templates/boss-sheet.md.
+# fight unique: not yet in the decision log. All 32 region bosses are built. The owner asked (Dec 21)
+# for the boss ideas, their entrances and their blows, so those of regions 2-32, and the names of
+# regions 21-32, are the builder's proposals: he may change any of them.
 
 # Arabic names for bosses 6-19 and for enemy families are working translations of world.md's
 # English names; the owner may rename them.
@@ -27,226 +27,544 @@
   kind: boss
   name: {en: "Keeper of the Index", ar: "أمين الفهرس"}
   region: archive
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with shoot.
+  verbs: [shoot, moving_walls, slam_ground, radial_burst, sweep_attack]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [volley, gates, slam, burst, sweep]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: mother_press
   kind: boss
   name: {en: "The Mother Press", ar: "آلة الطباعة الأم"}
   region: press
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with slam ground.
+  verbs: [slam_ground, falling_columns, beams, ground_waves, shoot]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [slam, rain, bars, waves, volley]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: erasing_gardener
   kind: boss
   name: {en: "The Erasing Gardener", ar: "البستانية المحّاءة"}
   region: garden
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with floor spikes.
+  verbs: [floor_spikes, screen_cuts, teleport, spiral_shot, boomerang, sweep_attack]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [thorns, slashes, blink, spiral, boomerang, sweep]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: twin_wardens
   kind: boss
   name: {en: "The Twin Wardens", ar: "الحارسان المتعاكسان"}
   region: tower
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with charge.
+  verbs: [charge, sweep_attack, slam_ground, falling_columns, shoot]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (wind)", "28-0%"]
+  attacks: [rush, sweep, slam, rain, volley]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: seamstress_of_spines
   kind: boss
   name: {en: "The Seamstress of Spines", ar: "خيّاطة الكعوب"}
   region: bindery
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with screen cuts.
+  verbs: [screen_cuts, shoot, slam_ground, charge, falling_columns]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (close)", "28-0%"]
+  attacks: [slashes, volley, slam, rush, rain]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: burner_of_names
   kind: boss
   name: {en: "The Burner of Names", ar: "حارق الأسماء"}
   region: ash
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with falling columns.
+  verbs: [falling_columns, delayed_blasts, spiral_shot, beams, teleport, ground_waves]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [rain, mines, spiral, bars, blink, waves]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: prism_scribe
   kind: boss
   name: {en: "The Prism Scribe", ar: "ناسخ المنشور"}
   region: glass
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with beams.
+  verbs: [beams, screen_cuts, radial_burst, shoot, teleport]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (dark)", "28-0%"]
+  attacks: [bars, slashes, burst, volley, blink]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: the_asterisk
   kind: boss
   name: {en: "The Asterisk", ar: "النجمة"}
   region: footnote
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with bounce spin.
+  verbs: [bounce_spin, radial_burst, charge, delayed_blasts, spiral_shot]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (close)", "28-0%"]
+  attacks: [spin, burst, rush, mines, spiral]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: keymaster
   kind: boss
   name: {en: "The Keymaster", ar: "سيّد المفاتيح"}
   region: seal
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with shoot.
+  verbs: [shoot, ground_waves, slam_ground, floor_spikes, sweep_attack, moving_walls]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [volley, waves, slam, thorns, sweep, gates]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: storm_copyist
   kind: boss
   name: {en: "The Storm Copyist", ar: "ناسخ العاصفة"}
   region: wind
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with swoop.
+  verbs: [swoop, shoot, moving_walls, pull_in, falling_columns]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (wind)", "28-0%"]
+  attacks: [swoop, volley, gates, inhale, rain]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: leviathan_of_drafts
   kind: boss
   name: {en: "The Leviathan of Drafts", ar: "حوت المسودات"}
   region: sea
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with swoop.
+  verbs: [swoop, pull_in, moving_walls, ground_waves, radial_burst]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [swoop, inhale, gates, waves, burst]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: hour_binder
   kind: boss
   name: {en: "The Hour Binder", ar: "رابط الساعات"}
   region: clock
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with clock hands.
+  verbs: [clock_hands, delayed_blasts, boomerang, falling_columns, sweep_attack, charge]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [hands, mines, boomerang, rain, sweep, rush]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: torn_margin
   kind: boss
   name: {en: "The Torn Margin", ar: "الهامش الممزّق"}
   region: edge
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with screen cuts.
+  verbs: [screen_cuts, pull_in, moving_walls, floor_spikes, charge]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (close)", "28-0%"]
+  attacks: [slashes, inhale, gates, thorns, rush]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: writers_hand
   kind: boss
   name: {en: "The Writer's Hand", ar: "يد الكاتب"}
   region: desk
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with screen cuts.
+  verbs: [screen_cuts, slam_ground, swoop, beams, falling_columns]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [slashes, slam, swoop, bars, rain]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: the_concordant
   kind: boss
   name: {en: "The Concordant", ar: "المُطابِق"}
   region: concordance
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with teleport.
+  verbs: [teleport, spiral_shot, shoot, moving_walls, delayed_blasts]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (dark)", "28-0%"]
+  attacks: [blink, spiral, volley, gates, mines]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: the_blot
   kind: boss
   name: {en: "The Blot", ar: "اللطخة"}
   region: gutter
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with slam ground.
+  verbs: [slam_ground, floor_spikes, radial_burst, delayed_blasts, charge]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [slam, thorns, burst, mines, rush]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: master_of_the_reed
   kind: boss
   name: {en: "The Master of the Reed", ar: "سيّد القصبة"}
   region: calligraphy
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with charge.
+  verbs: [charge, sweep_attack, screen_cuts, teleport, ground_waves, boomerang]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (wind)", "28-0%"]
+  attacks: [rush, sweep, slashes, blink, waves, boomerang]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: the_narrator
   kind: boss
   name: {en: "The Narrator", ar: "الراوي"}
   region: theatre
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with shadow clones.
+  verbs: [shadow_clones, falling_columns, teleport, boomerang, spiral_shot, beams]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (dark)", "28-0%"]
+  attacks: [echo, rain, blink, boomerang, spiral, bars]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
 
 - id: the_writer
   kind: boss
   name: {en: "The Writer", ar: "الكاتب"}
   region: draft
-  status: approved
-  summary: Named in world.md; fight not designed yet.
-  verbs: []
+  status: built
+  summary: Fought in his own arena; opens with screen cuts.
+  verbs: [screen_cuts, clock_hands, shoot, shadow_clones, falling_columns, slam_ground, spiral_shot, teleport]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (dark)", "28-0%"]
+  attacks: [slashes, hands, volley, echo, rain, slam, spiral, blink]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
   shape: []
   material: []
   story: []
-  source: [Docs/Reference/world.md]
+  source: [Scripts/Bosses/BossCatalog.gd, Docs/Reference/world.md]
+
+- id: quarry_lord
+  kind: boss
+  name: {en: "The Quarry Lord", ar: "سيّد المقلع"}
+  region: quarry
+  status: built
+  summary: Fought in his own arena; opens with bouncing boulders.
+  verbs: [bouncing_boulders, slam_ground, ground_waves, falling_columns, charge]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [boulders, slam, waves, rain, rush]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: straight_marshal
+  kind: boss
+  name: {en: "The Straight Marshal", ar: "المارشال المستقيم"}
+  region: steppe
+  status: built
+  summary: Fought in his own arena; opens with beams.
+  verbs: [beams, sweep_attack, falling_columns, shoot, charge]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (close)", "28-0%"]
+  attacks: [bars, sweep, rain, volley, rush]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: iron_jaw
+  kind: boss
+  name: {en: "The Iron Jaw", ar: "الفك الحديدي"}
+  region: stapler
+  status: built
+  summary: Fought in his own arena; opens with shoot.
+  verbs: [shoot, charge, floor_spikes, slam_ground, moving_walls]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (close)", "28-0%"]
+  attacks: [volley, rush, thorns, slam, gates]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: grinder
+  kind: boss
+  name: {en: "The Grinder", ar: "الطاحن"}
+  region: sharpener
+  status: built
+  summary: Fought in his own arena; opens with pull in.
+  verbs: [pull_in, bounce_spin, boomerang, charge, radial_burst]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (wind)", "28-0%"]
+  attacks: [inhale, spin, boomerang, rush, burst]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: thousand_folds
+  kind: boss
+  name: {en: "The Thousand Folds", ar: "ذو الألف طيّة"}
+  region: folded
+  status: retired
+  summary: Fought in his own arena; opens with homing swarm.
+  verbs: [homing_swarm, swoop, beams, shoot, screen_cuts]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (wind)", "28-0%"]
+  attacks: [swarm, swoop, bars, volley, slashes]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  notes: "Replaced 2026-12-22 by unwilling_page: the owner wants radically different bosses with 4 to 9 phases"
+  source: []
+
+- id: unwilling_page
+  kind: boss
+  name: {en: "The Unwilling Page", ar: "الصفحة العنيدة"}
+  region: folded
+  status: built
+  summary: One sheet of 24 triangles that refuses to be written on; hurt enough, it opens blank and folds itself into another body with another fight.
+  verbs: [transform_body, hop, cling_surface, swoop, wall_bounce, flood_floor]
+  shape: [faceted, folded, one_eye]
+  material: [paper]
+  story: [refusal, blank_page]
+  arena: the folded hall with its three ledges; the second body drowns the floor in ink
+  phases: ["frog: owns the ground, leaps where the hero stood, tongue along the floor", "boat: ink drowns the floor and slows the hero; jump the hull or take the ledges", "snake: walks walls and ceiling, falls from above", "pinwheel: long blades turn from the middle of the hall", "crane: owns the air; dives along a shown line, feathers with one gap", "crumpled ball: flies off the walls along a line it shows, then lies open"]
+  counterplay: every blow is shown first; only what is drawn hurts (the sail and the wings do not); a heart falls each time it opens
+  reward: golden ink 40, original line
+  owner_said: "2026-12-22: radically different bosses, every boss 4 to 9 phases, the strongest 9; drawing, animation and movement matter most"
+  notes: A sample for the owner to judge before the others are made in this manner.
+  source: [Scripts/Bosses/FoldBoss.gd, Scripts/Bosses/FoldBody.gd]
+
+- id: pinned_atlas
+  kind: boss
+  name: {en: "The Pinned Atlas", ar: "الأطلس المثقوب"}
+  region: pinboard
+  status: built
+  summary: Fought in his own arena; opens with shoot.
+  verbs: [shoot, screen_cuts, slam_ground, sweep_attack, falling_columns]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [volley, slashes, slam, sweep, rain]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: dead_letter
+  kind: boss
+  name: {en: "The Dead Letter", ar: "الرسالة الميتة"}
+  region: postal
+  status: built
+  summary: Fought in his own arena; opens with homing swarm.
+  verbs: [homing_swarm, teleport, moving_walls, delayed_blasts, falling_columns]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [swarm, blink, gates, mines, rain]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: white_silence
+  kind: boss
+  name: {en: "The White Silence", ar: "الصمت الأبيض"}
+  region: glacier
+  status: built
+  summary: Fought in his own arena; opens with floor spikes.
+  verbs: [floor_spikes, falling_columns, radial_burst, ground_waves, bouncing_boulders, sweep_attack]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (wind)", "28-0%"]
+  attacks: [thorns, rain, burst, waves, boulders, sweep]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: last_highlight
+  kind: boss
+  name: {en: "The Last Highlight", ar: "الوميض الأخير"}
+  region: highlighter
+  status: built
+  summary: Fought in his own arena; opens with beams.
+  verbs: [beams, screen_cuts, shadow_clones, spiral_shot, charge]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (dark)", "28-0%"]
+  attacks: [bars, slashes, echo, spiral, rush]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: circle_end
+  kind: boss
+  name: {en: "The Circle's End", ar: "منتهى الدائرة"}
+  region: observatory
+  status: built
+  summary: Fought in his own arena; opens with delayed blasts.
+  verbs: [delayed_blasts, clock_hands, radial_burst, bounce_spin, falling_columns]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (drizzle)", "28-0%"]
+  attacks: [mines, hands, burst, spin, rain]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: severer
+  kind: boss
+  name: {en: "The Severer", ar: "القاطع"}
+  region: scissors
+  status: built
+  summary: Fought in his own arena; opens with screen cuts.
+  verbs: [screen_cuts, swoop, boomerang, teleport, sweep_attack]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (close)", "28-0%"]
+  attacks: [slashes, swoop, boomerang, blink, sweep]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]
+
+- id: iron_typist
+  kind: boss
+  name: {en: "The Iron Typist", ar: "الكاتب الحديدي"}
+  region: typewriter
+  status: built
+  summary: Fought in his own arena; opens with falling columns.
+  verbs: [falling_columns, shoot, beams, slam_ground, homing_swarm, ground_waves]
+  arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
+  phases: ["100-60%", "60-28% (quake)", "28-0%"]
+  attacks: [rain, volley, bars, slam, swarm, waves]
+  counterplay: every blow is shown first; eight blows stagger him; his missiles can be cut, or sent back through a written relation
+  reward: golden ink 40, original line
+  shape: []
+  material: []
+  story: []
+  source: [Scripts/Bosses/BossCatalog.gd]

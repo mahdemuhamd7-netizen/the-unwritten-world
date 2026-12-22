@@ -38,6 +38,18 @@ REGIONS = {
     "GardenCalligraphy": ("061612", "1e4a3e", "154034", "0e2a22", "9affd6", "e8fff4", "ffc84a", "letter_trees", "strokes", "petals"),
     "TheatreStories":   ("100406", "3a0e14", "2a0a10", "1a0608", "ffd08a", "fff0c0", "c8202a", "stage", "curtains", "motes"),
     "FirstDraft":       ("fafaf6", "e2e2dc", "c4c4c0", "8a8a88", "ffffff", "ffffff", "3a3a3e", "sketch", "sketch_frames", "pages"),
+    "EraserQuarries": ("1a0e14", "5a2a3a", "3a1c2a", "2a141e", "ffb0c0", "ffe0e8", "6a8aff", "ruins", "tunnels", "dust"),
+    "RulerSteppe": ("1a1a10", "6a5a30", "3a3218", "2a2410", "f0d890", "fff0b0", "3a6aff", "columns", "pillars", "dust"),
+    "StaplerFortress": ("0a0c12", "2a3040", "1e2230", "161a24", "c0c8d8", "f0f4ff", "d02a2a", "vault_arches", "vault_doors", "motes"),
+    "SharpenerMills": ("140a04", "4a2a10", "32200c", "241608", "e8a860", "ffe0a0", "3aa0ff", "gears", "masts", "petals"),
+    "FoldedLands": ("0e1a2a", "3a5a7a", "2a3e56", "1c2c40", "fff0d8", "ffffff", "e8b030", "crystals", "fragments", "pages"),
+    "PinboardAtlas": ("120a06", "3a2410", "2c1c0c", "201408", "e8b878", "ffe8b0", "e02020", "columns", "threads", "dust"),
+    "PostalTubes": ("06140c", "1e4a30", "163a24", "0e2a18", "a0e8b0", "f0fff0", "e8c030", "drains", "pipes", "pages"),
+    "WhiteoutGlacier": ("c8d4e0", "f4f8ff", "8a98aa", "6a7a8e", "ffffff", "ffffff", "3a7aff", "crystals", "fragments", "motes"),
+    "HighlighterCaves": ("020206", "0a0a18", "0e0e1c", "08080e", "7aff6a", "e0ff40", "ff3ad0", "stalactites", "tunnels", "glints"),
+    "CompassObservatory": ("02040e", "101a3a", "141c38", "0c1228", "ffd870", "fff4c0", "7ab0ff", "spires", "clock", "motes"),
+    "ScissorsCanyon": ("1a0606", "5a1a14", "3e120e", "2c0c0a", "ffb090", "fff0e0", "e02a2a", "torn", "fragments", "pages"),
+    "TypewriterHighlands": ("0a0a0a", "2a2622", "1e1c1a", "141210", "d8c8a0", "fff4d8", "c02020", "spires", "masts", "dust"),
 }
 
 

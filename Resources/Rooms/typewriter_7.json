@@ -1,0 +1,110 @@
+{
+ "id": "typewriter_7",
+ "order": 113,
+ "title": "هضاب الآلة الكاتبة 7",
+ "region": "typewriter",
+ "size": [
+  22,
+  12
+ ],
+ "spawn": [
+  19,
+  10
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   22,
+   1
+  ],
+  [
+   21,
+   0,
+   1,
+   7
+  ],
+  [
+   21,
+   10,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   7
+  ],
+  [
+   0,
+   10,
+   1,
+   2
+  ],
+  [
+   0,
+   10,
+   22,
+   2
+  ]
+ ],
+ "seams": [
+  {
+   "id": "W1",
+   "face": "right",
+   "x": 0,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "W2",
+   "face": "left",
+   "x": 21,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "F1",
+   "face": "top",
+   "x": 4,
+   "y": 10,
+   "len": 3
+  },
+  {
+   "id": "F2",
+   "face": "top",
+   "x": 15,
+   "y": 10,
+   "len": 3
+  }
+ ],
+ "links": [
+  {
+   "side": "right",
+   "at": 7,
+   "len": 3,
+   "to": "typewriter_6"
+  },
+  {
+   "side": "left",
+   "at": 7,
+   "len": 3,
+   "to": "typewriter_8"
+  }
+ ],
+ "enemies": [],
+ "boss": {
+  "type": "typewriter",
+  "x": 7,
+  "y": 10
+ },
+ "world_pos": [
+  1121,
+  -438
+ ]
+}

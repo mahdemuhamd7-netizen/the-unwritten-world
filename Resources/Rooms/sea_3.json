@@ -1,6 +1,6 @@
 {
  "id": "sea_3",
- "order": 135,
+ "order": 200,
  "title": "بحر الطِّرس 3",
  "region": "sea",
  "size": [
@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "sea_4",
-   "sealed": false
+   "to": "sea_4"
   }
  ],
  "enemies": [
@@ -120,7 +119,7 @@
   }
  ],
  "world_pos": [
-  1763,
+  1711,
   -88
  ]
 }

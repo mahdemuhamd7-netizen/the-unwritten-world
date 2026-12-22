@@ -1,6 +1,6 @@
 {
  "id": "wind_shaft",
- "order": 44,
+ "order": 50,
  "title": "wind_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "left",
    "at": 1,
    "len": 3,
-   "to": "wind_1",
-   "sealed": false
+   "to": "wind_1"
   }
  ],
  "world_pos": [
-  602,
+  586,
   -122
  ]
 }

@@ -43,6 +43,33 @@ jobs:
           tail -40 tests.log
           grep -q "RESULT: PASS" tests.log
 
+      - name: Opening puzzles open with the basic relation alone
+        run: |
+          timeout 300 godot --headless --path . res://Tests/PuzzleProof.tscn > proof.log 2>&1 || true
+          grep -E "PROOF|RESULT" proof.log
+          grep -q "RESULT: PASS" proof.log
+
+      - name: Region bosses, breakable walls and knockback
+        run: |
+          for i in 0 1 2 3; do
+            timeout 600 godot --headless --fixed-fps 20 --path . res://Tests/BossTest.tscn -- part=$i/4 > boss$i.log 2>&1 &
+          done
+          wait
+          timeout 300 godot --headless --path . res://Tests/WallTest.tscn > wall.log 2>&1 || true
+          timeout 300 godot --headless --path . res://Tests/KnockTest.tscn > knock.log 2>&1 || true
+          timeout 600 godot --headless --fixed-fps 60 --path . res://Tests/OpenWays.tscn > ways.log 2>&1 || true
+          grep -E "FAIL|WAYS|RESULT" ways.log
+          grep -q "RESULT: PASS" ways.log
+          grep -hE "^BOSS|^WALL|^KNOCK|SCRIPT ERROR" boss?.log wall.log knock.log || true
+          test "$(grep -lE 'RESULT: 0 failure' boss?.log wall.log knock.log | wc -l)" = 6
+          if grep -q "SCRIPT ERROR" boss?.log wall.log knock.log; then exit 1; fi
+
+      - name: Baked rock shading matches the rooms
+        run: |
+          timeout 600 godot --headless --path . res://Tests/BakeShade.tscn -- check > shade.log 2>&1 || true
+          grep -E "STALE|BAKE|RESULT" shade.log
+          grep -q "RESULT: PASS" shade.log
+
       - name: Play every room (smoke test)
         run: |
           timeout 1200 godot --headless --path . res://Tests/SmokeTest.tscn > smoke.log 2>&1 || true

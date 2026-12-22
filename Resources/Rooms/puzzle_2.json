@@ -116,8 +116,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "puzzle_3",
-   "sealed": true
+   "to": "puzzle_3"
   }
  ],
  "world_pos": [

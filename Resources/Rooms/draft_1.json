@@ -1,6 +1,6 @@
 {
  "id": "draft_1",
- "order": 151,
+ "order": 240,
  "title": "المسودة الأولى 1",
  "region": "draft",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "draft_2",
-   "sealed": false
+   "to": "draft_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  1996,
+  1935,
   -30
  ]
 }

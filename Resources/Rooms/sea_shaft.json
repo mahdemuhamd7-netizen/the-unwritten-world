@@ -1,6 +1,6 @@
 {
  "id": "sea_shaft",
- "order": 130,
+ "order": 190,
  "title": "sea_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "sea_1",
-   "sealed": false
+   "to": "sea_1"
   }
  ],
  "world_pos": [
-  1697,
+  1645,
   -81
  ]
 }

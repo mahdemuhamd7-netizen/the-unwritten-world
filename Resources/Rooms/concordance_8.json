@@ -1,6 +1,6 @@
 {
  "id": "concordance_8",
- "order": 129,
+ "order": 188,
  "title": "الفهرس المفقود 8",
  "region": "concordance",
  "size": [
@@ -54,9 +54,39 @@
   ],
   [
    0,
+   13,
+   14,
+   1
+  ],
+  [
+   17,
+   13,
+   19,
+   1
+  ],
+  [
+   0,
+   12,
+   14,
+   1
+  ],
+  [
+   18,
+   12,
+   18,
+   1
+  ],
+  [
+   0,
    11,
-   36,
-   3
+   15,
+   1
+  ],
+  [
+   18,
+   11,
+   18,
+   1
   ],
   [
    5,
@@ -107,14 +137,19 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "theatre_1",
-   "sealed": false
+   "to": "theatre_1"
   },
   {
    "side": "top",
    "at": 19,
    "len": 3,
    "to": "sea_shaft"
+  },
+  {
+   "side": "bottom",
+   "at": 14,
+   "len": 3,
+   "to": "under_concordance_7"
   }
  ],
  "lecterns": [
@@ -125,7 +160,7 @@
  ],
  "enemies": [
   {
-   "type": "index_hound",
+   "type": "dust_reader",
    "x": 31,
    "y": 11
   },
@@ -136,7 +171,7 @@
   }
  ],
  "world_pos": [
-  1686,
+  1634,
   -27
  ]
 }

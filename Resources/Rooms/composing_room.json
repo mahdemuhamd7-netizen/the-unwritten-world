@@ -120,7 +120,7 @@
    "y": 9
   }
  ],
- "order": 32,
+ "order": 34,
  "links": [
   {
    "side": "left",
@@ -132,12 +132,11 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "press_floor",
-   "sealed": false
+   "to": "press_floor"
   }
  ],
  "world_pos": [
-  480,
+  473,
   -5
  ]
 }

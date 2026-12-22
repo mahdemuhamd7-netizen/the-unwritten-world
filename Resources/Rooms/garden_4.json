@@ -1,6 +1,6 @@
 {
  "id": "garden_4",
- "order": 57,
+ "order": 64,
  "title": "حديقة الهوامش المزهرة 4",
  "region": "garden",
  "size": [
@@ -149,13 +149,12 @@
    "side": "left",
    "at": 2,
    "len": 3,
-   "to": "garden_5",
-   "sealed": false
+   "to": "garden_5"
   }
  ],
  "enemies": [
   {
-   "type": "bloom_spitter",
+   "type": "thorn_crawler",
    "x": 20,
    "y": 29
   },
@@ -165,7 +164,7 @@
    "y": 29
   },
   {
-   "type": "thorn_crawler",
+   "type": "bloom_spitter",
    "x": 40,
    "y": 5
   },
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_garden_4",
-   "type": "heart_shard",
+   "id": "seal_inversion",
+   "type": "seal_inversion",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  712,
-  -67
+  691,
+  -62
  ]
 }

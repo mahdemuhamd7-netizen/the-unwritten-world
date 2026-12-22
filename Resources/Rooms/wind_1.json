@@ -1,6 +1,6 @@
 {
  "id": "wind_1",
- "order": 41,
+ "order": 45,
  "title": "صومعة الريح 1",
  "region": "wind",
  "size": [
@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "wind_2",
-   "sealed": false
+   "to": "wind_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  576,
+  560,
   -127
  ]
 }

@@ -1,6 +1,6 @@
 {
  "id": "bindery_4",
- "order": 29,
+ "order": 31,
  "title": "مخيط الكعوب 4",
  "region": "bindery",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "bindery_5",
-   "sealed": false
+   "to": "bindery_5"
   }
  ],
  "enemies": [
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  439,
+  432,
   -179
  ]
 }

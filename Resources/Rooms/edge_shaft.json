@@ -1,6 +1,6 @@
 {
  "id": "edge_shaft",
- "order": 128,
+ "order": 187,
  "title": "edge_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "left",
    "at": 1,
    "len": 3,
-   "to": "edge_1",
-   "sealed": false
+   "to": "edge_1"
   }
  ],
  "world_pos": [
-  1680,
+  1628,
   -203
  ]
 }

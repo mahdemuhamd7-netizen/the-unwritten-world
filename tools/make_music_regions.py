@@ -132,6 +132,18 @@ REGION_MUSIC = {
     "garden_calligraphy": ("bayati", 68, 196.0, "ney", "daf", "wind"),
     "theatre_stories": ("saba", 84, 174.6, "qanun", "daf", "none"),
     "first_draft": ("rast", 50, 196.0, "bell", "none", "none"),
+    "eraser_quarries": ("saba", 64, 146.8, "oud", "thump", "none"),
+    "ruler_steppe": ("rast", 80, 174.6, "qanun", "daf", "wind"),
+    "stapler_fortress": ("nahawand", 96, 130.8, "qanun", "thump", "none"),
+    "sharpener_mills": ("bayati", 96, 146.8, "oud", "tick", "none"),
+    "folded_lands": ("ajam", 76, 220.0, "qanun", "none", "wind"),
+    "pinboard_atlas": ("kurd", 72, 146.8, "oud", "tick", "none"),
+    "postal_tubes": ("hijaz", 92, 164.8, "qanun", "daf", "wind"),
+    "whiteout_glacier": ("sikah", 52, 246.9, "bell", "none", "wind"),
+    "highlighter_caves": ("saba", 58, 130.8, "bell", "none", "water"),
+    "compass_observatory": ("rast", 66, 220.0, "qanun", "none", "none"),
+    "scissors_canyon": ("hijaz", 88, 146.8, "oud", "thump", "wind"),
+    "typewriter_highlands": ("nahawand", 108, 146.8, "qanun", "tick", "none"),
 }
 
 

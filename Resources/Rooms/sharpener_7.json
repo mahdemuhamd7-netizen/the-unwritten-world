@@ -1,0 +1,110 @@
+{
+ "id": "sharpener_7",
+ "order": 137,
+ "title": "طواحين المبراة 7",
+ "region": "sharpener",
+ "size": [
+  21,
+  12
+ ],
+ "spawn": [
+  2,
+  10
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   21,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   7
+  ],
+  [
+   0,
+   10,
+   1,
+   2
+  ],
+  [
+   20,
+   0,
+   1,
+   7
+  ],
+  [
+   20,
+   10,
+   1,
+   2
+  ],
+  [
+   0,
+   10,
+   21,
+   2
+  ]
+ ],
+ "seams": [
+  {
+   "id": "W1",
+   "face": "right",
+   "x": 0,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "W2",
+   "face": "left",
+   "x": 20,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "F1",
+   "face": "top",
+   "x": 4,
+   "y": 10,
+   "len": 3
+  },
+  {
+   "id": "F2",
+   "face": "top",
+   "x": 14,
+   "y": 10,
+   "len": 3
+  }
+ ],
+ "links": [
+  {
+   "side": "left",
+   "at": 7,
+   "len": 3,
+   "to": "sharpener_6"
+  },
+  {
+   "side": "right",
+   "at": 7,
+   "len": 3,
+   "to": "sharpener_8"
+  }
+ ],
+ "enemies": [],
+ "boss": {
+  "type": "sharpener",
+  "x": 15,
+  "y": 10
+ },
+ "world_pos": [
+  1318,
+  -382
+ ]
+}

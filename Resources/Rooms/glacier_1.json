@@ -1,0 +1,116 @@
+{
+ "id": "glacier_1",
+ "order": 189,
+ "title": "مثلجة المصحّح 1",
+ "region": "glacier",
+ "size": [
+  26,
+  12
+ ],
+ "spawn": [
+  3,
+  9
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   26,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   6
+  ],
+  [
+   0,
+   9,
+   1,
+   3
+  ],
+  [
+   25,
+   0,
+   1,
+   6
+  ],
+  [
+   25,
+   9,
+   1,
+   3
+  ],
+  [
+   0,
+   9,
+   26,
+   3
+  ],
+  [
+   9,
+   7,
+   3,
+   2
+  ],
+  [
+   15,
+   5,
+   3,
+   1
+  ],
+  [
+   19,
+   7,
+   3,
+   2
+  ]
+ ],
+ "seams": [],
+ "links": [
+  {
+   "side": "left",
+   "at": 6,
+   "len": 3,
+   "to": "glacier_shaft"
+  },
+  {
+   "side": "right",
+   "at": 6,
+   "len": 3,
+   "to": "glacier_2"
+  }
+ ],
+ "lecterns": [
+  {
+   "x": 4,
+   "y": 9
+  }
+ ],
+ "enemies": [
+  {
+   "type": "corrector_bottle",
+   "x": 21,
+   "y": 7
+  },
+  {
+   "type": "correction_tape",
+   "x": 13,
+   "y": 9
+  },
+  {
+   "type": "whiteout_flake",
+   "x": 15,
+   "y": 3
+  }
+ ],
+ "world_pos": [
+  1636,
+  -330
+ ]
+}

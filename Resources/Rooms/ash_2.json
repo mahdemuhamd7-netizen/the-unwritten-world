@@ -1,6 +1,6 @@
 {
  "id": "ash_2",
- "order": 49,
+ "order": 55,
  "title": "فهرس الرماد 2",
  "region": "ash",
  "size": [
@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "ash_3",
-   "sealed": false
+   "to": "ash_3"
   }
  ],
  "anchors": [
@@ -132,7 +131,7 @@
   }
  ],
  "world_pos": [
-  630,
+  614,
   -5
  ]
 }

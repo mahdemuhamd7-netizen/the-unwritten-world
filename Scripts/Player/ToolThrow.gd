@@ -85,6 +85,9 @@ func _finish(burst: bool) -> void:
 			for b in room.get("brittles"):
 				if is_instance_valid(b) and (b.get("rect") as Rect2).grow(170.0).has_point(position):
 					b.call("try_break", 99999.0)
+			for w in (room as Room).walls:
+				if is_instance_valid(w) and not w.solid and w.rect.grow(170.0).has_point(position):
+					w.collapse()
 		AudioManager.play("brittle", 0.8)
 		var cam := get_viewport().get_camera_2d()
 		if cam != null and cam.has_method("shake"):

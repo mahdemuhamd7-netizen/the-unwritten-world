@@ -1,6 +1,6 @@
 {
  "id": "footnote_2",
- "order": 50,
+ "order": 56,
  "title": "كهوف الحواشي 2",
  "region": "footnote",
  "size": [
@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "footnote_3",
-   "sealed": false
+   "to": "footnote_3"
   }
  ],
  "spikes": [
@@ -151,7 +150,7 @@
   }
  ],
  "world_pos": [
-  642,
+  626,
   -246
  ]
 }

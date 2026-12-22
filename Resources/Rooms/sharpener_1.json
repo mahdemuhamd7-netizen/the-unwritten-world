@@ -1,0 +1,116 @@
+{
+ "id": "sharpener_1",
+ "order": 110,
+ "title": "طواحين المبراة 1",
+ "region": "sharpener",
+ "size": [
+  26,
+  12
+ ],
+ "spawn": [
+  3,
+  9
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   26,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   6
+  ],
+  [
+   0,
+   9,
+   1,
+   3
+  ],
+  [
+   25,
+   0,
+   1,
+   6
+  ],
+  [
+   25,
+   9,
+   1,
+   3
+  ],
+  [
+   0,
+   9,
+   26,
+   3
+  ],
+  [
+   9,
+   7,
+   3,
+   2
+  ],
+  [
+   15,
+   5,
+   3,
+   1
+  ],
+  [
+   19,
+   7,
+   3,
+   2
+  ]
+ ],
+ "seams": [],
+ "links": [
+  {
+   "side": "left",
+   "at": 6,
+   "len": 3,
+   "to": "sharpener_shaft"
+  },
+  {
+   "side": "right",
+   "at": 6,
+   "len": 3,
+   "to": "sharpener_2"
+  }
+ ],
+ "lecterns": [
+  {
+   "x": 4,
+   "y": 9
+  }
+ ],
+ "enemies": [
+  {
+   "type": "sharp_pencil",
+   "x": 21,
+   "y": 7
+  },
+  {
+   "type": "sharp_pencil",
+   "x": 13,
+   "y": 9
+  },
+  {
+   "type": "flying_shaving",
+   "x": 15,
+   "y": 3
+  }
+ ],
+ "world_pos": [
+  1106,
+  -376
+ ]
+}

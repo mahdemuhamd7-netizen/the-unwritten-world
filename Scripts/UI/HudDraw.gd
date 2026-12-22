@@ -2,6 +2,8 @@ class_name HudDraw
 extends Control
 ## Draws the HUD gauges. Kept in the top-left corner and the top edge.
 
+const CARD_TIME := 3.2   ## seconds the name of a boss stays on screen
+
 var hud: HUD
 
 
@@ -13,8 +15,8 @@ func _ready() -> void:
 ## The status block (top-left, inside the safe area), after Docs/ArtDirection/ui_reference.png:
 ## the hero's portrait in a gold diamond with the ink left in a small badge, a red health gauge,
 ## an ink gauge in the colour of the chosen relation, the reading meter, and three diamonds for the
-## three relations (dim while still locked, glowing when chosen). The boss gauge runs along the top
-## centre and the pause button is a gold diamond in the top-right corner.
+## three relations (dim while still locked, glowing when chosen). A boss shows
+## his name for a moment and no gauge; the pause button is a gold diamond in the top-right corner.
 func _draw() -> void:
 	var o := Vector2(hud.safe.x, hud.safe.y)
 	var t := Time.get_ticks_msec() / 1000.0
@@ -49,9 +51,16 @@ func _draw() -> void:
 	var ml := hl * 0.6
 	draw_line(Vector2(mx, o.y + 118), Vector2(mx + ml, o.y + 118), Color(0.02, 0.02, 0.08, 0.8), 6.0)
 	draw_line(Vector2(mx, o.y + 118), Vector2(mx + ml * hud.read_ratio, o.y + 118), UIStyle.GOLD if hud.reading else UIStyle.GOLD_DIM, 4.0)
-	# the three relations
-	for k in range(3):
-		var dc := Vector2(gx + 44 + k * 84, o.y + 168)
+	# the reading wheel: the relations this room allows (four at most), or the basic one greyed
+	var shown: Array[int] = []
+	for k in SeamManager.allowed_kinds:
+		if shown.size() < 4:
+			shown.append(k)
+	if shown.is_empty():
+		shown.append(SurfaceResolver.Kind.CONTINUITY)
+	for i in range(shown.size()):
+		var k: int = shown[i]
+		var dc := Vector2(gx + 44 + i * 84, o.y + 168)
 		var open := SeamManager.allowed_kinds.has(k)
 		var chosen := open and SeamManager.current_kind == k
 		var kc: Color = WorldPhysics.KIND_COLORS[k]
@@ -73,18 +82,26 @@ func _draw() -> void:
 	UIStyle.diamond(self, pp, 42.0, Color(0.05, 0.04, 0.13, 0.85), UIStyle.GOLD, 3.0)
 	draw_rect(Rect2(pp + Vector2(-11, -13), Vector2(7, 26)), UIStyle.PALE)
 	draw_rect(Rect2(pp + Vector2(4, -13), Vector2(7, 26)), UIStyle.PALE)
-	# boss gauge along the top centre
-	if hud.boss_ratio >= 0.0:
-		var bw := size.x * 0.42
-		var bp := Vector2((size.x - bw) * 0.5, o.y + 74)
-		UIStyle.gauge(self, bp, bw, 24.0, hud.boss_ratio, Color(0.62, 0.1, 0.18), 1)
-		for f in [0.6, 0.25]:   # phase marks
-			UIStyle.bead(self, bp + Vector2(bw * f, -4), 7.0)
-		UIStyle.diamond(self, bp + Vector2(-18, 12), 22.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
-		draw_circle(bp + Vector2(-18, 12), 6.0, Color(0.9, 0.3, 0.3))
-		draw_string(get_theme_default_font(), Vector2(bp.x, bp.y - 16), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 32, UIStyle.GOLD)
+	if hud.boss_name_left > 0.0:
+		_boss_card()
 	if hud.reading:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.07))
+
+
+## The boss's name when he is met: it fades in between two drawn gold strokes and is gone again.
+func _boss_card() -> void:
+	var t := CARD_TIME - hud.boss_name_left
+	var a := minf(clampf(t / 0.5, 0.0, 1.0), clampf(hud.boss_name_left / 0.8, 0.0, 1.0))
+	var open := 1.0 - pow(1.0 - clampf(t / 0.9, 0.0, 1.0), 3.0)
+	var c := Vector2(size.x * 0.5, size.y * 0.3)
+	var gold := Color(UIStyle.GOLD, a)
+	var font := get_theme_default_font()
+	for o in [Vector2(3, 3), Vector2.ZERO]:   # a dark shadow keeps it readable on any background
+		draw_string(font, Vector2(0, c.y) + o, hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, size.x, 76, Color(0.03, 0.02, 0.07, a * 0.85) if o != Vector2.ZERO else Color(UIStyle.PALE, a))
+	var y := c.y + 44.0
+	for s in [-1.0, 1.0]:
+		draw_line(Vector2(c.x + s * 26.0, y), Vector2(c.x + s * (26.0 + 300.0 * open), y), gold, 3.0, true)
+	UIStyle.diamond(self, Vector2(c.x, y), 12.0, Color(gold, a * 0.6), gold, 2.5)
 
 
 ## The outline of the hero's head: a round drop with a hooked tip leaning forward.
@@ -162,6 +179,22 @@ func _kind_glyph(kind: int, c: Vector2, col: Color) -> void:
 		2:
 			draw_arc(c, 11.0, -PI * 0.2, PI * 1.5, 16, col, 3.5, true)
 			draw_colored_polygon(PackedVector2Array([c + Vector2(9, -12), c + Vector2(15, -2), c + Vector2(4, -3)]), col)
+		3:   # rebound: a path that strikes a wall and comes back
+			draw_polyline(PackedVector2Array([c + Vector2(-13, -10), c + Vector2(8, 0), c + Vector2(-13, 10)]), col, 3.5, true)
+			draw_line(c + Vector2(12, -13), c + Vector2(12, 13), col, 3.0, true)
+		4:   # dash: two chevrons running forward
+			for dx in [-8.0, 4.0]:
+				draw_polyline(PackedVector2Array([c + Vector2(dx - 4, -10), c + Vector2(dx + 6, 0), c + Vector2(dx - 4, 10)]), col, 3.5, true)
+		5:   # spring: a coil and an arrow up
+			draw_polyline(PackedVector2Array([c + Vector2(-9, 12), c + Vector2(9, 8), c + Vector2(-9, 4), c + Vector2(9, 0)]), col, 3.0, true)
+			draw_line(c + Vector2(0, -2), c + Vector2(0, -14), col, 3.0, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -17), c + Vector2(6, -9), c + Vector2(-6, -9)]), col)
+		6:   # feather: a vane on a shaft
+			draw_line(c + Vector2(-10, 12), c + Vector2(10, -12), col, 2.5, true)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(10, -12), c + Vector2(2, -8), c + Vector2(-6, 6), c + Vector2(4, 2)]), col)
+		7:   # pause: two bars held in the air
+			draw_rect(Rect2(c + Vector2(-9, -11), Vector2(6, 22)), col)
+			draw_rect(Rect2(c + Vector2(3, -11), Vector2(6, 22)), col)
 
 
 ## A drop shape: full (2), half (1) or empty (0), with a rim and a small shine.

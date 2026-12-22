@@ -104,7 +104,7 @@
    "y": 5
   }
  ],
- "order": 30,
+ "order": 33,
  "links": [
   {
    "side": "left",
@@ -116,12 +116,11 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "composing_room",
-   "sealed": false
+   "to": "composing_room"
   }
  ],
  "world_pos": [
-  450,
+  443,
   -2
  ]
 }

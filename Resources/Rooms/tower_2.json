@@ -1,6 +1,6 @@
 {
  "id": "tower_2",
- "order": 81,
+ "order": 117,
  "title": "البرج المقلوب 2",
  "region": "tower",
  "size": [
@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "tower_3",
-   "sealed": false
+   "to": "tower_3"
   }
  ],
  "anchors": [
@@ -132,7 +131,7 @@
   }
  ],
  "world_pos": [
-  1179,
+  1145,
   -76
  ]
 }

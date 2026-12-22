@@ -85,7 +85,7 @@
    "y": 9
   }
  ],
- "order": 23,
+ "order": 26,
  "links": [
   {
    "side": "left",
@@ -97,12 +97,11 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "type_foundry",
-   "sealed": false
+   "to": "type_foundry"
   }
  ],
  "world_pos": [
-  390,
+  383,
   0
  ]
 }

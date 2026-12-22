@@ -1,6 +1,6 @@
 {
  "id": "calligraphy_3",
- "order": 155,
+ "order": 247,
  "title": "حديقة الخط 3",
  "region": "calligraphy",
  "size": [
@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "calligraphy_4",
-   "sealed": false
+   "to": "calligraphy_4"
   }
  ],
  "enemies": [
@@ -120,7 +119,7 @@
   }
  ],
  "world_pos": [
-  2032,
+  1971,
   -154
  ]
 }

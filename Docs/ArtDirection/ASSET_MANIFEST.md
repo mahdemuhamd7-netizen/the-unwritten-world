@@ -30,3 +30,9 @@ From now on (owner, Dec 21): no existing asset is changed without before/after i
 | Tool icons | Assets/Art/Items/tool_stub.png, tool_ember.png, tool_spool.png | tools/make_items_v3.py | code shapes in ToolArt (kept as fallback) |
 | Cartographer (6 frames + portrait) | Assets/Art/NPC/cartographer_*.png | tools/make_npcs.py | code drawing in Vendor (kept as fallback) |
 | Panel vellum, buttons, shop map, title | Assets/Art/UI/panel_vellum.png, btn_*.png, shop_map.png, title_bg.png | tools/make_ui_v2.py | line boxes (fallback), flat brown ledge |
+
+## Props (Dec 21)
+- `Assets/Art/Props/{books,candles,stump,scrolls,bust,desk}.png` — painted by `tools/make_props.py` (240 px, 160-unit frame, base at bottom centre). Placed by `Scripts/World/Props.gd` on open floors, clear of seams, spawn, pickups, doors, goal and spikes. Status: integrated, NOT VERIFIED on device.
+
+## Baked rock shading (Dec 21)
+- `Assets/Shade/<md5>.png` — each room's depth shading, made by `Tests/BakeShade.tscn` (rerun after `tools/make_rooms.py`); CI checks every picture equals the live calculation byte for byte.

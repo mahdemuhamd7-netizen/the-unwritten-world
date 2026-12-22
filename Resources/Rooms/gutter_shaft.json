@@ -1,6 +1,6 @@
 {
  "id": "gutter_shaft",
- "order": 97,
+ "order": 149,
  "title": "gutter_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "gutter_1",
-   "sealed": false
+   "to": "gutter_1"
   }
  ],
  "world_pos": [
-  1409,
+  1366,
   -259
  ]
 }

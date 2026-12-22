@@ -1,6 +1,6 @@
 {
  "id": "footnote_shaft",
- "order": 45,
+ "order": 51,
  "title": "footnote_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "footnote_1",
-   "sealed": false
+   "to": "footnote_1"
   }
  ],
  "world_pos": [
-  604,
+  588,
   -239
  ]
 }

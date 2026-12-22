@@ -22,8 +22,13 @@ var state := S.PATROL
 var dir := -1
 var health := HealthComponent.new()
 var timer := 0.0
+var _tell := 0.0              ## 0 to 1 through the crouch (Dec 21: strong, readable warnings)
+var _glint := 0.0
+var _rang := false
+var _mark := Vector2.INF      ## where the hop will land (global)
 var _t := 0.0
 var _flash := 0.0
+var _push := 0.0   ## what is left of the last blow's shove
 var _squash := Vector2.ONE
 var _glyph := 0
 var _cool := 0.0
@@ -50,10 +55,12 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if state == S.DEAD:
 		return
+	_push = CombatSystem.knock(self, _push, HALF, delta)
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
 	_cool = maxf(_cool - delta, 0.0)
 	_squash = _squash.lerp(Vector2.ONE, minf(1.0, delta * 9.0))
+	_glint = maxf(_glint - delta, 0.0)
 	timer -= delta
 	var player := get_tree().get_first_node_in_group("player") as PlayerController
 	match state:
@@ -67,10 +74,19 @@ func _physics_process(delta: float) -> void:
 					dir = 1 if d.x > 0.0 else -1
 					state = S.CROUCH
 					timer = 0.5
+					_rang = false
+					AudioManager.play("tell_hop", 1.1, -5.0)
+					var air := 2.0 * -HOP.y / WorldPhysics.GRAVITY_FALL
+					_mark = global_position + Vector2(dir * HOP.x * air, 0.0)
 		S.CROUCH:   # sinks and shivers before the hop
 			velocity.x = 0.0
 			var k := 1.0 - maxf(timer, 0.0) / 0.5
 			_squash = Vector2(1.0 + 0.22 * k + sin(_t * 70.0) * 0.03, 1.0 - 0.3 * k)
+			_tell = k
+			if not _rang and timer <= 0.16:
+				_rang = true
+				_glint = 0.3
+				AudioManager.play("tell_now", 1.05, -6.0)
 			if timer <= 0.0:
 				state = S.HOP
 				velocity = Vector2(dir * HOP.x, HOP.y)
@@ -128,7 +144,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	health.damage(damage * (2.0 if state == S.STUNNED else 1.0))
 	_flash = 0.14
 	_squash = Vector2(1.2, 0.85)
-	velocity.x += signf(global_position.x - from_pos.x) * 120.0   # heavy: barely moves
+	_push = signf(global_position.x - from_pos.x + 0.01) * 270.0   # heavy: barely moves
 	InkFX.splash(get_parent(), position, from_pos, 6, Color(0.55, 0.55, 0.6), 380.0)
 	InkFX.hit_stop(get_tree())
 	AudioManager.play("clang", 1.2, -2.0)
@@ -195,3 +211,7 @@ func _draw() -> void:
 	draw_circle(Vector2(18 * f, -18), eye + 4.0, Color(EMBER, 0.3))
 	draw_circle(Vector2(18 * f, -18), eye, EMBER)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if state == S.CROUCH and _mark != Vector2.INF:
+		AttackTell.landing(self, to_local(_mark) + Vector2(0, HALF.y), _tell, EMBER, _t)
+	if _glint > 0.0:
+		AttackTell.glint(self, Vector2(18 * f, -18), 1.0 - _glint / 0.3, EMBER)

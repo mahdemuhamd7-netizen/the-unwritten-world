@@ -1,6 +1,6 @@
 {
  "id": "seal_3",
- "order": 72,
+ "order": 88,
  "title": "خزائن الأختام 3",
  "region": "seal",
  "size": [
@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "seal_4",
-   "sealed": false
+   "to": "seal_4"
   }
  ],
  "spikes": [
@@ -151,7 +150,7 @@
   }
  ],
  "world_pos": [
-  940,
+  915,
   -12
  ]
 }

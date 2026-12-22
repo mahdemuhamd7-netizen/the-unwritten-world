@@ -148,8 +148,7 @@
    "side": "right",
    "at": 7,
    "len": 3,
-   "to": "puzzle_1",
-   "sealed": true
+   "to": "puzzle_1"
   },
   {
    "side": "top",

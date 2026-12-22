@@ -1,6 +1,6 @@
 {
  "id": "tower_shaft",
- "order": 78,
+ "order": 111,
  "title": "tower_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "tower_1",
-   "sealed": false
+   "to": "tower_1"
   }
  ],
  "world_pos": [
-  1141,
+  1107,
   -71
  ]
 }

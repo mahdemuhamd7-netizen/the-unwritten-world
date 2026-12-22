@@ -1,6 +1,6 @@
 {
  "id": "seal_4",
- "order": 73,
+ "order": 91,
  "title": "خزائن الأختام 4",
  "region": "seal",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "seal_5",
-   "sealed": false
+   "to": "seal_5"
   }
  ],
  "enemies": [
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  974,
+  949,
   -6
  ]
 }

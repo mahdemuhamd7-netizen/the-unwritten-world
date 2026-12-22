@@ -1,6 +1,6 @@
 {
  "id": "calligraphy_4",
- "order": 158,
+ "order": 253,
  "title": "حديقة الخط 4",
  "region": "calligraphy",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "calligraphy_5",
-   "sealed": false
+   "to": "calligraphy_5"
   }
  ],
  "enemies": [
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  2062,
+  2001,
   -153
  ]
 }

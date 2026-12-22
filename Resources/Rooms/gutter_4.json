@@ -1,6 +1,6 @@
 {
  "id": "gutter_4",
- "order": 111,
+ "order": 163,
  "title": "مجرى الحبر المسكوب 4",
  "region": "gutter",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "gutter_5",
-   "sealed": false
+   "to": "gutter_5"
   }
  ],
  "enemies": [
@@ -160,7 +159,7 @@
    "y": 29
   },
   {
-   "type": "rain_drop",
+   "type": "spill_leech",
    "x": 44,
    "y": 29
   },
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_gutter_4",
-   "type": "heart_shard",
+   "id": "seal_dash",
+   "type": "seal_dash",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1509,
-  -260
+  1462,
+  -265
  ]
 }

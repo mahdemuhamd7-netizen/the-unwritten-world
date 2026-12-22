@@ -1,6 +1,6 @@
 {
  "id": "gutter_5",
- "order": 115,
+ "order": 167,
  "title": "مجرى الحبر المسكوب 5",
  "region": "gutter",
  "size": [
@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "gutter_6",
-   "sealed": false
+   "to": "gutter_6"
   }
  ],
  "spikes": [
@@ -132,7 +131,7 @@
    "y": 11
   },
   {
-   "type": "rain_drop",
+   "type": "spill_leech",
    "x": 30,
    "y": 11
   },
@@ -151,7 +150,7 @@
   }
  ],
  "world_pos": [
-  1569,
-  -266
+  1522,
+  -271
  ]
 }

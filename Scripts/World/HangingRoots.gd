@@ -10,6 +10,7 @@ const DAMP := 4.5
 
 var roots: Array[Dictionary] = []   ## {top, len, w, curl, side, bead, phase, off, vel}
 var _t := 0.0
+var _skip := false
 var _player: Node2D
 
 
@@ -38,6 +39,7 @@ func _process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Node2D
 	var pp := to_local(_player.global_position) if _player != null else Vector2(-1e9, -1e9)
+	var stirred := false
 	for r in roots:
 		var top: Vector2 = r["top"]
 		var length := float(r["len"])
@@ -50,10 +52,19 @@ func _process(delta: float) -> void:
 		var v := float(r["vel"]) + ((target - o) * STIFF - float(r["vel"]) * DAMP) * delta
 		r["vel"] = v
 		r["off"] = clampf(o + v * delta, -60.0, 60.0)
-	queue_redraw()
+		stirred = stirred or absf(v) > 4.0
+	_skip = not _skip
+	if stirred or not _skip:   # the slow sway of the air needs only every second frame
+		queue_redraw()
+
+
+var _batch: MeshBatch   ## all roots in one mesh, refilled each frame (was 600 to 1100 draw calls)
 
 
 func _draw() -> void:
+	if _batch == null:
+		_batch = MeshBatch.new(self)
+	_batch.begin()
 	for r in roots:
 		var top: Vector2 = r["top"]
 		var length := float(r["len"])
@@ -70,12 +81,11 @@ func _draw() -> void:
 			left.append(c + Vector2(-half, 0))
 			right.append(c + Vector2(half, 0))
 			tip = c
-		right.reverse()
-		left.append_array(right)
-		draw_colored_polygon(left, INK)
+		_batch.strip(left, right, INK)
 		if bool(r["side"]):   # a short side root
 			var base := Vector2(top.x + bend * 0.16, top.y + length * 0.4)
 			var s := signf(float(r["curl"]) + 0.1)
-			draw_polyline(PackedVector2Array([base, base + Vector2(s * 9.0 + bend * 0.1, 8.0), base + Vector2(s * 12.0 + bend * 0.2, 18.0)]), INK, 2.0, true)
+			_batch.polyline(PackedVector2Array([base, base + Vector2(s * 9.0 + bend * 0.1, 8.0), base + Vector2(s * 12.0 + bend * 0.2, 18.0)]), INK, 2.0, true)
 		if bool(r["bead"]):   # a bead of ink about to fall
-			draw_circle(tip + Vector2(0, 6.0), 3.0, Color(INK, 0.9))
+			_batch.disc(tip + Vector2(0, 6.0), 3.0, Color(INK, 0.9), 16)
+	_batch.flush(true)

@@ -1,0 +1,110 @@
+{
+ "id": "scissors_7",
+ "order": 83,
+ "title": "وادي المقص 7",
+ "region": "scissors",
+ "size": [
+  20,
+  12
+ ],
+ "spawn": [
+  17,
+  10
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   20,
+   1
+  ],
+  [
+   19,
+   0,
+   1,
+   7
+  ],
+  [
+   19,
+   10,
+   1,
+   2
+  ],
+  [
+   0,
+   0,
+   1,
+   7
+  ],
+  [
+   0,
+   10,
+   1,
+   2
+  ],
+  [
+   0,
+   10,
+   20,
+   2
+  ]
+ ],
+ "seams": [
+  {
+   "id": "W1",
+   "face": "right",
+   "x": 0,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "W2",
+   "face": "left",
+   "x": 19,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "F1",
+   "face": "top",
+   "x": 4,
+   "y": 10,
+   "len": 3
+  },
+  {
+   "id": "F2",
+   "face": "top",
+   "x": 13,
+   "y": 10,
+   "len": 3
+  }
+ ],
+ "links": [
+  {
+   "side": "right",
+   "at": 7,
+   "len": 3,
+   "to": "scissors_6"
+  },
+  {
+   "side": "left",
+   "at": 7,
+   "len": 3,
+   "to": "scissors_8"
+  }
+ ],
+ "enemies": [],
+ "boss": {
+  "type": "scissors",
+  "x": 5,
+  "y": 10
+ },
+ "world_pos": [
+  869,
+  -494
+ ]
+}

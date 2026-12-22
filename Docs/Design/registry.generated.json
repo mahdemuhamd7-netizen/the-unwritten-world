@@ -4,27 +4,163 @@
   "cross_ref",
   "curtain_bat",
   "dagger_bat",
+  "drafting_pen",
+  "eraser_dust",
+  "flying_shaving",
+  "flying_stamp",
+  "glow_firefly",
   "gutter_gull",
   "ink_eel",
   "kite_scribe",
   "knot_serpent",
+  "paper_clipping",
+  "paper_crane",
   "pendulum_bob",
+  "pin_bomb",
   "prism_mote",
+  "ribbon_coil",
   "seed_moth",
   "sketch_bird",
+  "sticky_note",
   "tear_fly",
-  "vane_bird"
+  "thorn_star",
+  "vane_bird",
+  "whiteout_flake"
  ],
  "boss_rooms": [
   {
+   "region": "ash",
+   "room": "ash_7"
+  },
+  {
+   "region": "bindery",
+   "room": "bindery_7"
+  },
+  {
    "region": "city",
    "room": "boss_calligrapher"
+  },
+  {
+   "region": "calligraphy",
+   "room": "calligraphy_7"
+  },
+  {
+   "region": "clock",
+   "room": "clock_7"
+  },
+  {
+   "region": "concordance",
+   "room": "concordance_7"
+  },
+  {
+   "region": "desk",
+   "room": "desk_7"
+  },
+  {
+   "region": "draft",
+   "room": "draft_7"
+  },
+  {
+   "region": "edge",
+   "room": "edge_7"
+  },
+  {
+   "region": "folded",
+   "room": "folded_7"
+  },
+  {
+   "region": "footnote",
+   "room": "footnote_7"
+  },
+  {
+   "region": "garden",
+   "room": "garden_7"
+  },
+  {
+   "region": "glacier",
+   "room": "glacier_7"
+  },
+  {
+   "region": "glass",
+   "room": "glass_7"
+  },
+  {
+   "region": "gutter",
+   "room": "gutter_7"
+  },
+  {
+   "region": "highlighter",
+   "room": "highlighter_7"
+  },
+  {
+   "region": "observatory",
+   "room": "observatory_7"
+  },
+  {
+   "region": "archive",
+   "room": "page_storm"
+  },
+  {
+   "region": "pinboard",
+   "room": "pinboard_7"
+  },
+  {
+   "region": "postal",
+   "room": "postal_7"
+  },
+  {
+   "region": "press",
+   "room": "printing_line"
+  },
+  {
+   "region": "quarry",
+   "room": "quarry_7"
+  },
+  {
+   "region": "scissors",
+   "room": "scissors_7"
+  },
+  {
+   "region": "sea",
+   "room": "sea_7"
+  },
+  {
+   "region": "seal",
+   "room": "seal_7"
+  },
+  {
+   "region": "sharpener",
+   "room": "sharpener_7"
+  },
+  {
+   "region": "stapler",
+   "room": "stapler_7"
+  },
+  {
+   "region": "steppe",
+   "room": "steppe_7"
+  },
+  {
+   "region": "theatre",
+   "room": "theatre_7"
+  },
+  {
+   "region": "tower",
+   "room": "tower_7"
+  },
+  {
+   "region": "typewriter",
+   "room": "typewriter_7"
+  },
+  {
+   "region": "wind",
+   "room": "wind_7"
   }
  ],
  "bosses": {
   "blind_calligrapher": "Scripts/Bosses/BossController.gd"
  },
- "commit": "eea895a",
+ "commit": "143da4d",
  "creatures": {
   "ash_heap": {
    "arch": "walker",
@@ -48,6 +184,66 @@
    "shape": "star",
    "shape_tags": [
     "star"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "biting_cap": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "insect",
+   "shape_tags": [
+    "insect_legs"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "biting_envelope": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "biting_key": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "blackout_marker": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
    ],
    "source": "Scripts/Enemies/Creature.gd",
    "verbs": [
@@ -159,6 +355,49 @@
     "charge"
    ]
   },
+  "compass_walker": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "correction_tape": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "wheel",
+   "shape_tags": [
+    "wheel"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "corrector_bottle": {
+   "arch": "shooter",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "wax",
+   "shape_tags": [
+    "wax_drip"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
   "cross_ref": {
    "arch": "flyer",
    "hp": 2,
@@ -248,6 +487,21 @@
     "walk_patrol"
    ]
   },
+  "drafting_pen": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
   "dust_reader": {
    "arch": "shooter",
    "hp": 3,
@@ -263,6 +517,20 @@
     "shoot"
    ]
   },
+  "eraser_crawler": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "blob",
+   "shape_tags": [
+    "blob"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
   "eraser_crumb": {
    "arch": "hopper",
    "hp": 3,
@@ -276,6 +544,81 @@
    "verbs": [
     "walk_patrol",
     "hop"
+   ]
+  },
+  "eraser_dust": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "file_clip": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "flying_shaving": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "flying_stamp": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "folded_fox": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "shard",
+   "shape_tags": [
+    "shard"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
    ]
   },
   "footnote_mite": {
@@ -306,6 +649,21 @@
    "verbs": [
     "walk_patrol",
     "hop"
+   ]
+  },
+  "glow_firefly": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
    ]
   },
   "gust_page": {
@@ -458,6 +816,66 @@
     "charge"
    ]
   },
+  "paper_clipping": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "paper_crane": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "kite",
+   "shape_tags": [
+    "kite"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "paper_frog": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
+  "pencil_digger": {
+   "arch": "charger",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
   "pendulum_bob": {
    "arch": "flyer",
    "hp": 3,
@@ -471,6 +889,35 @@
    "verbs": [
     "hover",
     "swoop"
+   ]
+  },
+  "pin_bomb": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "pin_soldier": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
    ]
   },
   "prism_mote": {
@@ -562,6 +1009,50 @@
     "charge"
    ]
   },
+  "ribbon_coil": {
+   "arch": "flyer",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "serpent",
+   "shape_tags": [
+    "serpent"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
+  "rolling_parcel": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
+  "ruler_soldier": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
   "scribble": {
    "arch": "charger",
    "hp": 3,
@@ -607,6 +1098,21 @@
     "swoop"
    ]
   },
+  "set_square": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "shard",
+   "shape_tags": [
+    "shard"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
+   ]
+  },
   "shadow_double": {
    "arch": "charger",
    "hp": 3,
@@ -620,6 +1126,21 @@
    "verbs": [
     "walk_patrol",
     "charge"
+   ]
+  },
+  "sharp_pencil": {
+   "arch": "hopper",
+   "hp": 3,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "needle",
+   "shape_tags": [
+    "needle"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "hop"
    ]
   },
   "sketch_bird": {
@@ -666,6 +1187,21 @@
     "walk_patrol"
    ]
   },
+  "spinning_sharpener": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "wheel",
+   "shape_tags": [
+    "wheel"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
   "spool_roller": {
    "arch": "walker",
    "hp": 4,
@@ -678,6 +1214,51 @@
    "source": "Scripts/Enemies/Creature.gd",
    "verbs": [
     "walk_patrol"
+   ]
+  },
+  "staple_cannon": {
+   "arch": "shooter",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
+   ]
+  },
+  "stapler_soldier": {
+   "arch": "charger",
+   "hp": 5,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
+  "sticky_note": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "page",
+   "shape_tags": [
+    "page_sheet"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
    ]
   },
   "stitch_spider": {
@@ -710,6 +1291,20 @@
     "charge"
    ]
   },
+  "tape_roll": {
+   "arch": "walker",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "wheel",
+   "shape_tags": [
+    "wheel"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol"
+   ]
+  },
   "tear_fly": {
    "arch": "flyer",
    "hp": 2,
@@ -723,6 +1318,21 @@
    "verbs": [
     "hover",
     "swoop"
+   ]
+  },
+  "telescope_guard": {
+   "arch": "shooter",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "orb",
+   "shape_tags": [
+    "orb_eye"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "shoot"
    ]
   },
   "thorn_crawler": {
@@ -739,6 +1349,21 @@
     "walk_patrol"
    ]
   },
+  "thorn_star": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "star",
+   "shape_tags": [
+    "star"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
   "tick_beetle": {
    "arch": "hopper",
    "hp": 3,
@@ -752,6 +1377,21 @@
    "verbs": [
     "walk_patrol",
     "hop"
+   ]
+  },
+  "type_hammer": {
+   "arch": "charger",
+   "hp": 5,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "block",
+   "shape_tags": [
+    "block"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
    ]
   },
   "vane_bird": {
@@ -784,6 +1424,21 @@
     "shoot"
    ]
   },
+  "walking_scissors": {
+   "arch": "charger",
+   "hp": 4,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "shard",
+   "shape_tags": [
+    "shard"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "walk_patrol",
+    "charge"
+   ]
+  },
   "wax_drip": {
    "arch": "hopper",
    "hp": 3,
@@ -813,6 +1468,21 @@
     "walk_patrol"
    ]
   },
+  "whiteout_flake": {
+   "arch": "flyer",
+   "hp": 2,
+   "region_name": "The First Draft",
+   "region_order": 20,
+   "shape": "star",
+   "shape_tags": [
+    "star"
+   ],
+   "source": "Scripts/Enemies/Creature.gd",
+   "verbs": [
+    "hover",
+    "swoop"
+   ]
+  },
   "wisp": {
    "arch": "handmade",
    "hp": null,
@@ -835,25 +1505,30 @@
   "cartographer_thanks"
  ],
  "items": {
-  "heart_shard": "شظية قلب الرَّق",
-  "ink_vessel": "قارورة الحبر",
+  "heart_shard": "دمعة الكاتب",
+  "ink_vessel": "ريشة نائب",
   "line": "سطرٌ أصلي",
   "quill": "ريشة الهامش",
+  "seal_dash": "ختم الاندفاع",
+  "seal_feather": "ختم الريشة",
   "seal_inversion": "ختم الانعكاس",
+  "seal_pause": "ختم الوقفة",
+  "seal_rebound": "ختم الارتداد",
   "seal_recurrence": "ختم الدوران",
-  "tool_bomb": "قنبلة الحبر",
-  "tool_nib": "سن القلم",
-  "tool_snare": "شَرَك الخيط"
+  "seal_spring": "ختم الوثبة",
+  "tool_bomb": "جمرة العرش",
+  "tool_nib": "عقب القلم الأخير",
+  "tool_snare": "خيط المسّاح"
  },
  "note": "Generated by build_registry.py from code and room data. Do not edit by hand.",
  "regions": {
   "archive": {
-   "coins": 2,
+   "coins": 3,
    "enemies": {
     "moth": 3,
-    "wisp": 5
+    "wisp": 2
    },
-   "lecterns": 3,
+   "lecterns": 2,
    "pickups": 7,
    "rooms": [
     "archive_gate",
@@ -862,19 +1537,20 @@
     "index_hall",
     "ink_pools",
     "inverted_reading",
-    "page_storm"
+    "page_storm",
+    "under_page_storm"
    ],
    "vendors": 0
   },
   "ash": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "ash_heap": 6,
-    "char_page": 6,
-    "cinder_note": 8
+    "char_page": 7,
+    "cinder_note": 9
    },
-   "lecterns": 3,
-   "pickups": 3,
+   "lecterns": 2,
+   "pickups": 4,
    "rooms": [
     "ash_1",
     "ash_2",
@@ -882,19 +1558,21 @@
     "ash_4",
     "ash_5",
     "ash_6",
-    "ash_7"
+    "ash_7",
+    "ash_8",
+    "under_ash_7"
    ],
    "vendors": 0
   },
   "bindery": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "needle_darter": 6,
-    "spool_roller": 5,
-    "stitch_spider": 9
+    "spool_roller": 6,
+    "stitch_spider": 10
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "bindery_1",
     "bindery_2",
@@ -903,19 +1581,21 @@
     "bindery_5",
     "bindery_6",
     "bindery_7",
-    "bindery_shaft"
+    "bindery_8",
+    "bindery_shaft",
+    "under_bindery_7"
    ],
    "vendors": 0
   },
   "calligraphy": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
-    "dot_spitter": 7,
-    "knot_serpent": 9,
-    "reed_stalker": 5
+    "dot_spitter": 5,
+    "knot_serpent": 10,
+    "reed_stalker": 8
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "calligraphy_1",
     "calligraphy_2",
@@ -924,7 +1604,9 @@
     "calligraphy_5",
     "calligraphy_6",
     "calligraphy_7",
-    "calligraphy_shaft"
+    "calligraphy_8",
+    "calligraphy_shaft",
+    "under_calligraphy_7"
    ],
    "vendors": 0
   },
@@ -951,14 +1633,15 @@
    "vendors": 1
   },
   "clock": {
-   "coins": 0,
+   "coins": 3,
    "enemies": {
-    "date_wheel": 2,
-    "pendulum_bob": 8,
+    "comma_guard": 1,
+    "date_wheel": 3,
+    "pendulum_bob": 9,
     "tick_beetle": 9
    },
-   "lecterns": 3,
-   "pickups": 4,
+   "lecterns": 2,
+   "pickups": 5,
    "rooms": [
     "clock_1",
     "clock_2",
@@ -966,19 +1649,23 @@
     "clock_4",
     "clock_5",
     "clock_6",
-    "clock_7"
+    "clock_7",
+    "clock_8",
+    "clock_tower_climb",
+    "under_clock_7"
    ],
    "vendors": 0
   },
   "concordance": {
-   "coins": 1,
+   "coins": 4,
    "enemies": {
-    "cross_ref": 9,
-    "dust_reader": 9,
-    "index_hound": 3
+    "cross_ref": 10,
+    "dust_reader": 7,
+    "glass_hopper": 1,
+    "index_hound": 6
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "concordance_1",
     "concordance_2",
@@ -986,18 +1673,21 @@
     "concordance_4",
     "concordance_5",
     "concordance_6",
-    "concordance_7"
+    "concordance_7",
+    "concordance_8",
+    "concordance_glass_climb",
+    "under_concordance_7"
    ],
    "vendors": 0
   },
   "desk": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "blot_spitter": 9,
-    "stray_stroke": 6,
-    "wax_drip": 3
+    "stray_stroke": 7,
+    "wax_drip": 4
    },
-   "lecterns": 3,
+   "lecterns": 2,
    "pickups": 3,
    "rooms": [
     "desk_1",
@@ -1007,19 +1697,21 @@
     "desk_5",
     "desk_6",
     "desk_7",
-    "desk_shaft"
+    "desk_8",
+    "desk_shaft",
+    "under_desk_7"
    ],
    "vendors": 0
   },
   "draft": {
-   "coins": 1,
+   "coins": 2,
    "enemies": {
-    "eraser_crumb": 6,
-    "scribble": 6,
-    "sketch_bird": 8
+    "eraser_crumb": 5,
+    "scribble": 7,
+    "sketch_bird": 9
    },
-   "lecterns": 3,
-   "pickups": 4,
+   "lecterns": 2,
+   "pickups": 5,
    "rooms": [
     "draft_1",
     "draft_2",
@@ -1027,19 +1719,20 @@
     "draft_4",
     "draft_5",
     "draft_6",
-    "draft_7"
+    "draft_7",
+    "draft_8"
    ],
    "vendors": 0
   },
   "edge": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "blank_one": 6,
-    "tear_fly": 9,
-    "void_mouth": 6
+    "tear_fly": 10,
+    "void_mouth": 7
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "edge_1",
     "edge_2",
@@ -1048,18 +1741,43 @@
     "edge_5",
     "edge_6",
     "edge_7",
-    "edge_shaft"
+    "edge_8",
+    "edge_shaft",
+    "under_edge_7"
+   ],
+   "vendors": 0
+  },
+  "folded": {
+   "coins": 3,
+   "enemies": {
+    "folded_fox": 7,
+    "paper_crane": 8,
+    "paper_frog": 5
+   },
+   "lecterns": 2,
+   "pickups": 3,
+   "rooms": [
+    "folded_1",
+    "folded_2",
+    "folded_3",
+    "folded_4",
+    "folded_5",
+    "folded_6",
+    "folded_7",
+    "folded_8",
+    "folded_shaft",
+    "under_folded_7"
    ],
    "vendors": 0
   },
   "footnote": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "asterisk_spinner": 4,
-    "dagger_bat": 7,
-    "footnote_mite": 7
+    "dagger_bat": 8,
+    "footnote_mite": 8
    },
-   "lecterns": 3,
+   "lecterns": 2,
    "pickups": 3,
    "rooms": [
     "footnote_1",
@@ -1069,19 +1787,22 @@
     "footnote_5",
     "footnote_6",
     "footnote_7",
-    "footnote_shaft"
+    "footnote_8",
+    "footnote_shaft",
+    "under_footnote_7"
    ],
    "vendors": 0
   },
   "garden": {
-   "coins": 1,
+   "coins": 4,
    "enemies": {
     "bloom_spitter": 5,
-    "seed_moth": 9,
-    "thorn_crawler": 7
+    "footnote_mite": 1,
+    "seed_moth": 10,
+    "thorn_crawler": 8
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "garden_1",
     "garden_2",
@@ -1090,19 +1811,45 @@
     "garden_5",
     "garden_6",
     "garden_7",
-    "garden_shaft"
+    "garden_8",
+    "garden_footnote_climb",
+    "garden_shaft",
+    "under_garden_7"
+   ],
+   "vendors": 0
+  },
+  "glacier": {
+   "coins": 3,
+   "enemies": {
+    "correction_tape": 7,
+    "corrector_bottle": 5,
+    "whiteout_flake": 8
+   },
+   "lecterns": 2,
+   "pickups": 3,
+   "rooms": [
+    "glacier_1",
+    "glacier_2",
+    "glacier_3",
+    "glacier_4",
+    "glacier_5",
+    "glacier_6",
+    "glacier_7",
+    "glacier_8",
+    "glacier_shaft",
+    "under_glacier_7"
    ],
    "vendors": 0
   },
   "glass": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "glass_hopper": 6,
-    "prism_mote": 9,
-    "reflection_twin": 6
+    "prism_mote": 10,
+    "reflection_twin": 7
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "glass_1",
     "glass_2",
@@ -1111,18 +1858,20 @@
     "glass_5",
     "glass_6",
     "glass_7",
-    "glass_shaft"
+    "glass_8",
+    "glass_shaft",
+    "under_glass_7"
    ],
    "vendors": 0
   },
   "gutter": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
-    "gutter_gull": 8,
+    "gutter_gull": 9,
     "rain_drop": 3,
-    "spill_leech": 9
+    "spill_leech": 10
    },
-   "lecterns": 3,
+   "lecterns": 2,
    "pickups": 4,
    "rooms": [
     "gutter_1",
@@ -1132,17 +1881,111 @@
     "gutter_5",
     "gutter_6",
     "gutter_7",
-    "gutter_shaft"
+    "gutter_8",
+    "gutter_shaft",
+    "under_gutter_7"
+   ],
+   "vendors": 0
+  },
+  "highlighter": {
+   "coins": 3,
+   "enemies": {
+    "biting_cap": 8,
+    "blackout_marker": 4,
+    "glow_firefly": 8
+   },
+   "lecterns": 2,
+   "pickups": 3,
+   "rooms": [
+    "highlighter_1",
+    "highlighter_2",
+    "highlighter_3",
+    "highlighter_4",
+    "highlighter_5",
+    "highlighter_6",
+    "highlighter_7",
+    "highlighter_8",
+    "highlighter_shaft",
+    "under_highlighter_7"
+   ],
+   "vendors": 0
+  },
+  "observatory": {
+   "coins": 3,
+   "enemies": {
+    "compass_walker": 6,
+    "telescope_guard": 7,
+    "thorn_star": 9
+   },
+   "lecterns": 2,
+   "pickups": 4,
+   "rooms": [
+    "observatory_1",
+    "observatory_2",
+    "observatory_3",
+    "observatory_4",
+    "observatory_5",
+    "observatory_6",
+    "observatory_7",
+    "observatory_8",
+    "observatory_shaft",
+    "under_observatory_7"
+   ],
+   "vendors": 0
+  },
+  "pinboard": {
+   "coins": 1,
+   "enemies": {
+    "file_clip": 9,
+    "pin_soldier": 2,
+    "sticky_note": 9
+   },
+   "lecterns": 2,
+   "pickups": 5,
+   "rooms": [
+    "pinboard_1",
+    "pinboard_2",
+    "pinboard_3",
+    "pinboard_4",
+    "pinboard_5",
+    "pinboard_6",
+    "pinboard_7",
+    "pinboard_8",
+    "pinboard_shaft"
+   ],
+   "vendors": 0
+  },
+  "postal": {
+   "coins": 3,
+   "enemies": {
+    "biting_envelope": 5,
+    "flying_stamp": 10,
+    "rolling_parcel": 8
+   },
+   "lecterns": 2,
+   "pickups": 3,
+   "rooms": [
+    "postal_1",
+    "postal_2",
+    "postal_3",
+    "postal_4",
+    "postal_5",
+    "postal_6",
+    "postal_7",
+    "postal_8",
+    "postal_shaft",
+    "under_postal_7"
    ],
    "vendors": 0
   },
   "press": {
-   "coins": 0,
+   "coins": 2,
    "enemies": {
-    "letter": 11,
-    "wisp": 3
+    "letter": 9,
+    "thorn_crawler": 1,
+    "wisp": 2
    },
-   "lecterns": 3,
+   "lecterns": 2,
    "pickups": 4,
    "rooms": [
     "composing_room",
@@ -1150,21 +1993,68 @@
     "furnace_flue",
     "gear_hall",
     "press_floor",
+    "press_garden_climb",
     "press_gate",
     "printing_line",
-    "type_foundry"
+    "type_foundry",
+    "under_printing_line"
+   ],
+   "vendors": 0
+  },
+  "quarry": {
+   "coins": 2,
+   "enemies": {
+    "eraser_crawler": 5,
+    "eraser_dust": 9,
+    "pencil_digger": 7
+   },
+   "lecterns": 2,
+   "pickups": 4,
+   "rooms": [
+    "quarry_1",
+    "quarry_2",
+    "quarry_3",
+    "quarry_4",
+    "quarry_5",
+    "quarry_6",
+    "quarry_7",
+    "quarry_8",
+    "quarry_shaft",
+    "under_quarry_7"
+   ],
+   "vendors": 0
+  },
+  "scissors": {
+   "coins": 2,
+   "enemies": {
+    "paper_clipping": 10,
+    "tape_roll": 5,
+    "walking_scissors": 7
+   },
+   "lecterns": 2,
+   "pickups": 4,
+   "rooms": [
+    "scissors_1",
+    "scissors_2",
+    "scissors_3",
+    "scissors_4",
+    "scissors_5",
+    "scissors_6",
+    "scissors_7",
+    "scissors_8",
+    "scissors_shaft"
    ],
    "vendors": 0
   },
   "sea": {
-   "coins": 0,
+   "coins": 2,
    "enemies": {
-    "bubble_reader": 5,
+    "bubble_reader": 6,
     "draft_crab": 6,
-    "ink_eel": 8
+    "ink_eel": 9
    },
-   "lecterns": 3,
-   "pickups": 3,
+   "lecterns": 2,
+   "pickups": 4,
    "rooms": [
     "sea_1",
     "sea_2",
@@ -1173,19 +2063,21 @@
     "sea_5",
     "sea_6",
     "sea_7",
-    "sea_shaft"
+    "sea_8",
+    "sea_shaft",
+    "under_sea_7"
    ],
    "vendors": 0
   },
   "seal": {
-   "coins": 1,
+   "coins": 3,
    "enemies": {
     "key_crab": 9,
     "seal_drop": 7,
-    "wax_golem": 5
+    "wax_golem": 7
    },
-   "lecterns": 3,
-   "pickups": 2,
+   "lecterns": 2,
+   "pickups": 3,
    "rooms": [
     "seal_1",
     "seal_2",
@@ -1193,19 +2085,90 @@
     "seal_4",
     "seal_5",
     "seal_6",
-    "seal_7"
+    "seal_7",
+    "seal_8",
+    "under_seal_7"
+   ],
+   "vendors": 0
+  },
+  "sharpener": {
+   "coins": 3,
+   "enemies": {
+    "flying_shaving": 9,
+    "sharp_pencil": 10,
+    "spinning_sharpener": 3
+   },
+   "lecterns": 2,
+   "pickups": 4,
+   "rooms": [
+    "sharpener_1",
+    "sharpener_2",
+    "sharpener_3",
+    "sharpener_4",
+    "sharpener_5",
+    "sharpener_6",
+    "sharpener_7",
+    "sharpener_8",
+    "sharpener_shaft",
+    "under_sharpener_7"
+   ],
+   "vendors": 0
+  },
+  "stapler": {
+   "coins": 3,
+   "enemies": {
+    "pin_bomb": 8,
+    "staple_cannon": 9,
+    "stapler_soldier": 3
+   },
+   "lecterns": 2,
+   "pickups": 3,
+   "rooms": [
+    "stapler_1",
+    "stapler_2",
+    "stapler_3",
+    "stapler_4",
+    "stapler_5",
+    "stapler_6",
+    "stapler_7",
+    "stapler_8",
+    "stapler_shaft",
+    "under_stapler_7"
+   ],
+   "vendors": 0
+  },
+  "steppe": {
+   "coins": 2,
+   "enemies": {
+    "drafting_pen": 9,
+    "ruler_soldier": 8,
+    "set_square": 4
+   },
+   "lecterns": 2,
+   "pickups": 4,
+   "rooms": [
+    "steppe_1",
+    "steppe_2",
+    "steppe_3",
+    "steppe_4",
+    "steppe_5",
+    "steppe_6",
+    "steppe_7",
+    "steppe_8",
+    "steppe_shaft"
    ],
    "vendors": 0
   },
   "theatre": {
-   "coins": 0,
+   "coins": 3,
    "enemies": {
-    "curtain_bat": 8,
-    "puppet_player": 5,
+    "curtain_bat": 9,
+    "draft_crab": 1,
+    "puppet_player": 6,
     "shadow_double": 6
    },
-   "lecterns": 3,
-   "pickups": 4,
+   "lecterns": 2,
+   "pickups": 5,
    "rooms": [
     "theatre_1",
     "theatre_2",
@@ -1213,19 +2176,22 @@
     "theatre_4",
     "theatre_5",
     "theatre_6",
-    "theatre_7"
+    "theatre_7",
+    "theatre_8",
+    "theatre_sea_climb",
+    "under_theatre_7"
    ],
    "vendors": 0
   },
   "tower": {
-   "coins": 0,
+   "coins": 2,
    "enemies": {
-    "comma_guard": 4,
-    "sky_eye": 7,
-    "vane_bird": 8
+    "comma_guard": 6,
+    "sky_eye": 6,
+    "vane_bird": 9
    },
-   "lecterns": 3,
-   "pickups": 3,
+   "lecterns": 2,
+   "pickups": 4,
    "rooms": [
     "tower_1",
     "tower_2",
@@ -1234,20 +2200,46 @@
     "tower_5",
     "tower_6",
     "tower_7",
-    "tower_shaft"
+    "tower_8",
+    "tower_shaft",
+    "under_tower_7"
+   ],
+   "vendors": 0
+  },
+  "typewriter": {
+   "coins": 3,
+   "enemies": {
+    "biting_key": 6,
+    "ribbon_coil": 10,
+    "type_hammer": 7
+   },
+   "lecterns": 2,
+   "pickups": 3,
+   "rooms": [
+    "typewriter_1",
+    "typewriter_2",
+    "typewriter_3",
+    "typewriter_4",
+    "typewriter_5",
+    "typewriter_6",
+    "typewriter_7",
+    "typewriter_8",
+    "typewriter_shaft",
+    "under_typewriter_7"
    ],
    "vendors": 0
   },
   "wind": {
-   "coins": 0,
+   "coins": 2,
    "enemies": {
-    "gust_page": 3,
-    "kite_scribe": 8,
-    "quill_hawk": 8
+    "gust_page": 5,
+    "kite_scribe": 9,
+    "quill_hawk": 7
    },
-   "lecterns": 3,
-   "pickups": 3,
+   "lecterns": 2,
+   "pickups": 4,
    "rooms": [
+    "under_wind_7",
     "wind_1",
     "wind_2",
     "wind_3",
@@ -1255,6 +2247,7 @@
     "wind_5",
     "wind_6",
     "wind_7",
+    "wind_8",
     "wind_shaft"
    ],
    "vendors": 0
@@ -1273,7 +2266,7 @@
   },
   {
    "ar": "أرشيف الحبر الغارق",
-   "boss": "Keeper of the Index (planned)",
+   "boss": "Keeper of the Index",
    "en": "Drowned Ink Archive",
    "enemy_family": "page wisps",
    "mood": "deep teal, still ink, shelves",
@@ -1288,7 +2281,7 @@
    "enemy_family": "crawling lead letters",
    "mood": "copper and coal, gears, lead type",
    "order": 3,
-   "status": "built: 8 areas, enemy, art, music (ability + boss next)",
+   "status": "built: 8 areas, enemy, art, music + boss (ability next)",
    "teaches": "Repetition relation"
   },
   {
@@ -1298,7 +2291,7 @@
    "enemy_family": "ink thorns",
    "mood": "pale green, ink that grows leaves",
    "order": 4,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "Strike-through dash"
   },
   {
@@ -1308,7 +2301,7 @@
    "enemy_family": "comma guards",
    "mood": "silver, sky below",
    "order": 5,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "permanent inversion, wall walking"
   },
   {
@@ -1318,7 +2311,7 @@
    "enemy_family": "stitch spiders",
    "mood": "red thread, needles, spines",
    "order": 6,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "thread swing"
   },
   {
@@ -1328,7 +2321,7 @@
    "enemy_family": "cinder notes",
    "mood": "burnt pages, embers",
    "order": 7,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "fire-proof ink upgrade"
   },
   {
@@ -1338,7 +2331,7 @@
    "enemy_family": "reflection twins",
    "mood": "glass, reflections",
    "order": 8,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "mirror seams"
   },
   {
@@ -1348,7 +2341,7 @@
    "enemy_family": "footnote mites",
    "mood": "tiny cramped tunnels",
    "order": 9,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "shrink to footnote size"
   },
   {
@@ -1358,7 +2351,7 @@
    "enemy_family": "wax golems",
    "mood": "wax, locks, keys",
    "order": 10,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "seal breaking"
   },
   {
@@ -1368,7 +2361,7 @@
    "enemy_family": "kite scribes",
    "mood": "open sky, loose pages",
    "order": 11,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "page gliding"
   },
   {
@@ -1378,7 +2371,7 @@
    "enemy_family": "ink eels",
    "mood": "layered water of old text",
    "order": 12,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "swimming through text"
   },
   {
@@ -1388,7 +2381,7 @@
    "enemy_family": "date wheels",
    "mood": "brass dates, ticking",
    "order": 13,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "time-stopped seams"
   },
   {
@@ -1398,7 +2391,7 @@
    "enemy_family": "blank ones",
    "mood": "white void, torn edge",
    "order": 14,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "free writing relation"
   },
   {
@@ -1408,7 +2401,7 @@
    "enemy_family": "stray strokes",
    "mood": "giant candle, inkpot, quill",
    "order": 15,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "all relations combined"
   },
   {
@@ -1418,7 +2411,7 @@
    "enemy_family": "index hounds",
    "mood": "gold and dust, endless cross-references",
    "order": 16,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "warp between linked words"
   },
   {
@@ -1428,7 +2421,7 @@
    "enemy_family": "spill leeches",
    "mood": "black rivers, ink rain",
    "order": 17,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "ink-swimming current"
   },
   {
@@ -1438,7 +2431,7 @@
    "enemy_family": "knot serpents",
    "mood": "flowing letters as trees and bridges",
    "order": 18,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "ride a stroke of calligraphy"
   },
   {
@@ -1448,7 +2441,7 @@
    "enemy_family": "puppet players",
    "mood": "paper stage, shadow puppets",
    "order": 19,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "swap with your shadow"
   },
   {
@@ -1458,7 +2451,7 @@
    "enemy_family": "scribbles",
    "mood": "pencil lines on white",
    "order": 20,
-   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music (ability + boss next)",
+   "status": "skeleton built: 7 areas, 3 creatures, own walls/layers/music + boss (ability next)",
    "teaches": "ending choice"
   }
  ]

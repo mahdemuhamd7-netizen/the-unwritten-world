@@ -1,6 +1,6 @@
 {
  "id": "wind_2",
- "order": 38,
+ "order": 40,
  "title": "صومعة الريح 2",
  "region": "wind",
  "size": [
@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "wind_3",
-   "sealed": false
+   "to": "wind_3"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  546,
+  530,
   -127
  ]
 }

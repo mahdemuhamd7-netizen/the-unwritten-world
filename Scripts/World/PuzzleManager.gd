@@ -1,11 +1,10 @@
 class_name PuzzleManager
 extends Node
-## Room rules: switches open doors, the goal needs (optionally) every enemy defeated.
+## Room rules: switches open doors; reaching the far side of a puzzle room marks it completed.
 
 var room_id := ""
 var doors := {}
 var enemies_alive := 0
-var goal_requires_clear := false
 var completed := false
 
 
@@ -32,16 +31,10 @@ func _on_enemy_gone() -> void:
 	enemies_alive -= 1
 	if enemies_alive <= 0 and not completed:
 		EventBus.enemies_cleared.emit()
-		if goal_requires_clear:
-			pass   # no words on screen: the world shows it
 
 
 func reach_goal() -> void:
 	if completed:
 		return
-	if goal_requires_clear and enemies_alive > 0:
-		pass   # no words on screen: the world shows it
-		return
 	completed = true
-	AudioManager.play("goal")
 	EventBus.room_completed.emit(room_id)

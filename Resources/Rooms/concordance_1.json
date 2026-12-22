@@ -1,6 +1,6 @@
 {
  "id": "concordance_1",
- "order": 101,
+ "order": 154,
  "title": "الفهرس المفقود 1",
  "region": "concordance",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "concordance_2",
-   "sealed": false
+   "to": "concordance_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  1440,
+  1397,
   -20
  ]
 }

@@ -1,6 +1,6 @@
 {
  "id": "glass_shaft",
- "order": 95,
+ "order": 147,
  "title": "glass_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "glass_1",
-   "sealed": false
+   "to": "glass_1"
   }
  ],
  "world_pos": [
-  1404,
+  1361,
   -137
  ]
 }

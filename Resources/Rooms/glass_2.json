@@ -1,6 +1,6 @@
 {
  "id": "glass_2",
- "order": 102,
+ "order": 155,
  "title": "محابر الزجاج 2",
  "region": "glass",
  "size": [
@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "glass_3",
-   "sealed": false
+   "to": "glass_3"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  1442,
+  1399,
   -142
  ]
 }

@@ -1,6 +1,6 @@
 {
  "id": "sea_5",
- "order": 139,
+ "order": 208,
  "title": "بحر الطِّرس 5",
  "region": "sea",
  "size": [
@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "sea_6",
-   "sealed": false
+   "to": "sea_6"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  1853,
+  1801,
   -91
  ]
 }

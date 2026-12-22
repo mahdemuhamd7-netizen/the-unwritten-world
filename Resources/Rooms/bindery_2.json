@@ -1,6 +1,6 @@
 {
  "id": "bindery_2",
- "order": 22,
+ "order": 24,
  "title": "مخيط الكعوب 2",
  "region": "bindery",
  "size": [
@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "bindery_3",
-   "sealed": false
+   "to": "bindery_3"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  375,
+  368,
   -183
  ]
 }

@@ -1,6 +1,6 @@
 {
  "id": "garden_1",
- "order": 66,
+ "order": 75,
  "title": "حديقة الهوامش المزهرة 1",
  "region": "garden",
  "size": [
@@ -83,8 +83,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "garden_2",
-   "sealed": false
+   "to": "garden_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  840,
+  815,
   -71
  ]
 }

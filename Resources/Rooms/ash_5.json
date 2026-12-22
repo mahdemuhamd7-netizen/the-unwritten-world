@@ -1,6 +1,6 @@
 {
  "id": "ash_5",
- "order": 58,
+ "order": 65,
  "title": "فهرس الرماد 5",
  "region": "ash",
  "size": [
@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "ash_6",
-   "sealed": false
+   "to": "ash_6"
   }
  ],
  "enemies": [
@@ -120,7 +119,7 @@
   }
  ],
  "world_pos": [
-  752,
+  736,
   -7
  ]
 }

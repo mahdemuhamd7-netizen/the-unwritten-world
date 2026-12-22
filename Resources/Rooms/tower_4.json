@@ -1,6 +1,6 @@
 {
  "id": "tower_4",
- "order": 85,
+ "order": 124,
  "title": "البرج المقلوب 4",
  "region": "tower",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "tower_5",
-   "sealed": false
+   "to": "tower_5"
   }
  ],
  "enemies": [
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_tower_4",
-   "type": "heart_shard",
+   "id": "seal_pause",
+   "type": "seal_pause",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1237,
+  1203,
   -72
  ]
 }

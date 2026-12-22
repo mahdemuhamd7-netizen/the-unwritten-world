@@ -1,6 +1,6 @@
 {
  "id": "clock_4",
- "order": 86,
+ "order": 126,
  "title": "التقويم المسنّن 4",
  "region": "clock",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "clock_5",
-   "sealed": false
+   "to": "clock_5"
   }
  ],
  "enemies": [
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_clock_4",
-   "type": "heart_shard",
+   "id": "seal_recurrence",
+   "type": "seal_recurrence",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1250,
+  1216,
   -11
  ]
 }

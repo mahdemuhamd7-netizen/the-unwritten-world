@@ -41,6 +41,10 @@ func _thread(a: Vector2, b: Vector2, col: Color, kind: int, boss: bool) -> void:
 	if kind == SurfaceResolver.Kind.INVERSION:
 		for i in range(0, pts.size() - 1, 2):
 			draw_line(pts[i], pts[i + 1], col, width)
+	elif kind >= SurfaceResolver.Kind.REBOUND:   # the exit-kinds: a solid thread with beads in their colour
+		draw_polyline(pts, col, width * 0.8)
+		for i in range(2, pts.size() - 1, 4):
+			UIStyle.bead(self, pts[i], 5.0, col.lightened(0.3))
 	elif kind == SurfaceResolver.Kind.RECURRENCE:
 		draw_polyline(pts, col, width * 0.6)
 		for i in range(0, pts.size(), 3):

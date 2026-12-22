@@ -1,6 +1,6 @@
 {
  "id": "theatre_5",
- "order": 140,
+ "order": 209,
  "title": "مسرح الحكايات 5",
  "region": "theatre",
  "size": [
@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "theatre_6",
-   "sealed": false
+   "to": "theatre_6"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  1870,
-  -25
+  1814,
+  -30
  ]
 }

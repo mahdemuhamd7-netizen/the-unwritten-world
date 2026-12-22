@@ -1,6 +1,6 @@
 {
  "id": "calligraphy_1",
- "order": 149,
+ "order": 234,
  "title": "حديقة الخط 1",
  "region": "calligraphy",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "calligraphy_2",
-   "sealed": false
+   "to": "calligraphy_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  1972,
+  1911,
   -152
  ]
 }

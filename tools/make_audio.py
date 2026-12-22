@@ -223,6 +223,54 @@ def boss_themes():
     save_ogg("boss_calligrapher_1", loop_tail(phase1, tail))
     save_ogg("boss_calligrapher_2", loop_tail(phase2, tail))
 
+# The region bosses share four pieces, each in its own maqam and rhythm, in two layers: the first
+# phase, and the wounded one (drums doubled, a line above it). Same length, so they swap in place.
+MAQAM = {
+    "kurd": [1.0, 16 / 15, 6 / 5, 4 / 3, 3 / 2, 8 / 5, 16 / 9],
+    "saba": [1.0, 12 / 11, 32 / 27, 81 / 64, 3 / 2, 8 / 5, 16 / 9],
+    "nahawand": [1.0, 9 / 8, 6 / 5, 4 / 3, 3 / 2, 8 / 5, 15 / 8],
+    "nikriz": [1.0, 9 / 8, 6 / 5, 45 / 32, 3 / 2, 5 / 3, 16 / 9],
+}
+GRAND = {   # maqam, tonic, beats a minute, beats a bar, ostinato, drum pattern, melody (degree, beats)
+    "machine": ("kurd", 110.0, 132, 4, [0, 0, 1, 0, 0, 3, 1, 0], [("dum", 0), ("dum", .75), ("tak", 1.5), ("dum", 2), ("tak", 3), ("tak", 3.5)],
+                [(4, 1), (5, 1), (4, 2), (3, 1), (1, 1), (0, 2), (7, 1.5), (6, .5), (5, 2), (4, 1), (3, 1), (1, 2)]),
+    "beast": ("saba", 98.0, 144, 3, [0, 1, 2, 3, 2, 1], [("dum", 0), ("tak", 1), ("tak", 1.5), ("dum", 2), ("tak", 2.5)],
+              [(3, 1.5), (2, .5), (1, 1), (3, 3), (5, 1.5), (4, .5), (3, 1), (2, 3), (7, 2), (5, 1), (3, 2), (1, 1), (0, 6)]),
+    "scribe": ("nahawand", 130.8, 120, 4, [0, 2, 4, 2, 0, 2, 5, 4], [("dum", 0), ("tak", 1), ("tak", 1.5), ("dum", 2), ("tak", 3)],
+               [(7, 1), (6, 1), (7, 2), (4, 1), (5, 1), (4, 2), (3, 1), (2, 1), (3, 1), (4, 1), (2, 2), (0, 2)]),
+    "writer": ("nikriz", 98.0, 112, 4, [0, 4, 7, 4, 3, 4, 2, 1], [("dum", 0), ("dum", 1), ("tak", 1.5), ("dum", 2.5), ("tak", 3)],
+               [(4, 2), (3, 1), (2, 1), (4, 3), (7, 1), (8, 2), (7, 1), (6, 1), (4, 4), (3, 2), (2, 1), (1, 1), (0, 4)]),
+}
+
+def grand_boss_themes():
+    for name, (maqam, tonic, bpm, bar, ost, pattern, melody) in GRAND.items():
+        beat = 60 / bpm; beats = bar * (16 if bar == 3 else 12); total = beats * beat + 2.0
+        def pitch(i, base): o, k = divmod(i, 7); return base * MAQAM[maqam][k] * (2 ** o)
+        def layer(): return np.zeros(int(SR * total))
+        def place(buf, x, sec): s = int(SR * sec); buf[s:s + len(x)] += x[:len(buf) - s]
+        base, drums, line = layer(), layer(), layer()
+        for i in range(beats * 2):
+            f = pitch(ost[i % len(ost)], tonic)
+            place(base, oud(f, 0.4) * (0.75 if i % 2 == 0 else 0.45), i * beat / 2)
+            if name == "machine" and i % 4 == 2: place(base, bell(1240, 0.16) * 0.05, i * beat / 2)   # the anvil
+        for b in range(beats // bar):
+            place(base, daf("dum") * 0.8, b * bar * beat)
+            for k, at_ in pattern: place(drums, daf(k), (b * bar + at_) * beat)
+            if b % 4 == 3:   # a roll into the next four bars
+                for r in range(6): place(drums, daf("tak") * (0.3 + 0.1 * r), ((b + 1) * bar - 1 + r / 6) * beat)
+        tt = t_(total)
+        swell = 0.75 + 0.25 * np.sin(2 * np.pi * tt / (bar * 4 * beat))
+        base += lp(signal.sawtooth(2 * np.pi * tonic / 2 * tt) + signal.sawtooth(2 * np.pi * tonic / 2 * 1.006 * tt), 260) * 0.16 * swell
+        t = 0.0; i = 0
+        while t < beats * beat - 0.01:
+            d, b = melody[i % len(melody)]; i += 1
+            f = pitch(d, tonic * 2)
+            place(line, qanun(f, b * beat * 1.4) * 0.5, t); place(line, oud(f / 2, b * beat * 1.4) * 0.5, t)
+            t += b * beat
+        tail = int(SR * 2.0)
+        save_ogg(f"boss_{name}_1", loop_tail(reverb(base + drums * 0.35, 0.22), tail))
+        save_ogg(f"boss_{name}_2", loop_tail(reverb(base + drums * 0.95 + line * 0.9, 0.22), tail))
+
 if __name__ == "__main__":
-    names = make_sfx(); city_theme(); boss_themes()
-    print("sfx:", len(names), "music: 3")
+    names = make_sfx(); city_theme(); boss_themes(); grand_boss_themes()
+    print("sfx:", len(names), "music: 11")

@@ -1,6 +1,6 @@
 {
  "id": "footnote_1",
- "order": 47,
+ "order": 53,
  "title": "كهوف الحواشي 1",
  "region": "footnote",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "footnote_2",
-   "sealed": false
+   "to": "footnote_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  616,
+  600,
   -244
  ]
 }

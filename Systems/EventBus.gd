@@ -19,14 +19,13 @@ signal door_opened(door_id: String)
 signal room_completed(room_id: String)
 signal enemies_cleared
 
-signal boss_health_changed(current: float, maximum: float)
 signal boss_phase_changed(phase: int)
+signal boss_met(boss_name: String)     ## his entrance is over: the HUD shows his name once
 signal boss_defeated(boss_id: String)
 
 signal message(text: String, seconds: float)
 signal item_collected(kind: String, title: String, text: String)
-signal lectern_rested(position: Vector2)
+signal rested(position: Vector2)   ## a hidden save point was passed
 signal coins_changed(total: int)
 signal tools_changed                  ## a tool was found, equipped, used or refilled
 signal vendor_near(near: bool)
-signal lectern_near(lectern: Node)   ## the lectern the hero stands by, or null        ## the hero stands by the cartographer

@@ -103,12 +103,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+var _batch: MeshBatch   ## every puff and drop in one mesh a frame (was up to 280 draw calls)
+
+
 func _draw() -> void:
+	if _batch == null:
+		_batch = MeshBatch.new(self)
+	_batch.begin()
 	for p in _parts:
 		var t := float(p["life"]) / float(p["max"])
 		var c: Color = p["col"]
-		var a := sqrt(t) * (0.6 if c == DUST else 0.9)
+		var a := sqrt(t) * (0.34 if c == DUST else 0.9)   # thin: under the bloom a denser puff turns into a white ball
 		var pos: Vector2 = p["pos"]
 		if c == DUST:   # soft: a faint halo under a denser core
-			draw_circle(pos, float(p["r"]) * 1.5, Color(c, a * 0.35))
-		draw_circle(pos, float(p["r"]), Color(c, a))
+			_batch.disc(pos, float(p["r"]) * 1.5, Color(c, a * 0.35), 20)
+		_batch.disc(pos, float(p["r"]), Color(c, a), 16)
+	_batch.flush(true)

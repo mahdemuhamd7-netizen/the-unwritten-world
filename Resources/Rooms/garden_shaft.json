@@ -1,6 +1,6 @@
 {
  "id": "garden_shaft",
- "order": 69,
+ "order": 79,
  "title": "garden_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "left",
    "at": 1,
    "len": 3,
-   "to": "garden_1",
-   "sealed": false
+   "to": "garden_1"
   }
  ],
  "world_pos": [
-  866,
+  841,
   -66
  ]
 }

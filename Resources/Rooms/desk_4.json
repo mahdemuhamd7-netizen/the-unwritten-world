@@ -1,6 +1,6 @@
 {
  "id": "desk_4",
- "order": 160,
+ "order": 255,
  "title": "مكتب الكاتب 4",
  "region": "desk",
  "size": [
@@ -149,8 +149,7 @@
    "side": "left",
    "at": 2,
    "len": 3,
-   "to": "desk_5",
-   "sealed": false
+   "to": "desk_5"
   }
  ],
  "enemies": [
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_desk_4",
-   "type": "heart_shard",
+   "id": "seal_spring",
+   "type": "seal_spring",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  2090,
+  2020,
   -209
  ]
 }

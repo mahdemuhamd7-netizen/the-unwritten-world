@@ -1,6 +1,6 @@
 {
  "id": "theatre_2",
- "order": 134,
+ "order": 198,
  "title": "مسرح الحكايات 2",
  "region": "theatre",
  "size": [
@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "theatre_3",
-   "sealed": false
+   "to": "theatre_3"
   }
  ],
  "anchors": [
@@ -132,7 +131,7 @@
   }
  ],
  "world_pos": [
-  1748,
+  1696,
   -25
  ]
 }

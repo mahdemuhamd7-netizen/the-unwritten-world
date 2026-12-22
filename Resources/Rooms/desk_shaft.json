@@ -1,6 +1,6 @@
 {
  "id": "desk_shaft",
- "order": 171,
+ "order": 283,
  "title": "desk_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "left",
    "at": 1,
    "len": 3,
-   "to": "desk_1",
-   "sealed": false
+   "to": "desk_1"
   }
  ],
  "world_pos": [
-  2236,
+  2166,
   -213
  ]
 }

@@ -2,7 +2,7 @@
  "id": "enemies",
  "order": 8,
  "title": "غرفة عُثّ الهامش",
- "hint": "العث يأكل العلاقات. اقلبه بالانعكاس ليكشف كيس الحبر.",
+ "hint": "العث يأكل العلاقات. اضربه بسيفك قبل ما يوصل للدرز.",
  "size": [
   30,
   10
@@ -139,7 +139,6 @@
   1,
   2
  ],
- "goal_requires_clear": true,
  "lecterns": [
   {
    "x": 3,
@@ -157,8 +156,7 @@
    "side": "right",
    "at": 5,
    "len": 3,
-   "to": "boss_calligrapher",
-   "sealed": true
+   "to": "boss_calligrapher"
   },
   {
    "side": "top",

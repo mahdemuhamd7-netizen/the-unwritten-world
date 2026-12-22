@@ -1,6 +1,6 @@
 {
  "id": "edge_2",
- "order": 121,
+ "order": 175,
  "title": "حافة الورقة 2",
  "region": "edge",
  "size": [
@@ -104,8 +104,7 @@
    "side": "left",
    "at": 6,
    "len": 3,
-   "to": "edge_3",
-   "sealed": false
+   "to": "edge_3"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  1624,
+  1572,
   -208
  ]
 }

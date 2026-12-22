@@ -1,6 +1,6 @@
 {
  "id": "draft_5",
- "order": 162,
+ "order": 264,
  "title": "المسودة الأولى 5",
  "region": "draft",
  "size": [
@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "draft_6",
-   "sealed": false
+   "to": "draft_6"
   }
  ],
  "enemies": [
@@ -120,7 +119,7 @@
   }
  ],
  "world_pos": [
-  2144,
+  2083,
   -32
  ]
 }

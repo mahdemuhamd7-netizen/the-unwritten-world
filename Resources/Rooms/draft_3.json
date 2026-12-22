@@ -1,6 +1,6 @@
 {
  "id": "draft_3",
- "order": 156,
+ "order": 252,
  "title": "المسودة الأولى 3",
  "region": "draft",
  "size": [
@@ -113,8 +113,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "draft_4",
-   "sealed": false
+   "to": "draft_4"
   }
  ],
  "spikes": [
@@ -151,7 +150,7 @@
   }
  ],
  "world_pos": [
-  2050,
+  1989,
   -32
  ]
 }

@@ -24,7 +24,7 @@ func _ready() -> void:
 	EventBus.player_died.connect(_on_player_died)
 	EventBus.room_completed.connect(_on_room_completed)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
-	EventBus.lectern_rested.connect(func(pos: Vector2) -> void:
+	EventBus.rested.connect(func(pos: Vector2) -> void:
 		entry_pos = pos
 		_entry_safe = true
 		GameState.visit(current_id, pos))
@@ -79,7 +79,10 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 		return
 	current_id = room_id
 	GameState.current_room_id = room_id
-	if not data.has("boss"):   # the boss switches to his own music
+	var waiting: bool = data.has("boss") and not GameState.bosses_defeated.has("boss_" + String(data["boss"]["type"]))
+	if waiting and data["boss"]["type"] != "blind_calligrapher":
+		AudioManager.stop_music(1.2)   # silence before he is met
+	elif not waiting or not data.has("boss"):   # a boss brings his own music
 		var theme: String = RegionLook.MUSIC.get(String(data.get("region", "city")), "city_of_margins")
 		AudioManager.play_music(theme, true)
 	room = Room.new()
@@ -96,12 +99,19 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	pos.x = clampf(pos.x, half.x + 2.0, room.room_size.x - half.x - 2.0)
 	pos.y = clampf(pos.y, half.y + 2.0, room.room_size.y - half.y - 2.0)
 	player.position = pos
+	player.reset_physics_interpolation()
 	player.velocity = vel
+	room.clear_way(pos)
 	entry_pos = pos
 	_entry_safe = false
 	GameState.visit(room_id, pos)
 	room.add_child(player)
 	player.camera.setup_for_room(room.room_size, data.has("boss"))
+	var rig := RenderRig.new()
+	rig.region = String(data.get("region", "city"))
+	rig.player = player
+	rig.architecture = room.architecture
+	room.add_child(rig)
 	touch_layer = CanvasLayer.new()
 	touch_layer.layer = 20
 	add_child(touch_layer)
@@ -112,6 +122,7 @@ func enter_room(room_id: String, pos := Vector2.INF, vel := Vector2.ZERO, seamle
 	add_child(hud)
 	hud.setup(data, player, touch)
 	_transit_lock = 0.25
+	_prepare_neighbours(data)
 	if not seamless:   # walking from one place to the next is one connected world: no black flash
 		fade.color.a = 1.0
 		create_tween().tween_property(fade, "color:a", 0.0, 0.3)
@@ -223,9 +234,33 @@ func _on_player_died() -> void:
 
 func _on_boss_defeated(_boss_id: String) -> void:
 	GameState.add_coins(40)
+	var arena := current_id   # he may have walked on before the timer ends
 	await get_tree().create_timer(2.5, true, false, true).timeout
-	_on_room_completed(current_id)
+	_on_room_completed(arena)
 
 
 func _on_room_completed(room_id: String) -> void:
-	GameState.mark_room_completed(room_id)   # the seal opening in the wall says it; no words
+	GameState.mark_room_completed(room_id)
+
+
+## The regions one opening away start loading their painted backdrops in the background now, so
+## walking on into them never stalls; backdrops of regions further off are let go.
+func _prepare_neighbours(data: Dictionary) -> void:
+	var keep: Array = [_backdrop_folder(String(data.get("region", "city")))]
+	for l in data.get("links", []):
+		var next := RoomData.get_room(String(l.get("to", "")))
+		if next.is_empty():
+			continue
+		var folder := _backdrop_folder(String(next.get("region", "city")))
+		if not keep.has(folder):
+			keep.append(folder)
+			for layer in ["bg_far", "bg_mid", "bg_near"]:
+				ArtLibrary.prefetch("Environment/%s/%s.png" % [folder, layer])
+	ArtLibrary.release_backdrops(keep)
+
+
+func _backdrop_folder(region: String) -> String:
+	var folder: String = RegionLook.ART.get(region, "CityOfMargins")
+	if not ResourceLoader.exists("res://Assets/Art/Environment/%s/bg_far.png" % folder):
+		folder = "CityOfMargins"
+	return folder

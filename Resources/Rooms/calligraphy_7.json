@@ -1,156 +1,110 @@
 {
  "id": "calligraphy_7",
- "order": 167,
+ "order": 275,
  "title": "حديقة الخط 7",
  "region": "calligraphy",
  "size": [
-  32,
+  23,
   12
  ],
  "spawn": [
-  3,
-  9
+  2,
+  10
  ],
- "ink": 2,
+ "ink": 1,
  "types": [
-  "continuity",
-  "inversion"
+  "continuity"
  ],
  "solids": [
   [
    0,
    0,
-   32,
+   23,
    1
   ],
   [
    0,
    0,
    1,
-   6
+   7
   ],
   [
    0,
-   9,
+   10,
    1,
-   3
-  ],
-  [
-   31,
-   0,
-   1,
-   6
-  ],
-  [
-   31,
-   9,
-   1,
-   3
-  ],
-  [
-   0,
-   9,
-   32,
-   3
-  ],
-  [
-   6,
-   7,
-   2,
    2
   ],
   [
-   9,
-   5,
-   4,
-   1
+   22,
+   0,
+   1,
+   7
   ],
   [
-   24,
-   7,
-   2,
+   22,
+   10,
+   1,
    2
   ],
   [
-   19,
-   5,
-   4,
-   1
+   0,
+   10,
+   23,
+   2
   ]
  ],
  "seams": [
   {
-   "id": "F1",
-   "face": "top",
-   "x": 14,
-   "y": 9,
+   "id": "W1",
+   "face": "right",
+   "x": 0,
+   "y": 3,
    "len": 3
   },
   {
-   "id": "C1",
-   "face": "bottom",
-   "x": 14,
-   "y": 0,
+   "id": "W2",
+   "face": "left",
+   "x": 22,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "F1",
+   "face": "top",
+   "x": 4,
+   "y": 10,
+   "len": 3
+  },
+  {
+   "id": "F2",
+   "face": "top",
+   "x": 16,
+   "y": 10,
    "len": 3
   }
  ],
  "links": [
   {
    "side": "left",
-   "at": 6,
+   "at": 7,
    "len": 3,
    "to": "calligraphy_6"
   },
   {
    "side": "right",
-   "at": 6,
+   "at": 7,
    "len": 3,
-   "to": "calligraphy_8",
-   "sealed": true
+   "to": "calligraphy_8"
   }
  ],
- "goal": [
-  29,
-  7,
-  1,
-  2
- ],
- "lecterns": [
-  {
-   "x": 2,
-   "y": 9
-  }
- ],
- "goal_requires_clear": true,
- "enemies": [
-  {
-   "type": "reed_stalker",
-   "x": 12,
-   "y": 9
-  },
-  {
-   "type": "dot_spitter",
-   "x": 18,
-   "y": 9
-  },
-  {
-   "type": "reed_stalker",
-   "x": 26,
-   "y": 9
-  },
-  {
-   "type": "knot_serpent",
-   "x": 16,
-   "y": 4
-  },
-  {
-   "type": "knot_serpent",
-   "x": 10,
-   "y": 3
-  }
- ],
+ "enemies": [],
+ "boss": {
+  "type": "calligraphy",
+  "x": 15,
+  "y": 10
+ },
  "world_pos": [
-  2186,
-  -157
+  2125,
+  -158
  ]
 }

@@ -1,0 +1,172 @@
+{
+ "id": "sharpener_6",
+ "order": 131,
+ "title": "طواحين المبراة 6",
+ "region": "sharpener",
+ "size": [
+  34,
+  14
+ ],
+ "spawn": [
+  2,
+  11
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   34,
+   1
+  ],
+  [
+   0,
+   0,
+   1,
+   8
+  ],
+  [
+   0,
+   11,
+   1,
+   3
+  ],
+  [
+   33,
+   0,
+   1,
+   8
+  ],
+  [
+   33,
+   11,
+   1,
+   3
+  ],
+  [
+   0,
+   13,
+   18,
+   1
+  ],
+  [
+   21,
+   13,
+   13,
+   1
+  ],
+  [
+   0,
+   12,
+   17,
+   1
+  ],
+  [
+   21,
+   12,
+   13,
+   1
+  ],
+  [
+   0,
+   11,
+   17,
+   1
+  ],
+  [
+   20,
+   11,
+   14,
+   1
+  ],
+  [
+   5,
+   9,
+   3,
+   2
+  ],
+  [
+   10,
+   7,
+   3,
+   1
+  ],
+  [
+   15,
+   5,
+   4,
+   1
+  ],
+  [
+   22,
+   7,
+   3,
+   1
+  ],
+  [
+   27,
+   9,
+   3,
+   2
+  ]
+ ],
+ "seams": [],
+ "links": [
+  {
+   "side": "left",
+   "at": 8,
+   "len": 3,
+   "to": "sharpener_5"
+  },
+  {
+   "side": "right",
+   "at": 8,
+   "len": 3,
+   "to": "sharpener_7",
+   "wall": true
+  },
+  {
+   "side": "bottom",
+   "at": 18,
+   "len": 3,
+   "to": "under_sharpener_7"
+  }
+ ],
+ "enemies": [
+  {
+   "type": "sharp_pencil",
+   "x": 13,
+   "y": 11
+  },
+  {
+   "type": "spinning_sharpener",
+   "x": 25,
+   "y": 11
+  },
+  {
+   "type": "flying_shaving",
+   "x": 19,
+   "y": 3
+  },
+  {
+   "type": "flying_shaving",
+   "x": 8,
+   "y": 4
+  }
+ ],
+ "pickups": [
+  {
+   "id": "shard_sharpener_6",
+   "type": "heart_shard",
+   "x": 16,
+   "y": 5
+  }
+ ],
+ "world_pos": [
+  1284,
+  -383
+ ]
+}

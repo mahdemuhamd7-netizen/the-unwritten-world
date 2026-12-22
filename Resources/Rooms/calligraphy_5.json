@@ -1,6 +1,6 @@
 {
  "id": "calligraphy_5",
- "order": 161,
+ "order": 259,
  "title": "حديقة الخط 5",
  "region": "calligraphy",
  "size": [
@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "calligraphy_6",
-   "sealed": false
+   "to": "calligraphy_6"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  2122,
+  2061,
   -157
  ]
 }

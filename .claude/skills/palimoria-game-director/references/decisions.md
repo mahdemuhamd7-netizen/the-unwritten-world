@@ -53,3 +53,12 @@ art, music and scenes (not filler). Owner approved: yes.
 - Side characters: short written lines (Arabic + English) only when the player talks to them.
 - Endings: three (finish the book, erase it, secret ending after all original lines).
 - Death: golden ink stays where you fell; die again before reaching it and it is lost.
+
+## 2026-12-22 — New bosses, and an open world
+- Bosses: none of the existing region bosses stay. Radically different ones, each with 4 to 9 phases
+  (9 for the strongest), another look in every phase; ninety in all, every one with its own idea.
+  Drawing, animation and movement matter most. No health bars over enemies or bosses.
+- World: the owner asked why regions are locked instead of an open world. No region's boss may stand on
+  the only way on: a passage runs under every hall and shafts join regions into rings
+  (tools/make_rooms.py asserts it). Only the Blind Calligrapher guards the way out of the first city.
+- Nothing is merged to main or published until the owner says so.

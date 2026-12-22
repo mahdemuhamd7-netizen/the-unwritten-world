@@ -1,6 +1,6 @@
 {
  "id": "wind_4",
- "order": 31,
+ "order": 32,
  "title": "صومعة الريح 4",
  "region": "wind",
  "size": [
@@ -149,8 +149,7 @@
    "side": "left",
    "at": 2,
    "len": 3,
-   "to": "wind_5",
-   "sealed": false
+   "to": "wind_5"
   }
  ],
  "enemies": [
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_wind_4",
-   "type": "heart_shard",
+   "id": "seal_feather",
+   "type": "seal_feather",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  452,
+  436,
   -123
  ]
 }

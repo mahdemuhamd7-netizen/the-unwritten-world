@@ -49,23 +49,22 @@ rooms.append({
 })
 
 rooms.append({
-    "id": "puzzle_3", "order": 3, "title": "اللغز 3: المرآة الحجرية",
-    "hint": "الانعكاس يقلب جاذبيتك. المرساة تعيدها.",
-    "size": [26, 10], "spawn": [2, 8], "ink": 1, "types": ["inversion"],
+    "id": "puzzle_3", "order": 3, "title": "اللغز 3: الجسر تحت الشوك",
+    "hint": "الشوك ما ينعبر مشياً. اكتب علاقة بين الأرضين، وانزل من هنا لتطلع من هناك.",
+    "size": [26, 10], "spawn": [2, 8], "ink": 1, "types": ["continuity"],
     "solids": box(26, 10) + [[0, 8, 26, 2], [0, 0, 26, 2]],
     "spikes": [[8, 7.6, 12, 0.4]],
     "seams": [
         {"id": "A", "face": "top", "x": 4, "y": 8, "len": 3},
-        {"id": "B", "face": "bottom", "x": 5, "y": 1, "len": 3},
+        {"id": "B", "face": "top", "x": 21, "y": 8, "len": 3},
     ],
-    "anchors": [[21, 2, 2, 0.6]],
     "goal": [23, 6, 1, 2],
 })
 
 rooms.append({
     "id": "puzzle_4", "order": 4, "title": "اللغز 4: البئر التي لا تنتهي",
-    "hint": "الدوران يزيد سرعة سقوطك. الرق المختوم لا ينكسر إلا بسرعة عالية.",
-    "size": [16, 16], "spawn": [2, 4], "ink": 1, "types": ["recurrence"],
+    "hint": "اربط الأرض بالسقف: كل ما تطيح، ترجع تطيح أسرع. الرق المختوم ما ينكسر إلا بسرعة عالية.",
+    "size": [16, 16], "spawn": [2, 4], "ink": 1, "types": ["continuity"],
     "solids": [[0, 0, 16, 2], [0, 2, 1, 14], [15, 2, 1, 14], [0, 4, 6, 5], [9, 4, 7, 5], [0, 14, 16, 2]],
     "brittle": [{"rect": [6, 9, 3, 1], "threshold": 2200}],
     "seams": [
@@ -93,7 +92,7 @@ rooms.append({
 
 rooms.append({
     "id": "enemies", "order": 6, "title": "غرفة عُثّ الهامش",
-    "hint": "العث يأكل العلاقات. اقلبه بالانعكاس ليكشف كيس الحبر.",
+    "hint": "العث يأكل العلاقات. اضربه بسيفك قبل ما يوصل للدرز.",
     "size": [30, 10], "spawn": [2, 8], "ink": 2, "types": ["continuity", "inversion"],
     "solids": box(30, 10) + [[0, 8, 30, 2], [8, 5, 3, 1], [19, 5, 3, 1]],
     "seams": [
@@ -104,7 +103,7 @@ rooms.append({
         {"id": "W2", "face": "right", "x": 0, "y": 2, "len": 3},
     ],
     "enemies": [{"type": "moth", "x": 12, "y": 8}, {"type": "moth", "x": 17, "y": 8}],
-    "goal": [27, 6, 1, 2], "goal_requires_clear": True,
+    "goal": [27, 6, 1, 2],
 })
 
 rooms.append({
@@ -164,7 +163,7 @@ PLACE = {
     "paper_chimney": {"pickups": [{"id": "shard_chimney", "type": "heart_shard", "x": 9, "y": 10}],
                       "coins": [{"id": "gold_chimney", "x": 2, "y": 8, "value": 5}]},
     "puzzle_2": {"pickups": [{"id": "shard_p2", "type": "heart_shard", "x": 18, "y": 6}], "guide": ["A", "B"]},
-    "puzzle_4": {"pickups": [{"id": "seal_recurrence", "type": "seal_recurrence", "x": 7, "y": 14}],
+    "puzzle_4": {"pickups": [{"id": "shard_p4", "type": "heart_shard", "x": 7, "y": 14}],
                  "coins": [{"id": "gold_puzzle_4", "x": 2, "y": 4, "value": 5}]},
     "puzzle_5": {"pickups": [{"id": "shard_p5", "type": "heart_shard", "x": 18, "y": 8}]},
     "movement": {"lecterns": [{"x": 3, "y": 10}], "pickups": [{"id": "tool_nib_start", "type": "tool_nib", "x": 7, "y": 10}], "coins": [{"id": "gold_movement", "x": 21, "y": 3, "value": 5}], "guide": ["A", "B"]},
@@ -237,6 +236,15 @@ def link(a, side, at, length, b, extra=None, thick=1):
     if extra: l.update(extra)
     ra["links"].append(l)
 
+_walls = [0]
+def _way_on(prev, to={}):
+    """The way on: a region's boss waits behind a breakable wall; a room with a goal has one every
+    second time."""
+    if "boss" in to and to["id"] != "boss_calligrapher": return {"wall": True}
+    if "goal" not in prev: return {}
+    _walls[0] += 1
+    return {"wall": True} if _walls[0] % 2 == 0 else {}
+
 wx, wy = 0, 0
 for i, (rid, entry, exit_, oh, thick) in enumerate(CHAIN):
     r = by_id[rid]
@@ -246,7 +254,7 @@ for i, (rid, entry, exit_, oh, thick) in enumerate(CHAIN):
         wx = prev["world_pos"][0] + prev["size"][0]
         wy = prev["world_pos"][1] + (p_exit + p_h) - (entry + oh)   # floors line up
         link(rid, "left", entry, oh, prev_id, thick=thick)
-        link(prev_id, "right", p_exit, p_h, rid, {"sealed": "goal" in prev})
+        link(prev_id, "right", p_exit, p_h, rid, _way_on(prev, r))
     r["world_pos"] = [wx, wy]
 
 # vertical branches (world positions by hand)
@@ -264,6 +272,14 @@ link("echo_tower", "bottom", 1, 3, "enemies")
 # East of the Calligrapher's hall, through the door that opens when he falls. Everything the city
 # erased sank here. Same rules: floors of neighbouring openings line up; every room is checked by
 # tools/check_reach.py (walk and jump only, plus the seam routes listed in "reach_extra").
+import copy as _copy
+# The arena of a region's boss: an empty box that fits the screen whole, both ways out at floor level
+# (GrandBoss shuts them), two wall seams above them and two in the floor, so that what he throws can
+# be turned on him. No save point inside: passing one heals, and he may be fought for long.
+BOSS_ROOM = dict(size=[23, 12], spawn=[2, 10], solids=box(23, 12) + [[0, 10, 23, 2]],
+                 seams=[{"id": "W1", "face": "right", "x": 0, "y": 3, "len": 3}, {"id": "W2", "face": "left", "x": 22, "y": 3, "len": 3},
+                        {"id": "F1", "face": "top", "x": 4, "y": 10, "len": 3}, {"id": "F2", "face": "top", "x": 16, "y": 10, "len": 3}],
+                 types=["continuity"], ink=1)
 A = "archive"
 archive = [
     {"id": "archive_gate", "title": "بوابة الأرشيف", "region": A,
@@ -293,15 +309,7 @@ archive = [
      "anchors": [[14, 2, 1, 0.6]], "reach_extra": [[[8, 9], [14, 4]]],
      "enemies": [{"type": "moth", "x": 21, "y": 9}],
      "pickups": [{"id": "vessel_archive", "type": "ink_vessel", "x": 14, "y": 4}]},
-    {"id": "page_storm", "title": "عاصفة الصفحات", "region": A,
-     "hint": "صفحات ممزقة تبحث عن كاتب. اهزمها كلها ليُفتح الختم.",
-     "size": [30, 12], "spawn": [3, 9], "ink": 2, "types": ["continuity", "inversion"],
-     "solids": box(30, 12) + [[0, 9, 30, 3], [5, 7, 2, 2], [8, 5, 4, 1], [23, 7, 2, 2], [18, 5, 4, 1]],
-     "seams": [{"id": "F1", "face": "top", "x": 13, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 13, "y": 0, "len": 3}],
-     "enemies": [{"type": "wisp", "x": 10, "y": 4}, {"type": "wisp", "x": 20, "y": 4},
-                 {"type": "moth", "x": 15, "y": 9}, {"type": "wisp", "x": 25, "y": 6}],
-     "goal": [27, 7, 1, 2], "goal_requires_clear": True,
-     "lecterns": [{"x": 2, "y": 9}]},
+    dict(_copy.deepcopy(BOSS_ROOM), id="page_storm", title="عاصفة الصفحات", region=A, boss={"type": "archive", "x": 15, "y": 10}),
     {"id": "index_hall", "title": "قاعة الفهرس", "region": A,
      "hint": "فهرس كل ما مُحي. فوق السقف برجٌ يحرس آخر السطور.",
      "size": [36, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
@@ -327,16 +335,16 @@ for r in archive + [spire]:
         r.setdefault(key, []).extend(items)
 
 boss = by_id["boss_calligrapher"]
-link("boss_calligrapher", "right", 4, 3, "archive_gate", {"sealed": True})
+link("boss_calligrapher", "right", 4, 3, "archive_gate", {"wall": True})   # cracks when he falls
 CHAIN2 = [("archive_gate", 6, 6), ("archive_stacks", 8, 2), ("ink_pools", 6, 6), ("inverted_reading", 6, 6),
-          ("page_storm", 6, 6), ("index_hall", 8, 8)]
+          ("page_storm", 7, 7), ("index_hall", 8, 8)]
 prev_id, p_exit, prev = "boss_calligrapher", 4, boss
 for rid, entry, exit_ in CHAIN2:
     r = by_id[rid]
     r["world_pos"] = [prev["world_pos"][0] + prev["size"][0], prev["world_pos"][1] + (p_exit + 3) - (entry + 3)]
     link(rid, "left", entry, 3, prev_id)
     if prev_id != "boss_calligrapher":
-        link(prev_id, "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+        link(prev_id, "right", p_exit, 3, rid, _way_on(prev, r))
     prev_id, p_exit, prev = rid, exit_, r
 hall = by_id["index_hall"]
 spire["world_pos"] = [hall["world_pos"][0] + 19 - 1, hall["world_pos"][1] - 22]
@@ -385,15 +393,7 @@ press = [
      "anchors": [[15, 2, 1, 0.6]], "reach_extra": [[[9, 9], [15, 4]]],
      "enemies": [{"type": "letter", "x": 22, "y": 9}],
      "pickups": [{"id": "vessel_press", "type": "ink_vessel", "x": 15, "y": 4}]},
-    {"id": "printing_line", "title": "خط الطباعة", "region": P,
-     "hint": "الحروف السائبة تحرس الخط. أسقطها كلها ليُفتح الختم.",
-     "size": [32, 12], "spawn": [3, 9], "ink": 2, "types": ["continuity", "inversion"],
-     "solids": box(32, 12) + [[0, 9, 32, 3], [6, 7, 2, 2], [9, 5, 4, 1], [24, 7, 2, 2], [19, 5, 4, 1]],
-     "seams": [{"id": "F1", "face": "top", "x": 14, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 14, "y": 0, "len": 3}],
-     "enemies": [{"type": "letter", "x": 12, "y": 9}, {"type": "letter", "x": 18, "y": 9},
-                 {"type": "letter", "x": 26, "y": 9}, {"type": "wisp", "x": 16, "y": 4}],
-     "goal": [29, 7, 1, 2], "goal_requires_clear": True,
-     "lecterns": [{"x": 2, "y": 9}]},
+    dict(_copy.deepcopy(BOSS_ROOM), id="printing_line", title="خط الطباعة", region=P, boss={"type": "press", "x": 15, "y": 10}),
     {"id": "drying_lofts", "title": "سقائف التجفيف", "region": P,
      "hint": "الأوراق المطبوعة معلّقة لتجف. في الأعلى سطر لم يُطبع.",
      "size": [34, 14], "spawn": [2, 11], "ink": 1, "types": ["continuity"],
@@ -418,13 +418,13 @@ for r in press + [flue]:
     for key, items in PLACE.get(r["id"], {}).items():
         r.setdefault(key, []).extend(items)
 CHAIN3 = [("press_gate", 6, 6), ("type_foundry", 8, 8), ("gear_hall", 8, 3), ("composing_room", 6, 6),
-          ("press_floor", 6, 6), ("printing_line", 6, 6), ("drying_lofts", 8, 8)]
+          ("press_floor", 6, 6), ("printing_line", 7, 7), ("drying_lofts", 8, 8)]
 prev_id, p_exit, prev = "index_hall", 8, hall
 for rid, entry, exit_ in CHAIN3:
     r = by_id[rid]
     r["world_pos"] = [prev["world_pos"][0] + prev["size"][0], prev["world_pos"][1] + (p_exit + 3) - (entry + 3)]
     link(rid, "left", entry, 3, prev_id)
-    link(prev_id, "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+    link(prev_id, "right", p_exit, 3, rid, _way_on(prev, r))
     prev_id, p_exit, prev = rid, exit_, r
 foundry = by_id["type_foundry"]
 flue["world_pos"] = [foundry["world_pos"][0] + 17 - 1, foundry["world_pos"][1] - 22]
@@ -444,6 +444,8 @@ def _mirror(room):
     for key in ("pickups", "enemies", "coins", "lecterns", "vendors"):
         for it in room.get(key, []):
             it["x"] = W - it["x"]
+    if "boss" in room:
+        room["boss"]["x"] = W - room["boss"]["x"]
     room["spawn"] = [W - 1 - room["spawn"][0], room["spawn"][1]]
     return room
 
@@ -461,10 +463,10 @@ def T_seam(): return dict(size=[30, 12], spawn=[2, 9], solids=box(30, 12) + [[0,
 def T_invert(): return dict(size=[28, 12], spawn=[2, 9], solids=box(28, 12) + [[0, 9, 28, 3], [0, 0, 28, 2], [13, 4, 5, 1]],
                             seams=[{"id": "A", "face": "top", "x": 8, "y": 9, "len": 3}, {"id": "B", "face": "bottom", "x": 8, "y": 1, "len": 3}],
                             anchors=[[15, 2, 1, 0.6]], reach_extra=[[[9, 9], [15, 4]]], ground=[(22, 9)], air=[], vessel=(15, 4), rows=(6, 6), types=["inversion"])
-def T_arena(): return dict(size=[32, 12], spawn=[3, 9], solids=box(32, 12) + [[0, 9, 32, 3], [6, 7, 2, 2], [9, 5, 4, 1], [24, 7, 2, 2], [19, 5, 4, 1]],
-                           seams=[{"id": "F1", "face": "top", "x": 14, "y": 9, "len": 3}, {"id": "C1", "face": "bottom", "x": 14, "y": 0, "len": 3}],
-                           ground=[(12, 9), (18, 9), (26, 9)], air=[(16, 4), (10, 3)], goal=[29, 7, 1, 2], lecterns=[{"x": 2, "y": 9}],
-                           rows=(6, 6), types=["continuity", "inversion"], ink=2)
+def T_boss(w=23): return dict(_copy.deepcopy(BOSS_ROOM), size=[w, 12], solids=box(w, 12) + [[0, 10, w, 2]], ground=[], air=[], boss={"x": 15, "y": 10}, rows=(7, 7),
+                              seams=[{**q, "x": {22: w - 1, 16: w - 7}.get(q["x"], q["x"])} for q in _copy.deepcopy(BOSS_ROOM["seams"])])
+# The arena is as wide as the fight wants it (Dec 22, the owner); the same numbers as in tools/make_arenas.py.
+ARENA_W = {"quarry": 22, "stapler": 21, "sharpener": 21, "pinboard": 22, "glacier": 22, "scissors": 20, "typewriter": 22}
 def T_rest(): return dict(size=[34, 14], spawn=[2, 11], solids=box(34, 14) + [[0, 11, 34, 3], [6, 9, 3, 2], [11, 7, 3, 1], [16, 5, 3, 1], [21, 3, 4, 1], [26, 7, 3, 1], [28, 9, 3, 2]],
                           ground=[(20, 11)], air=[(14, 4)], line=(22, 3), lecterns=[{"x": 31, "y": 11}], rows=(8, 8))
 def T_hub(): return dict(size=[36, 14], spawn=[2, 11], solids=box(36, 14) + [[0, 11, 36, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 4, 1], [19, 3, 3, 1], [22, 7, 3, 1], [27, 9, 3, 2]],
@@ -489,7 +491,7 @@ def T_vast():
                 shard=(2, 25), coin=(30, 29), rows=(2, 2))
 
 TEMPLATES = {"gate": T_gate, "hall": T_hall, "pit": T_pit, "climb": T_climb, "seam": T_seam, "invert": T_invert,
-             "arena": T_arena, "rest": T_rest, "hub": T_hub, "vast": T_vast}
+             "boss": T_boss, "rest": T_rest, "hub": T_hub, "vast": T_vast}
 # slug, region key, Arabic name, creature kinds (walk/ground kinds first, flyers recognised by kind)
 REGION_LIST = [
     ("garden", "garden", "حديقة الهوامش المزهرة", ["thorn_crawler", "bloom_spitter", "seed_moth"]),
@@ -509,33 +511,55 @@ REGION_LIST = [
     ("calligraphy", "calligraphy", "حديقة الخط", ["reed_stalker", "dot_spitter", "knot_serpent"]),
     ("theatre", "theatre", "مسرح الحكايات", ["puppet_player", "shadow_double", "curtain_bat"]),
     ("draft", "draft", "المسودة الأولى", ["scribble", "eraser_crumb", "sketch_bird"]),
+    ("quarry", "quarry", "مقالع الممحاة", ["eraser_crawler", "pencil_digger", "eraser_dust"]),
+    ("steppe", "steppe", "سهوب المسطرة", ["ruler_soldier", "set_square", "drafting_pen"]),
+    ("stapler", "stapler", "قلعة الدبّاسة", ["stapler_soldier", "staple_cannon", "pin_bomb"]),
+    ("sharpener", "sharpener", "طواحين المبراة", ["spinning_sharpener", "sharp_pencil", "flying_shaving"]),
+    ("folded", "folded", "الأراضي المطويّة", ["paper_frog", "folded_fox", "paper_crane"]),
+    ("pinboard", "pinboard", "أطلس الدبابيس", ["pin_soldier", "file_clip", "sticky_note"]),
+    ("postal", "postal", "دهاليز البريد", ["biting_envelope", "rolling_parcel", "flying_stamp"]),
+    ("glacier", "glacier", "مثلجة المصحّح", ["corrector_bottle", "correction_tape", "whiteout_flake"]),
+    ("highlighter", "highlighter", "كهوف القلم المضيء", ["blackout_marker", "biting_cap", "glow_firefly"]),
+    ("observatory", "observatory", "مرصد البركار", ["compass_walker", "telescope_guard", "thorn_star"]),
+    ("scissors", "scissors", "وادي المقص", ["walking_scissors", "tape_roll", "paper_clipping"]),
+    ("typewriter", "typewriter", "هضاب الآلة الكاتبة", ["type_hammer", "biting_key", "ribbon_coil"]),
 ]
 REGION_INFO = {slug: (key, name, kinds) for slug, key, name, kinds in REGION_LIST}
+SECRET_SEALS = {"garden_4": "seal_inversion", "clock_4": "seal_recurrence", "tower_4": "seal_pause", "glass_4": "seal_rebound",
+                "wind_4": "seal_feather", "gutter_4": "seal_dash", "desk_4": "seal_spring"}
 FLYERS = {"seed_moth", "vane_bird", "cinder_note", "prism_mote", "dagger_bat", "kite_scribe", "ink_eel", "pendulum_bob",
-          "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird"}
+          "tear_fly", "cross_ref", "gutter_gull", "knot_serpent", "curtain_bat", "sketch_bird",
+          "eraser_dust", "drafting_pen", "pin_bomb", "flying_shaving", "paper_crane", "sticky_note", "flying_stamp", "whiteout_flake", "glow_firefly", "thorn_star", "paper_clipping", "ribbon_coil"}
 
 def make_area(slug, n, kind, rng, west):
     key, name, kinds = REGION_INFO[slug]
-    t = TEMPLATES[kind]()
+    t = T_boss(ARENA_W.get(slug, 23)) if kind == "boss" else TEMPLATES[kind]()
     rid = f"{slug}_{n}"
     room = {"id": rid, "order": 0, "title": f"{name} {n}", "region": key, "size": t["size"], "spawn": t["spawn"],
             "ink": t.get("ink", 1), "types": t.get("types", ["continuity"]), "solids": t["solids"], "seams": t.get("seams", []),
             "links": []}
     for k in ("spikes", "anchors", "reach_extra", "goal", "lecterns"):
         if k in t: room[k] = t[k]
-    if "goal" in t: room["goal_requires_clear"] = True
     walkers = [k for k in kinds if k not in FLYERS]; flyers = [k for k in kinds if k in FLYERS]
     en = [{"type": rng.choice(walkers), "x": x, "y": y} for x, y in t["ground"]]
     en += [{"type": rng.choice(flyers or walkers), "x": x, "y": y} for x, y in t["air"]]
     room["enemies"] = en
     pk = []
-    if "shard" in t: pk.append({"id": f"shard_{rid}", "type": "heart_shard", "x": t["shard"][0], "y": t["shard"][1]})
+    if "shard" in t:
+        # Dec 21, the owner: the extra relations are found, not given: each one waits in one region,
+        # far from the other, in the vast cavern's hidden west ledge, in place of that room's tear.
+        seal = SECRET_SEALS.get(rid)
+        if seal:
+            pk.append({"id": seal, "type": seal, "x": t["shard"][0], "y": t["shard"][1]})
+        else:
+            pk.append({"id": f"shard_{rid}", "type": "heart_shard", "x": t["shard"][0], "y": t["shard"][1]})
     if "vessel" in t: pk.append({"id": f"vessel_{rid}", "type": "ink_vessel", "x": t["vessel"][0], "y": t["vessel"][1]})
     if "line" in t: pk.append({"id": f"line_{rid}", "type": "line", "x": t["line"][0], "y": t["line"][1]})
     if pk: room["pickups"] = pk
+    if "boss" in t: room["boss"] = {"type": key, **t["boss"]}
     if "coin" in t: room["coins"] = [{"id": f"gold_{rid}", "x": t["coin"][0], "y": t["coin"][1], "value": 12}]
     left, right = t["rows"]
-    if west and kind in ("gate", "arena"):   # mirrored so the arena seal and the first rest face the way in
+    if west and kind in ("gate", "boss"):   # mirrored so the way on and the first rest face the way in
         _mirror(room)
     rooms.append(room); by_id[rid] = room
     return rid, left, right
@@ -543,7 +567,10 @@ def make_area(slug, n, kind, rng, west):
 def region_seq(slug, end_hub):
     rng = _random.Random(slug)
     middle = rng.sample(["hall", "pit", "climb", "seam", "invert"], 4)
-    return ["gate"] + middle[:2] + ["vast"] + middle[2:] + ["arena", "hub" if end_hub else "rest"], rng
+    if middle[3] not in ("hall", "invert"):   # only these have the floor for the passage under the boss
+        k = max(i for i in range(3) if middle[i] in ("hall", "invert"))
+        middle[k], middle[3] = middle[3], middle[k]
+    return ["gate"] + middle[:2] + ["vast"] + middle[2:] + ["boss", "hub" if end_hub else "rest"], rng
 
 def chain(prev_id, p_exit, items, west):
     """items: list of (rid, left_row, right_row). East: enter on the left; west: enter on the right."""
@@ -554,7 +581,7 @@ def chain(prev_id, p_exit, items, west):
         x = prev["world_pos"][0] - r["size"][0] if west else prev["world_pos"][0] + prev["size"][0]
         r["world_pos"] = [x, prev["world_pos"][1] + p_exit - entry]
         link(rid, "right" if west else "left", entry, 3, prev_id)
-        link(prev_id, "left" if west else "right", p_exit, 3, rid, {"sealed": "goal" in prev})
+        link(prev_id, "left" if west else "right", p_exit, 3, rid, _way_on(prev, r))
         prev_id, p_exit, prev = rid, exit_, r
     return prev_id, p_exit
 
@@ -597,14 +624,146 @@ def branch(hub_id, slug, west, end_hub=False):
 h = branch(ash_hub, "garden", True, end_hub=True)      # west, above the Press and the Archive
 h = branch(h, "wind", True, end_hub=True)               # further west and higher
 h = branch(h, "bindery", False, end_hub=True)           # back east, higher still
-branch(h, "footnote", False)
+h = branch(h, "footnote", False, end_hub=True)
+h = branch(h, "stapler", False, end_hub=True)           # regions added from the world bible (21 Dec)
+h = branch(h, "sharpener", False, end_hub=True)
+h = branch(h, "typewriter", True, end_hub=True)
+branch(h, "scissors", True)
 h = branch(seal_hub, "tower", False, end_hub=True)      # east above the Seal Vaults
 h = branch(h, "glass", False, end_hub=True)
 h = branch(h, "edge", True, end_hub=True)               # turns back west
-branch(h, "gutter", False)
+h = branch(h, "gutter", False, end_hub=True)
+h = branch(h, "glacier", False, end_hub=True)
+h = branch(h, "highlighter", False, end_hub=True)
+h = branch(h, "postal", True, end_hub=True)
+branch(h, "pinboard", True)
 h = branch(conc_hub, "sea", False, end_hub=True)        # east above the Concordance
 h = branch(h, "calligraphy", False, end_hub=True)
-branch(h, "desk", True)
+h = branch(h, "desk", True, end_hub=True)
+h = branch(h, "folded", False, end_hub=True)
+h = branch(h, "observatory", False, end_hub=True)
+h = branch(h, "quarry", False, end_hub=True)
+branch(h, "steppe", True)
+
+# ---------------------------------------------------------------- an open world (Dec 22, the owner)
+# A region's boss used to stand on the only way on: up to 13 fights to see the far regions. Now a
+# passage under every hall joins the room before it to the room after it, and shafts tie regions that
+# hang above one another into rings. Only the Calligrapher still guards the way out of the first city,
+# and the last region of a branch keeps what lies behind its boss for whoever beats him.
+
+def _floor_hole(room, want=None, ok=lambda a, step: True):
+    """Four columns of plain floor, three tiles thick, with nothing on or over them, nearest to column
+    [want]. Returns (first column, step on the left?)."""
+    W, H = room["size"]; f = H - 3
+    solid = lambda x, y: any(q[0] <= x < q[0] + q[2] and q[1] <= y < q[1] + q[3] for q in room["solids"])
+    busy = {x for q in room["seams"] if q["face"] == "top" for x in range(q["x"] - 1, q["x"] + q["len"] + 1)}
+    for key in ("pickups", "lecterns", "coins", "vendors"):
+        busy |= {int(i["x"]) + k for i in room.get(key, []) if i["y"] == f for k in (-1, 0, 1)}
+    busy |= {x for q in room.get("spikes", []) for x in range(int(q[0]) - 1, int(q[0] + q[2]) + 1)}
+    busy |= {int(e[0]) + k for pair in room.get("reach_extra", []) for e in pair if e[1] == f for k in (-1, 0, 1)}
+    busy |= {room["spawn"][0] + k for k in (-1, 0, 1)}
+    busy |= {x for l in room["links"] if l["side"] == "bottom" for x in range(l["at"] - 6, l["at"] + l["len"] + 6)}
+    best = []
+    for a in range(3, W - 7):
+        cols = range(a - 1, a + 5)
+        if any(x in busy for x in cols) or not all(solid(x, y) for x in cols for y in range(f, H)): continue
+        if any(solid(x, y) for x in cols for y in range(f - 4, f)): continue
+        best += [(abs(a - (want if want is not None else a)), a, step) for step in (True, False) if ok(a, step)]
+    return min(best)[1:] if best else None
+
+def _sink(room, a, step):
+    """Opens the floor: a well with one step in it. Returns the first column of the opening."""
+    H = room["size"][1]; at = a + 1 if step else a
+    carve(room, [a if step else a + 1, H - 3, 3, 1])      # three wide on top: a running jump clears it
+    carve(room, [a, H - 2, 4, 1]); carve(room, [at, H - 1, 3, 1])
+    for e in room.get("enemies", []):      # whoever stood there steps aside
+        if e["y"] == H - 3 and a - 2 < e["x"] < a + 5: e["x"] = a - 2
+    return at
+
+def _stair_top(at, step, W):
+    """The last ledges under such an opening (first column [at] of 3): row 1 on its far side, row 3 beside it."""
+    return [[at, 1, 1, 1], [at + 2, 3, 4, 1]] if step else [[at + 2, 1, 1, 1], [at - 3, 3, 4, 1]]
+
+def under_boss(boss_room):
+    near, far = [by_id[l["to"]] for l in boss_room["links"]]
+    if near["world_pos"][0] > far["world_pos"][0]: near, far = far, near
+    rid = "under_" + boss_room["id"]
+    a = _floor_hole(near, near["size"][0]); b = _floor_hole(far, 0)
+    assert a and b, f"{rid}: no floor to open"
+    ax, bx = _sink(near, a[0], True), _sink(far, b[0], False)
+    y = near["world_pos"][1] + near["size"][1]
+    assert y == far["world_pos"][1] + far["size"][1], rid
+    x0 = near["world_pos"][0] + ax - 2
+    W = far["world_pos"][0] + bx + 3 + 2 - x0
+    la, lb = 2, W - 5
+    solids = box(W, 10) + [[0, 7, W, 3]] + _stair_top(la, True, W) + _stair_top(lb, False, W)
+    solids += [[la + 7, 5, 3, 2], [lb - 7, 5, 3, 2]]
+    for x in range(la + 14, lb - 12, 9):          # low heaps to hop over on the way
+        solids.append([x, 6 if (x // 9) % 2 else 5, 2, 1 if (x // 9) % 2 else 2])
+    room = {"id": rid, "order": 0, "title": boss_room["title"], "region": boss_room["region"], "size": [W, 10],
+            "spawn": [la + 5, 7], "ink": 1, "types": ["continuity"], "solids": solids, "seams": [], "links": [],
+            "world_pos": [x0, y], "coins": [{"id": "gold_" + rid, "x": la + 8, "y": 5, "value": 8}]}
+    foes = [e["type"] for e in near.get("enemies", [])[:1]]
+    room["enemies"] = [{"type": k, "x": la + 14 + 9 * ((W // 2 - la - 14) // 9) + 5, "y": 7} for k in foes]   # between two heaps
+    rooms.append(room); by_id[rid] = room
+    for up, at, below in ((near, ax, la), (far, bx, lb)):
+        link(up["id"], "bottom", at, 3, rid)
+        link(rid, "top", below, 3, up["id"])
+
+LAST_OF_BRANCH = {"scissors", "pinboard", "steppe", "draft"}
+for r in [r for r in rooms if "boss" in r and r["id"] != "boss_calligrapher" and r["region"] not in LAST_OF_BRANCH]:
+    under_boss(r)
+
+def ring(low, high):
+    """A climbing shaft from the ceiling of a hall in region [low] to the floor of one in [high]."""
+    spots = []
+    for r in rooms:
+        if r.get("region") != low or any(l["side"] == "top" for l in r["links"]) or r["size"][1] != 14: continue
+        ledge = [q for q in r["solids"] if q[1] == 3 and q[2] in (3, 4) and q[3] == 1]
+        extra = None
+        if not ledge:
+            high5 = [q for q in r["solids"] if q[1] == 5 and q[2] == 4 and q[3] == 1]
+            if not high5: continue
+            extra = [high5[0][0] + 4, 3, 3, 1]
+            if extra[0] + 3 >= r["size"][0] - 1: continue
+        spots.append((r, (ledge or [extra])[0][0], extra))
+    best = None
+    for r, col, extra in spots:
+        cx, y1 = r["world_pos"][0] + col, r["world_pos"][1]
+        for u in rooms:
+            if u.get("region") != high or "boss" in u or u["id"].endswith(("_shaft", "_climb")): continue
+            ux, y0 = u["world_pos"][0], u["world_pos"][1] + u["size"][1]
+            H = y1 - y0
+            if H < 18: continue
+            for east in (True, False):       # the gallery at the top runs east or west to the opening
+                span = lambda a: (ux + a + 3 - (cx - 1) + 2) if east else (cx + 4 - (ux + a + 1 - 2))
+                hole = _floor_hole(u, None, lambda a, step: step != east and 22 <= span(a) <= 70)
+                if not hole: continue
+                W = span(hole[0]); sx = cx - 1 if east else cx + 4 - W
+                if any(q["world_pos"][0] < sx + W and sx < q["world_pos"][0] + q["size"][0]
+                       and q["world_pos"][1] < y1 and y0 < q["world_pos"][1] + q["size"][1] for q in rooms): continue
+                if best is None or H + W < best[0]: best = (H + W, r, col, extra, u, H, W, sx, east, hole)
+    assert best, f"no place for a ring from {low} to {high}"
+    _, r, col, extra, u, H, W, sx, east, (a, step) = best
+    if extra: r["solids"].append(extra)
+    at = _sink(u, a, step)
+    rid = f"{low}_{high}_climb"
+    s = {"id": rid, "order": 0, "title": f"{low}_{high}", "region": low, "size": [W, H], "spawn": [8, H - 4], "ink": 1,
+         "types": ["continuity"], "seams": [], "links": [], "world_pos": [sx, r["world_pos"][1] - H], "hint": "",
+         "solids": box(W, H) + [[0, H - 1, 12, 1], [5, H - 2, 2, 1], [7, H - 4, 4, 3], [11, 7, W - 11, H - 7]]
+                   + _stair_top(W - 5, False, W) + [[W - 12, 5, 3, 2]],
+         "enemies": [{"type": e["type"], "x": W - 10 if W < 34 else 18, "y": 5 if W < 34 else 7} for e in u.get("enemies", [])[:1]],
+         "coins": [{"id": "gold_" + rid, "x": W - 11, "y": 5, "value": 10}]}
+    for k, y in enumerate(range(H - 6, 8, -2)):      # ledges zigzag up to the gallery's floor, row 7
+        s["solids"].append([2 if k % 2 == 0 else 7, y, 4, 1])
+    if not east: _mirror(s)
+    rooms.append(s); by_id[rid] = s
+    link(r["id"], "top", col, 3, rid); link(rid, "bottom", 1 if east else W - 4, 3, r["id"])
+    link(u["id"], "bottom", at, 3, rid); link(rid, "top", W - 5 if east else 2, 3, u["id"])
+    print("ring", r["id"], "->", u["id"], [W, H])
+
+for low, high in (("press", "garden"), ("clock", "tower"), ("concordance", "glass"), ("theatre", "sea"), ("garden", "footnote")):
+    ring(low, high)
 
 # check every opening lines up with its partner, tile for tile
 def world_tiles(room, l):
@@ -640,6 +799,15 @@ for i, r in enumerate(rooms):
         assert ax + aw <= bx or bx + bw <= ax or ay + ah <= by_ or by_ + bh <= ay, f"{r['id']} overlaps {q['id']}"
 for k, r in enumerate(sorted(rooms, key=lambda r: (r["world_pos"][0], r["world_pos"][1]))):
     r["order"] = k
+# the world is open: once the Calligrapher falls no other boss stands on the way to any region
+seen, todo = {"movement"}, ["movement"]
+while todo:
+    r = by_id[todo.pop()]
+    if "boss" in r and r["id"] != "boss_calligrapher": continue
+    for l in r["links"]:
+        if l["to"] not in seen: seen.add(l["to"]); todo.append(l["to"])
+shut = {r["region"] for r in rooms if "region" in r} - {by_id[i].get("region") for i in seen}
+assert not shut, f"regions behind a boss: {shut}"
 print("world links OK")
 
 os.makedirs(OUT, exist_ok=True)

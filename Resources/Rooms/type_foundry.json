@@ -146,7 +146,7 @@
    "y": 11
   }
  ],
- "order": 26,
+ "order": 29,
  "links": [
   {
    "side": "left",
@@ -158,8 +158,7 @@
    "side": "right",
    "at": 8,
    "len": 3,
-   "to": "gear_hall",
-   "sealed": false
+   "to": "gear_hall"
   },
   {
    "side": "top",
@@ -169,7 +168,7 @@
   }
  ],
  "world_pos": [
-  416,
+  409,
   -2
  ]
 }

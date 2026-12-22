@@ -1,0 +1,116 @@
+{
+ "id": "postal_1",
+ "order": 271,
+ "title": "دهاليز البريد 1",
+ "region": "postal",
+ "size": [
+  26,
+  12
+ ],
+ "spawn": [
+  22,
+  9
+ ],
+ "ink": 1,
+ "types": [
+  "continuity"
+ ],
+ "solids": [
+  [
+   0,
+   0,
+   26,
+   1
+  ],
+  [
+   25,
+   0,
+   1,
+   6
+  ],
+  [
+   25,
+   9,
+   1,
+   3
+  ],
+  [
+   0,
+   0,
+   1,
+   6
+  ],
+  [
+   0,
+   9,
+   1,
+   3
+  ],
+  [
+   0,
+   9,
+   26,
+   3
+  ],
+  [
+   14,
+   7,
+   3,
+   2
+  ],
+  [
+   8,
+   5,
+   3,
+   1
+  ],
+  [
+   4,
+   7,
+   3,
+   2
+  ]
+ ],
+ "seams": [],
+ "links": [
+  {
+   "side": "right",
+   "at": 6,
+   "len": 3,
+   "to": "postal_shaft"
+  },
+  {
+   "side": "left",
+   "at": 6,
+   "len": 3,
+   "to": "postal_2"
+  }
+ ],
+ "lecterns": [
+  {
+   "x": 22,
+   "y": 9
+  }
+ ],
+ "enemies": [
+  {
+   "type": "biting_envelope",
+   "x": 5,
+   "y": 7
+  },
+  {
+   "type": "rolling_parcel",
+   "x": 13,
+   "y": 9
+  },
+  {
+   "type": "flying_stamp",
+   "x": 11,
+   "y": 3
+  }
+ ],
+ "world_pos": [
+  2112,
+  -462
+ ]
+}

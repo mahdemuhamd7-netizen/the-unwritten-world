@@ -1,6 +1,6 @@
 {
  "id": "glass_4",
- "order": 110,
+ "order": 164,
  "title": "محابر الزجاج 4",
  "region": "glass",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "glass_5",
-   "sealed": false
+   "to": "glass_5"
   }
  ],
  "enemies": [
@@ -187,8 +186,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_glass_4",
-   "type": "heart_shard",
+   "id": "seal_rebound",
+   "type": "seal_rebound",
    "x": 2,
    "y": 25
   }
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1506,
+  1463,
   -138
  ]
 }

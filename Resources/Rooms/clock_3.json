@@ -1,6 +1,6 @@
 {
  "id": "clock_3",
- "order": 84,
+ "order": 122,
  "title": "التقويم المسنّن 3",
  "region": "clock",
  "size": [
@@ -104,8 +104,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "clock_4",
-   "sealed": false
+   "to": "clock_4"
   }
  ],
  "spikes": [
@@ -141,7 +140,7 @@
   }
  ],
  "world_pos": [
-  1220,
+  1186,
   -15
  ]
 }

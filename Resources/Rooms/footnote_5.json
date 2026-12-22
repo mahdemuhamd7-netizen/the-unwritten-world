@@ -1,6 +1,6 @@
 {
  "id": "footnote_5",
- "order": 59,
+ "order": 66,
  "title": "كهوف الحواشي 5",
  "region": "footnote",
  "size": [
@@ -95,8 +95,7 @@
    "side": "right",
    "at": 3,
    "len": 3,
-   "to": "footnote_6",
-   "sealed": false
+   "to": "footnote_6"
   }
  ],
  "enemies": [
@@ -120,7 +119,7 @@
   }
  ],
  "world_pos": [
-  766,
+  750,
   -246
  ]
 }

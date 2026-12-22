@@ -1,6 +1,6 @@
 {
  "id": "sea_1",
- "order": 131,
+ "order": 192,
  "title": "بحر الطِّرس 1",
  "region": "sea",
  "size": [
@@ -83,8 +83,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "sea_2",
-   "sealed": false
+   "to": "sea_2"
   }
  ],
  "lecterns": [
@@ -111,7 +110,7 @@
   }
  ],
  "world_pos": [
-  1709,
+  1657,
   -86
  ]
 }

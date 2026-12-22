@@ -1,6 +1,6 @@
 {
  "id": "garden_3",
- "order": 60,
+ "order": 67,
  "title": "حديقة الهوامش المزهرة 3",
  "region": "garden",
  "size": [
@@ -113,8 +113,7 @@
    "side": "left",
    "at": 8,
    "len": 3,
-   "to": "garden_4",
-   "sealed": false
+   "to": "garden_4"
   }
  ],
  "spikes": [
@@ -151,7 +150,7 @@
   }
  ],
  "world_pos": [
-  772,
-  -73
+  751,
+  -68
  ]
 }

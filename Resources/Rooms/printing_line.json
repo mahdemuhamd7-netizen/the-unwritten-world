@@ -1,152 +1,109 @@
 {
- "id": "printing_line",
- "title": "خط الطباعة",
- "region": "press",
- "hint": "الحروف السائبة تحرس الخط. أسقطها كلها ليُفتح الختم.",
  "size": [
-  32,
+  23,
   12
  ],
  "spawn": [
-  3,
-  9
- ],
- "ink": 2,
- "types": [
-  "continuity",
-  "inversion"
+  2,
+  10
  ],
  "solids": [
   [
    0,
    0,
-   32,
+   23,
    1
   ],
   [
    0,
    0,
    1,
-   6
+   7
   ],
   [
    0,
-   9,
+   10,
    1,
-   3
-  ],
-  [
-   31,
-   0,
-   1,
-   6
-  ],
-  [
-   31,
-   9,
-   1,
-   3
-  ],
-  [
-   0,
-   9,
-   32,
-   3
-  ],
-  [
-   6,
-   7,
-   2,
    2
   ],
   [
-   9,
-   5,
-   4,
-   1
+   22,
+   0,
+   1,
+   7
   ],
   [
-   24,
-   7,
-   2,
+   22,
+   10,
+   1,
    2
   ],
   [
-   19,
-   5,
-   4,
-   1
+   0,
+   10,
+   23,
+   2
   ]
  ],
  "seams": [
   {
+   "id": "W1",
+   "face": "right",
+   "x": 0,
+   "y": 3,
+   "len": 3
+  },
+  {
+   "id": "W2",
+   "face": "left",
+   "x": 22,
+   "y": 3,
+   "len": 3
+  },
+  {
    "id": "F1",
    "face": "top",
-   "x": 14,
-   "y": 9,
+   "x": 4,
+   "y": 10,
    "len": 3
   },
   {
-   "id": "C1",
-   "face": "bottom",
-   "x": 14,
-   "y": 0,
-   "len": 3
-  }
- ],
- "enemies": [
-  {
-   "type": "letter",
-   "x": 12,
-   "y": 9
-  },
-  {
-   "type": "letter",
-   "x": 18,
-   "y": 9
-  },
-  {
-   "type": "letter",
-   "x": 26,
-   "y": 9
-  },
-  {
-   "type": "wisp",
+   "id": "F2",
+   "face": "top",
    "x": 16,
-   "y": 4
+   "y": 10,
+   "len": 3
   }
  ],
- "goal": [
-  29,
-  7,
-  1,
-  2
+ "types": [
+  "continuity"
  ],
- "goal_requires_clear": true,
- "lecterns": [
-  {
-   "x": 2,
-   "y": 9
-  }
- ],
- "order": 37,
+ "ink": 1,
+ "id": "printing_line",
+ "title": "خط الطباعة",
+ "region": "press",
+ "boss": {
+  "type": "press",
+  "x": 15,
+  "y": 10
+ },
+ "order": 41,
  "links": [
   {
    "side": "left",
-   "at": 6,
+   "at": 7,
    "len": 3,
    "to": "press_floor"
   },
   {
    "side": "right",
-   "at": 6,
+   "at": 7,
    "len": 3,
-   "to": "drying_lofts",
-   "sealed": true
+   "to": "drying_lofts"
   }
  ],
  "world_pos": [
-  538,
-  -5
+  531,
+  -6
  ]
 }

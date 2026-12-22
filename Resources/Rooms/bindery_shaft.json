@@ -1,6 +1,6 @@
 {
  "id": "bindery_shaft",
- "order": 17,
+ "order": 18,
  "title": "bindery_shaft",
  "hint": "",
  "size": [
@@ -216,12 +216,11 @@
    "side": "right",
    "at": 1,
    "len": 3,
-   "to": "bindery_1",
-   "sealed": false
+   "to": "bindery_1"
   }
  ],
  "world_pos": [
-  337,
+  330,
   -178
  ]
 }

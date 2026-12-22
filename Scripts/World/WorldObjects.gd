@@ -18,3 +18,8 @@ static func area_for(rect: Rect2, mask: int) -> Area2D:
 	a.collision_mask = mask
 	a.add_child(rect_shape_node(rect))
 	return a
+
+
+## The part of the world on screen, in [param n]'s own space.
+static func view_rect(n: CanvasItem) -> Rect2:
+	return (n.get_viewport_transform() * n.get_global_transform()).affine_inverse() * n.get_viewport_rect()

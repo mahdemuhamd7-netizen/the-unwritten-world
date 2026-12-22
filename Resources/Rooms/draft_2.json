@@ -1,6 +1,6 @@
 {
  "id": "draft_2",
- "order": 153,
+ "order": 246,
  "title": "المسودة الأولى 2",
  "region": "draft",
  "size": [
@@ -92,8 +92,7 @@
    "side": "right",
    "at": 6,
    "len": 3,
-   "to": "draft_3",
-   "sealed": false
+   "to": "draft_3"
   }
  ],
  "anchors": [
@@ -132,7 +131,7 @@
   }
  ],
  "world_pos": [
-  2022,
+  1961,
   -30
  ]
 }

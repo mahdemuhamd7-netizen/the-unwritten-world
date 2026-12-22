@@ -1,6 +1,6 @@
 {
  "id": "concordance_4",
- "order": 112,
+ "order": 166,
  "title": "الفهرس المفقود 4",
  "region": "concordance",
  "size": [
@@ -149,8 +149,7 @@
    "side": "right",
    "at": 2,
    "len": 3,
-   "to": "concordance_5",
-   "sealed": false
+   "to": "concordance_5"
   }
  ],
  "enemies": [
@@ -202,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1526,
+  1483,
   -21
  ]
 }
