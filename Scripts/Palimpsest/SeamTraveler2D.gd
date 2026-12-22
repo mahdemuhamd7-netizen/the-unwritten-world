@@ -66,6 +66,13 @@ func step(body: Node2D, center: Vector2, vel: Vector2, half: Vector2, dt: float)
 	var t: Dictionary = SeamManager.find_transit(body, center, vel, half, dt, self)
 	if t.is_empty():
 		return t
+	var from: SeamNode2D = t["from"]
+	if from.has_meta("brittle") and is_instance_valid(from.get_meta("brittle")):   # a seam on brittle vellum
+		var b: Brittle = from.get_meta("brittle")
+		var into := vel.dot(-from.normal)
+		if b.try_break(into):
+			return {}   # fast enough: it breaks, and the body falls on through instead of crossing
+		b.strain(into / b.threshold)
 	var link: SeamLink = t["link"]
 	_cooldowns[link.get_instance_id()] = WorldPhysics.TRANSIT_COOLDOWN
 	_count += 1

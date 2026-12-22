@@ -117,9 +117,7 @@ func _run() -> void:
 	Input.action_press("move_right")
 	var holding := true
 	for f in range(600):
-		if f == 260:   # the well has spun the hero up: scrape the link and drop onto the vellum
-			for l in SeamManager.graph.links.duplicate():
-				SeamManager.remove_link(l, "player_scrape")
+		# nothing more to do: each fall comes back faster until the vellum breaks under the hero
 		if holding and _player().global_position.x > 7.3 * 96.0:
 			Input.action_release("move_right")
 			holding = false
