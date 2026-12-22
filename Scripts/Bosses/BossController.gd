@@ -64,7 +64,7 @@ func _ready() -> void:
 	attacks.boss = self
 	attacks.load_attacks(ATTACKS)
 	rewards.boss_id = BOSS_ID
-	rewards.unlock_kind = SurfaceResolver.Kind.INVERSION
+	rewards.unlock_kind = -1   # the extra relations are found in hidden places, not given by a boss
 	rewards.reward_text = Lang.t("boss_reward")
 	health_sys.setup(MAX_HEALTH)
 	health_sys.depleted.connect(_die)
@@ -129,6 +129,7 @@ func _physics_process(delta: float) -> void:
 	var t := traveler.step(self, global_position, velocity, HALF, delta)
 	if not t.is_empty():
 		global_position = t["pos"]
+		reset_physics_interpolation()   # a seam crossing is a jump, not a slide
 		velocity = t["vel"]
 		AudioManager.play("transit_0", 0.5)
 	move_and_slide()

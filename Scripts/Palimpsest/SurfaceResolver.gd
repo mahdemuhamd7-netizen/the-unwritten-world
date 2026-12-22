@@ -3,7 +3,9 @@ extends RefCounted
 ## Pure math of PALIMPSEST (GDD section 5). No scene access, so it is unit-testable.
 ## Mirrored 1:1 by tools/palimpsest_sim.py, which verifies the formulas and the test rooms.
 
-enum Kind { CONTINUITY, INVERSION, RECURRENCE }
+## The basic link (CONTINUITY) and the optional ones found in hidden places (Dec 21, world bible):
+## REBOUND to PAUSE map like the basic link, then change how the body leaves (SeamTraveler2D).
+enum Kind { CONTINUITY, INVERSION, RECURRENCE, REBOUND, DASH, SPRING, FEATHER, PAUSE, ECHO, QUILL }
 
 const EPS := 2.0                    ## exit margin in front of the destination seam
 const FIT_TOL := 4.0                ## tolerance when checking that a body fits inside a seam
@@ -23,7 +25,7 @@ static func map_vector(v: Vector2, a: SeamNode2D, b: SeamNode2D, kind: int) -> V
 		return v
 	var lt := v.dot(a.tangent)
 	var ln := v.dot(a.normal)
-	if kind == Kind.CONTINUITY:
+	if kind != Kind.INVERSION:   # every kind but Inversion mirrors along the seam like the basic link
 		lt = -lt
 	ln = -ln
 	return b.tangent * lt + b.normal * ln

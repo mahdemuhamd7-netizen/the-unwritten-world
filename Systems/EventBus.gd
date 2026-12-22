@@ -22,6 +22,7 @@ signal enemies_cleared
 signal boss_health_changed(current: float, maximum: float)
 signal boss_phase_changed(phase: int)
 signal boss_defeated(boss_id: String)
+signal boss_bar(boss_name: String, ratio: float)   ## a region guardian's gauge; ratio below 0 hides it
 
 signal message(text: String, seconds: float)
 signal item_collected(kind: String, title: String, text: String)

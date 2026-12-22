@@ -30,3 +30,20 @@ From now on (owner, Dec 21): no existing asset is changed without before/after i
 | Tool icons | Assets/Art/Items/tool_stub.png, tool_ember.png, tool_spool.png | tools/make_items_v3.py | code shapes in ToolArt (kept as fallback) |
 | Cartographer (6 frames + portrait) | Assets/Art/NPC/cartographer_*.png | tools/make_npcs.py | code drawing in Vendor (kept as fallback) |
 | Panel vellum, buttons, shop map, title | Assets/Art/UI/panel_vellum.png, btn_*.png, shop_map.png, title_bg.png | tools/make_ui_v2.py | line boxes (fallback), flat brown ledge |
+
+## Props (Dec 21)
+- `Assets/Art/Props/{books,candles,stump,scrolls,bust,desk}.png` — painted by `tools/make_props.py` (240 px, 160-unit frame, base at bottom centre). Placed by `Scripts/World/Props.gd` on open floors, clear of seams, spawn, pickups, doors, goal and spikes. Status: integrated, NOT VERIFIED on device.
+
+## Baked rock shading (Dec 21)
+- `Assets/Shade/<md5>.png` — each room's depth shading, made by `Tests/BakeShade.tscn` (rerun after `tools/make_rooms.py`); CI checks every picture equals the live calculation byte for byte.
+
+## Bosses (painted parts)
+- `Assets/Art/Bosses/<boss>_<part>.png`, made by `tools/make_bosses.py` (colours read from `Scripts/Bosses/RegionBoss.gd`).
+- Parts by body: robed robe/arm, floater core/shard, machine frame/head/gear, beast shell/head, blob mass, hand palm/finger.
+- Canvas 160 units; the game draws 2 px a unit before the boss scale K. Drawn and moved by `RegionBoss._sprite`; the old shapes stay as fallback.
+- Status: generated, integrated, checked in Tests/BossPortraits and BossReel (19 of 19 beaten).
+
+## Landmarks and chronicle stones
+- `Assets/Art/Landmarks/<region>.png` (1024 x 1024): each region's great building, far off; `chronicle_stone.png`. Made by `tools/make_landmarks.py`.
+- Drawn by `Room._background` on a parallax layer (motion 0.2) between the far and mid paintings; the stone by `ChronicleStone`, stories in `Scripts/World/Landmarks.gd`.
+- Status: generated, integrated, checked in Tests/KingdomShots (20 of 20 regions have a stone).

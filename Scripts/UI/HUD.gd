@@ -6,6 +6,7 @@ extends CanvasLayer
 var main: Node
 var touch: TouchControls
 var room_data: Dictionary = {}
+var _shop_map_label: Label
 var health := 10
 var health_max := 10
 var ink_used := 0
@@ -70,6 +71,9 @@ func _ready() -> void:
 	EventBus.reading_changed.connect(_on_reading)
 	EventBus.boss_health_changed.connect(_on_boss_health)
 	EventBus.boss_defeated.connect(_on_boss_defeated)
+	EventBus.boss_bar.connect(func(n: String, r: float) -> void:
+		boss_name = n
+		boss_ratio = r)
 	EventBus.message.connect(show_message)
 	EventBus.link_rejected.connect(_on_rejected)
 	EventBus.item_collected.connect(_on_item)
@@ -221,7 +225,31 @@ func _process(delta: float) -> void:
 		toggle_pause()
 	elif Input.is_action_just_pressed("map") and not get_tree().paused:
 		main.show_map()
+	elif Input.is_action_just_pressed("inventory") and not get_tree().paused:
+		open_inventory()
 	_draw_layer.queue_redraw()
+
+
+var _inventory: Inventory
+
+
+## The satchel: tools, relations, items and belongings, over a paused world.
+func open_inventory() -> void:
+	if _inventory != null or (touch != null and touch.editing):
+		return
+	get_tree().paused = true
+	_inventory = Inventory.new()
+	_inventory.at_lectern = _lectern != null and is_instance_valid(_lectern)
+	if _inventory.at_lectern:
+		_inventory.page = 3   # resting at a lectern: the satchel opens on the upgrades
+	_inventory.closed.connect(func() -> void:
+		_inventory.queue_free()
+		_inventory = null
+		get_tree().paused = false
+		if not room_data.is_empty():
+			SeamManager.set_allowed(Room.relation_kinds(room_data))
+		EventBus.tools_changed.emit())
+	add_child(_inventory)
 
 
 func toggle_pause() -> void:
@@ -402,7 +430,7 @@ func _show_tools() -> void:
 			ToolArt.draw(icon, tool, Vector2(35, 35), 0.9, 1.0, -PI * 0.25 if tool == "nib" else 0.0))
 		row.add_child(icon)
 		var name_l := Label.new()
-		name_l.text = "%s  %d/%d" % [ToolArt.tool_name(tool), int(GameState.tool_charges.get(tool, 0)), int(ToolArt.MAX_CHARGES.get(tool, 3))]
+		name_l.text = "%s  %d/%d" % [ToolArt.tool_name(tool), int(GameState.tool_charges.get(tool, 0)), GameState.max_charges(tool)]
 		name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_l.add_theme_font_size_override("font_size", 28)
 		row.add_child(name_l)
@@ -560,7 +588,7 @@ func _build_shop() -> void:
 	_shop_say.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_shop_say.custom_minimum_size = Vector2(0, 84)
 	box.add_child(_shop_say)
-	var goods: Array = [["UI/shop_map.png", "shop_map_title", "map_desc", GameState.MAP_PRICE, _buy_map],
+	var goods: Array = [["UI/shop_map.png", "shop_map_title", "map_desc", GameState.map_price(_region()), _buy_map],
 		["Items/tool_spool.png", "refill_title", "refill_desc", GameState.REFILL_PRICE, _buy_refill]]
 	_shop_rows.clear()
 	for g: Array in goods:
@@ -575,7 +603,9 @@ func _build_shop() -> void:
 		var words := VBoxContainer.new()
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var t := Label.new()
-		t.text = Lang.t(String(g[1]))
+		t.text = Lang.t(String(g[1])) if String(g[1]) != "shop_map_title" else Lang.t("shop_map_title") % Lang.region(_region())
+		if String(g[1]) == "shop_map_title":
+			_shop_map_label = t
 		t.add_theme_font_size_override("font_size", 32)
 		words.add_child(t)
 		var d := Label.new()
@@ -612,12 +642,14 @@ func _build_shop() -> void:
 
 func _refresh_shop() -> void:
 	_shop_status.text = Lang.t("have") % GameState.coins
-	_shop_rows[0].disabled = GameState.has_map or GameState.coins < GameState.MAP_PRICE
-	if GameState.has_map:
-		_shop_rows[0].text = Lang.t("have_map")
+	var region := _region()
+	if _shop_map_label != null:
+		_shop_map_label.text = Lang.t("shop_map_title") % Lang.region(region)
+	_shop_rows[0].disabled = GameState.has_region_map(region) or GameState.coins < GameState.map_price(region)
+	_shop_rows[0].text = Lang.t("have_map") if GameState.has_region_map(region) else Lang.t("price") % GameState.map_price(region)
 	var full := true
 	for t in GameState.tools_owned:
-		if int(GameState.tool_charges.get(t, 0)) < int(ToolArt.MAX_CHARGES.get(String(t), 3)):
+		if int(GameState.tool_charges.get(t, 0)) < GameState.max_charges(String(t)):
 			full = false
 	_shop_rows[1].disabled = full or GameState.coins < GameState.REFILL_PRICE
 	_shop_rows[1].text = Lang.t("refill_none") if full else Lang.t("price") % GameState.REFILL_PRICE
@@ -627,11 +659,11 @@ func _open_shop() -> void:
 	get_tree().paused = true
 	_shop_btn.visible = false
 	_refresh_shop()
-	if GameState.has_map:
+	if GameState.has_region_map(_region()):
 		_say("cartographer_after")
 	elif not _met_cartographer:
 		_say("cartographer_greet")
-	elif GameState.coins < GameState.MAP_PRICE:
+	elif GameState.coins < GameState.map_price(_region()):
 		_say("cartographer_poor")
 	else:
 		_say("cartographer_greet")
@@ -652,8 +684,12 @@ func _buy_refill() -> void:
 	_refresh_shop()
 
 
+func _region() -> String:
+	return String(room_data.get("region", "city")) if room_data != null else "city"
+
+
 func _buy_map() -> void:
-	if GameState.buy_map():
+	if GameState.buy_map(_region()):
 		AudioManager.play("item_get")
 		_say("cartographer_thanks")
 	_refresh_shop()

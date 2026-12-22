@@ -28,6 +28,13 @@ func register_enemy(e: Node) -> void:
 	e.connect("defeated", _on_enemy_gone, CONNECT_ONE_SHOT)
 
 
+## An enemy taken out of the room without being fought (the region's guardian fights alone).
+func unregister_enemy(e: Node) -> void:
+	if e.is_connected("defeated", _on_enemy_gone):
+		e.disconnect("defeated", _on_enemy_gone)
+		enemies_alive -= 1
+
+
 func _on_enemy_gone() -> void:
 	enemies_alive -= 1
 	if enemies_alive <= 0 and not completed:

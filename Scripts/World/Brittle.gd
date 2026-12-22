@@ -6,6 +6,7 @@ var rect := Rect2()
 var threshold := 1300.0
 var seams: Array[SeamNode2D] = []
 var _broken := false
+var _strain := 0.0   ## 0..1: how close a fall through its seam has come to breaking it (cracks show it)
 
 
 func setup(p_rect: Rect2, p_threshold: float) -> void:
@@ -19,12 +20,25 @@ func setup(p_rect: Rect2, p_threshold: float) -> void:
 
 func attach_seam(s: SeamNode2D) -> void:
 	seams.append(s)
+	s.set_meta("brittle", self)
+
+
+## A fall through its seam that did not break it: it creaks and cracks, so the player sees that
+## more speed will do it (Dec 22, the owner was stuck looping above the sealed vellum).
+func strain(ratio: float) -> void:
+	if _broken or ratio <= _strain + 0.05:
+		return
+	_strain = clampf(ratio, 0.0, 1.0)
+	AudioManager.play("brittle", 0.7 + 0.4 * _strain, -10.0 + 6.0 * _strain)
+	InkFX.splash(get_parent(), rect.get_center(), rect.get_center() + Vector2(0, 80), int(4 + 8 * _strain), Color(0.85, 0.75, 0.55), 260.0)
+	queue_redraw()
 
 
 func try_break(speed_into: float) -> bool:
 	if _broken or speed_into < threshold:
 		return false
 	_broken = true
+	collision_layer = 0   # the body falls on through this very frame
 	for s in seams:
 		if is_instance_valid(s):
 			s.queue_free()
@@ -69,3 +83,10 @@ func _draw() -> void:
 		draw_line(Vector2(x, rect.position.y + 8.0), Vector2(x + 10.0, rect.end.y - 8.0), Color(0.4, 0.28, 0.15, 0.6), 2.0)
 	if threshold >= 2000.0:
 		draw_circle(rect.get_center(), 14.0, Color(0.7, 0.1, 0.1))
+	if _strain > 0.0:   # cracks spreading out from the seal
+		var c := rect.get_center()
+		for i in range(7):
+			var a := -PI * (i + 0.5) / 7.0 + PI
+			var reach := rect.size.x * 0.5 * _strain * (0.6 + 0.4 * sin(i * 2.7))
+			var mid := c + Vector2(cos(a) * reach * 0.5, sin(a) * rect.size.y * 0.3)
+			draw_polyline(PackedVector2Array([c, mid, c + Vector2(cos(a) * reach, sin(a) * rect.size.y * 0.45)]), Color(0.15, 0.08, 0.04), 3.0)

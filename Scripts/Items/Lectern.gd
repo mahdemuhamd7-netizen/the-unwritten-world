@@ -42,6 +42,9 @@ func _process(delta: float) -> void:
 func rest(p: PlayerController) -> void:
 	if _used > 0.0:
 		return
+	for b in get_tree().get_nodes_in_group("boss"):   # no rest while a guardian is fighting
+		if b is RegionBoss and (b as RegionBoss).state != RegionBoss.S.INTRO and (b as RegionBoss).state != RegionBoss.S.DEAD:
+			return
 	_used = 3.0
 	p.health.heal(999.0)
 	p.spawn_point = p.global_position

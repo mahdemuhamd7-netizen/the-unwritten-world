@@ -16,14 +16,28 @@ var boss: BossController
 var seal_body: StaticBody2D   ## blocks the right opening until the room's puzzle is solved
 
 
-func build(p_data: Dictionary) -> void:
-	data = p_data
-	room_size = Vector2(float(data["size"][0]), float(data["size"][1])) * T
+## The relations this room allows: its own types, filtered by what the player has put on the
+## reading wheel, plus the found exit-kinds wherever the basic link works.
+static func relation_kinds(data: Dictionary) -> Array[int]:
 	var kinds: Array[int] = []
 	for k in data.get("types", []):
 		var id := WorldPhysics.kind_from_name(String(k))
-		if id >= 0:
+		# the basic relation always; the others only once the player has found their seal
+		if id >= 0 and (id == SurfaceResolver.Kind.CONTINUITY or GameState.equipped_kinds().has(id)):
 			kinds.append(id)
+		if id == SurfaceResolver.Kind.CONTINUITY:   # the found exit-kinds work wherever the basic link does
+			for extra in GameState.equipped_kinds():
+				if extra >= SurfaceResolver.Kind.REBOUND and not kinds.has(extra):
+					kinds.append(extra)
+	if kinds.is_empty() and not (data.get("types", []) as Array).is_empty():
+		kinds.append(SurfaceResolver.Kind.CONTINUITY)
+	return kinds
+
+
+func build(p_data: Dictionary) -> void:
+	data = p_data
+	room_size = Vector2(float(data["size"][0]), float(data["size"][1])) * T
+	var kinds := relation_kinds(data)
 	var ink := int(data.get("ink", 1))
 	if not data.has("goal"):
 		ink += GameState.ink_vessels   # extra ink only where it cannot short-cut a puzzle
@@ -98,6 +112,7 @@ func build(p_data: Dictionary) -> void:
 			cr.setup(String(e["type"]))
 			cr.position = Vector2(float(e["x"]) * T, float(e["y"]) * T - (0.0 if cr.flies() else Creature.HALF.y + 2.0))
 			add_child(cr)
+			_creatures.append(cr)
 			puzzle.register_enemy(cr)
 		elif String(e["type"]) == "wisp":
 			var w := PageWisp.new()
@@ -208,6 +223,220 @@ func _foliage(region: String) -> void:
 			f.tops.append(top)
 	add_child(f)
 	f.grow()
+	_place_creatures(f.tops)
+	var guardian := RegionBossArena.boss_for_room(data)
+	if guardian != "" and not GameState.bosses_defeated.has(guardian):
+		for cr in _creatures:   # the guardian fights alone
+			puzzle.unregister_enemy(cr)
+			cr.queue_free()
+		_creatures.clear()
+		var arena := RegionBossArena.new()
+		arena.room = self
+		arena.boss_id = guardian
+		arena.tops = f.tops
+		add_child(arena)
+	_props(region, f.tops)
+
+
+var _creatures: Array[Creature] = []
+
+
+## Each creature where its nature puts it (Dec 21, the owner: "enemies in logical places, not
+## random"): a charger on the longest run of floor, a hopper by a ledge's edge, a shooter up high
+## where it can watch the way through, a flyer in the widest open air. Never by the way in.
+## Placement depends only on the room's shape, so it is the same every visit.
+func _place_creatures(tops: Array[Dictionary]) -> void:
+	if _creatures.is_empty() or tops.is_empty() or data.has("boss") or bool(data.get("goal_requires_clear", false)):
+		return   # a room that must be cleared keeps its tested places, so every foe stays reachable
+	var spawn := spawn_position()
+	var taken: Array[Vector2] = [spawn]
+	for l in links():   # the ways in: nobody waits right at a door
+		var side := String(l.get("side", ""))
+		var at := float(l.get("at", 0)) * T
+		match side:
+			"left": taken.append(Vector2(0, at))
+			"right": taken.append(Vector2(room_size.x, at))
+			"top": taken.append(Vector2(at, 0))
+			"bottom": taken.append(Vector2(at, room_size.y))
+	var clear := func(p: Vector2, gap: float) -> bool:
+		for q in taken:
+			if q.distance_to(p) < gap:
+				return false
+		return true
+	var floor_y := 0.0
+	for tp in tops:
+		floor_y = maxf(floor_y, float(tp["y"]))
+	for cr in _creatures:
+		var best := Vector2.INF
+		var best_score := -INF
+		for tp in tops:
+			var x0 := float(tp["x0"]) + T * 0.8
+			var x1 := float(tp["x1"]) - T * 0.8
+			var y := float(tp["y"])
+			if x1 <= x0:
+				continue
+			var w := x1 - x0
+			var steps := maxi(1, int(w / T))
+			for i in range(steps + 1):
+				var x := lerpf(x0, x1, float(i) / float(steps))
+				var p := Vector2(x, y)
+				var score := 0.0
+				match cr.arch:
+					"charger", "walker":   # long runs of floor, mid-run
+						score = w * 0.01 - absf(x - (x0 + x1) * 0.5) * 0.004
+					"hopper":   # close to a ledge's edge, with somewhere to leap
+						score = 6.0 - minf(x - x0, x1 - x) / T + (2.0 if y < floor_y - T else 0.0)
+					"shooter":   # high ground, looking over the floor below
+						score = (floor_y - y) / T * 1.5 + (1.0 if w < T * 6.0 else 0.0)
+					"flyer":   # the open air above a wide floor
+						p = Vector2(x, y - T * 3.5)
+						score = w * 0.008 + (floor_y - y) * 0.0
+				if p.y < T * 1.5:
+					continue
+				if not clear.call(p, T * 5.0):
+					score -= 100.0
+				score += fposmod(sin(p.x * 0.013 + p.y * 0.007) * 437.58, 1.0) * 0.3   # a fixed tie-break
+				if score > best_score:
+					best_score = score
+					best = p
+		if best == Vector2.INF or best_score < -50.0:
+			continue   # no good spot: it keeps the place the room gave it
+		cr.position = best - Vector2(0.0, 0.0 if cr.flies() else Creature.HALF.y + 2.0)
+		cr.home = cr.position
+		cr.reset_physics_interpolation()
+		taken.append(best)
+
+
+## Props on the open floors, kept away from everything the player must see or reach.
+func _props(region: String, tops: Array[Dictionary]) -> void:
+	var keep: Array[Rect2] = []
+	keep.append(Rect2(spawn_position() - Vector2(T * 2.0, T * 2.0), Vector2(T * 4.0, T * 4.0)))
+	for sid in seams_by_id:
+		var sn: SeamNode2D = seams_by_id[sid]
+		keep.append(Rect2(sn.origin, Vector2.ZERO).expand(sn.origin + sn.tangent * sn.length).grow(T * 0.9))
+	for key in ["pickups", "coins", "vendors", "lecterns", "enemies"]:
+		for it in data.get(key, []):
+			keep.append(Rect2(Vector2(float(it["x"]), float(it["y"]) - 2.0) * T - Vector2(T, 0), Vector2(T * 3.0, T * 2.5)))
+	for d in data.get("doors", []):
+		keep.append(_rect(d["rect"]).grow(T))
+	for sw in data.get("switches", []):
+		keep.append(_rect(sw["rect"]).grow(T))
+	if data.has("goal"):
+		keep.append(_rect(data["goal"]).grow(T))
+	for sp in art.spikes:
+		keep.append(sp.grow(T))
+	for st in _stashes(tops, keep):
+		keep.append(Rect2(st.position - Vector2(T * 1.5, T * 2.0), Vector2(T * 3.0, T * 2.0)))
+	var stone := _chronicle(tops, keep)
+	if stone != null:
+		keep.append(Rect2(stone.position - Vector2(T * 1.5, T * 2.2), Vector2(T * 3.0, T * 2.2)))
+	var pr := Props.new()
+	pr.region = region
+	pr.z_index = 1
+	pr.place(tops, keep, String(data["id"]))
+	add_child(pr)
+
+
+## The region's chronicle stone, in its first room (with the cartographer if it has one): on clear floor
+## away from the way in, so the hero comes on it while crossing the room.
+func _chronicle(tops: Array[Dictionary], keep: Array[Rect2]) -> ChronicleStone:
+	var reg := String(data.get("region", "city"))
+	if not Landmarks.DATA.has(reg) or _first_room(reg) != String(data["id"]) or data.has("boss"):
+		return null
+	var spawn := spawn_position()
+	var best := Vector2.INF
+	var best_score := -INF
+	for near in [T * 6.0, T * 2.0]:   # a small room: nearer the way in rather than none
+		if best != Vector2.INF:
+			break
+		best_score = -INF
+		best = _chronicle_spot(tops, keep, spawn, near)
+	if best == Vector2.INF:
+		return null
+	var s := ChronicleStone.new()
+	s.setup(best, reg)
+	add_child(s)
+	return s
+
+
+func _chronicle_spot(tops: Array[Dictionary], keep: Array[Rect2], spawn: Vector2, near: float) -> Vector2:
+	var best := Vector2.INF
+	var best_score := -INF
+	for tp in tops:
+		var x0 := float(tp["x0"]) + T * 1.5
+		var x1 := float(tp["x1"]) - T * 1.5
+		var x := x0
+		while x <= x1:
+			var at := Vector2(x, float(tp["y"]))
+			var foot := Rect2(at - Vector2(T * 1.2, T * 2.2), Vector2(T * 2.4, T * 2.2))
+			var clear := true
+			for r in keep:
+				if r.intersects(foot):
+					clear = false
+					break
+			var d := at.distance_to(spawn)
+			if clear and d > near:
+				var score := -absf(d - room_size.x * 0.4) - absf(at.y - spawn.y) * 2.0
+				if score > best_score:
+					best_score = score
+					best = at
+			x += T
+	return best
+
+
+## The golden pages' hiding places, chosen by the room's shape so they reward looking around:
+## a writing bureau at the far end of the room, a pen case on the highest ledge, old jars in the
+## corners where a floor meets a wall. Never on a seam, the spawn, a pickup or spikes.
+func _stashes(tops: Array[Dictionary], keep: Array[Rect2]) -> Array[Stash]:
+	var out: Array[Stash] = []
+	if data.has("boss") or tops.is_empty():
+		return out
+	var spawn := spawn_position()
+	var free := func(at: Vector2) -> bool:
+		var foot := Rect2(at - Vector2(T * 0.7, T * 1.6), Vector2(T * 1.4, T * 1.6))
+		for r in keep:
+			if r.intersects(foot):
+				return false
+		for st in out:
+			if st.position.distance_to(at) < T * 2.5:
+				return false
+		return true
+	var picks: Array = []   # [kind, floor point]
+	var far_top: Dictionary = {}
+	var far_d := 0.0
+	var high_top: Dictionary = {}
+	for tp in tops:
+		var w := float(tp["x1"]) - float(tp["x0"])
+		var y := float(tp["y"])
+		for end in [float(tp["x0"]) + T * 1.2, float(tp["x1"]) - T * 1.2]:
+			var d := Vector2(end, y).distance_to(spawn)
+			if w >= T * 4.0 and d > far_d:
+				far_d = d
+				far_top = {"at": Vector2(end, y)}
+		if w >= T * 2.0 and y < spawn.y - T * 2.5 and (high_top.is_empty() or y < float(high_top["y"])):
+			high_top = {"y": y, "at": Vector2((float(tp["x0"]) + float(tp["x1"])) * 0.5, y)}
+	if not far_top.is_empty() and room_size.x >= T * 20.0:
+		picks.append(["bureau", far_top["at"]])
+	if not high_top.is_empty():
+		picks.append(["pencase", high_top["at"]])
+	var jars := 0
+	for tp in tops:
+		if jars >= 2:
+			break
+		if float(tp["x1"]) - float(tp["x0"]) < T * 3.0:
+			continue
+		var left := int(float(tp["x0"]) / T + float(tp["y"]) / T) % 2 == 0
+		picks.append(["jar", Vector2(float(tp["x0"]) + T * 0.8 if left else float(tp["x1"]) - T * 0.8, float(tp["y"]))])
+		jars += 1
+	for pk in picks:
+		var at: Vector2 = pk[1]
+		if not free.call(at):
+			continue
+		var st := Stash.new()
+		st.setup(String(pk[0]), "stash_%s_%d" % [String(data["id"]), out.size()], at)
+		add_child(st)
+		out.append(st)
+	return out
 
 
 func _subtract(r: Rect2, c: Rect2) -> Array[Rect2]:
@@ -274,6 +503,42 @@ func _enemy_walls() -> void:
 		body.add_child(WorldObjects.rect_shape_node(r))
 
 
+## The first room of a region that has no cartographer of its own (by the rooms' order).
+static var _carto := {}
+
+
+static func _cartographer_room(region: String) -> String:
+	if _carto.is_empty():
+		var has_vendor := {}
+		for r in RoomData.ROOMS:
+			var reg := String(r.get("region", "city"))
+			if not (r.get("vendors", []) as Array).is_empty():
+				has_vendor[reg] = true
+		for r in RoomData.ROOMS:
+			var reg := String(r.get("region", "city"))
+			if has_vendor.has(reg) or r.has("boss") or r.has("goal"):
+				continue
+			if not _carto.has(reg) or int(r.get("order", 0)) < int(RoomData.get_room(_carto[reg]).get("order", 0)):
+				_carto[reg] = String(r["id"])
+	return String(_carto.get(region, ""))
+
+
+## The first room of every region (by order, no boss or goal): where its chronicle stone stands.
+static var _first := {}
+
+
+static func _first_room(region: String) -> String:
+	if _first.is_empty():
+		for r in RoomData.ROOMS:
+			var reg := String(r.get("region", "city"))
+			if r.has("boss") or int(r["size"][0]) < 24:   # a small gallery has no floor to spare
+				continue
+			if not _first.has(reg) or int(r.get("order", 0)) < int(RoomData.get_room(_first[reg]).get("order", 0)):
+				_first[reg] = String(r["id"])
+	var c := _cartographer_room(region)
+	return c if c != "" else String(_first.get(region, ""))
+
+
 func _pickups() -> void:
 	for pk in data.get("pickups", []):
 		var pid := String(pk["id"])
@@ -295,6 +560,17 @@ func _pickups() -> void:
 		var v := Vendor.new()
 		v.setup(Vector2(float(vd["x"]) * T + T * 0.5, float(vd["y"]) * T))
 		add_child(v)
+	if data.get("vendors", []).is_empty() and _cartographer_room(String(data.get("region", "city"))) == String(data["id"]):
+		# every region sells its own map (Dec 21): the cartographer waits on the floor by the way in
+		var sp := spawn_position() + Vector2(0.0, PlayerController.HALF.y + 2.0)
+		var dx := T * 3.0 if sp.x < room_size.x * 0.5 else -T * 3.0
+		var at := Vector2(sp.x + dx, sp.y)
+		var q := PhysicsRayQueryParameters2D.create(at - Vector2(0, T), at + Vector2(0, T * 0.5), WorldPhysics.LAYER_WORLD)
+		if get_world_2d() != null and get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+			at = sp + Vector2(dx * 0.5, 0.0)   # no floor there: stand nearer the way in
+		var cv := Vendor.new()
+		cv.setup(at)
+		add_child(cv)
 	for lc in data.get("lecterns", []):
 		var l := Lectern.new()
 		l.setup(Vector2(float(lc["x"]) * T + T * 0.5, float(lc["y"]) * T))
@@ -355,6 +631,20 @@ func _background() -> void:
 		return
 	var view_h := 1080.0
 	_layer(pb, far_tex, 0.12, -60.0 + 0.12 * maxf(room_size.y - view_h, 0.0) * 0.5)
+	var lm := ArtLibrary.texture("Landmarks/%s.png" % String(data.get("region", "city")))
+	if lm != null:   # the region's great building, far off, once (it does not repeat like the painted layers)
+		var ll := ParallaxLayer.new()
+		ll.motion_scale = Vector2(0.2, 0.2)
+		pb.add_child(ll)
+		var spr := Sprite2D.new()
+		spr.texture = lm
+		spr.centered = false
+		var k := 1.1
+		spr.scale = Vector2(k, k)
+		spr.position = Vector2(960.0 + 0.2 * maxf(room_size.x * 0.5 - 960.0, 0.0) - lm.get_width() * k * 0.5,
+			view_h * 0.62 - lm.get_height() * k * 0.95 + 0.2 * maxf(room_size.y - view_h, 0.0) * 0.5)   # its foot in the haze above the mid layer
+		spr.modulate = Color(_tint, 0.9)
+		ll.add_child(spr)
 	var mid_tex := ArtLibrary.texture("Environment/%s/bg_mid.png" % folder)
 	if mid_tex != null:
 		_layer(pb, mid_tex, 0.4, view_h - mid_tex.get_height() * _art_scale(mid_tex) + 140.0 + 0.4 * maxf(room_size.y - view_h, 0.0))

@@ -28,6 +28,7 @@ func _physics_process(delta: float) -> void:
 	var t := traveler.step(self, global_position, velocity, Vector2(radius, radius), delta)
 	if not t.is_empty():
 		global_position = t["pos"]
+		reset_physics_interpolation()   # a seam crossing is a jump, not a slide
 		velocity = t["vel"]
 		var link: SeamLink = t["link"]
 		if link.owner_tag == "player" and team != "player":

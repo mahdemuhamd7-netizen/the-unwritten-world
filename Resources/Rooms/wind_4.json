@@ -187,8 +187,8 @@
  ],
  "pickups": [
   {
-   "id": "shard_wind_4",
-   "type": "heart_shard",
+   "id": "seal_feather",
+   "type": "seal_feather",
    "x": 2,
    "y": 25
   }

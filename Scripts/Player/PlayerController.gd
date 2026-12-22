@@ -85,6 +85,8 @@ func _physics_process(delta: float) -> void:
 
 	var target := input_x * tuning.run_speed
 	var accel := tuning.ground_accel if on_floor else tuning.air_accel
+	if not on_floor and traveler.momentum_timer > 0.0:
+		accel *= 0.15   # a dash or a rebound carries the body; the stick only steers
 	if on_floor and absf(target) < 1.0:
 		accel = tuning.ground_friction
 	v_along = move_toward(v_along, target, accel * delta)
@@ -92,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		if swing_lock <= 0.0:   # a swing keeps its side until it ends (no mirrored arc when turning mid-cut)
 			facing = 1 if input_x > 0.0 else -1
 
-	coyote = tuning.coyote_time if on_floor else maxf(coyote - delta, 0.0)
+	coyote = tuning.coyote_time if (on_floor or traveler.hover_timer > 0.0) else maxf(coyote - delta, 0.0)
 	if Input.is_action_just_pressed("jump") and controls_locked <= 0.0:
 		jump_buffer = tuning.jump_buffer
 	else:
@@ -100,6 +102,7 @@ func _physics_process(delta: float) -> void:
 	if jump_buffer > 0.0 and coyote > 0.0:
 		v_g = -tuning.jump_velocity()
 		jumping = true
+		traveler.hover_timer = 0.0   # a jump ends a pause in the air
 		jump_buffer = 0.0
 		coyote = 0.0
 		AudioManager.play("jump")
@@ -110,7 +113,12 @@ func _physics_process(delta: float) -> void:
 	if v_g >= 0.0:
 		jumping = false
 	var grav := tuning.gravity_rise if (jumping and held and v_g < 0.0) else tuning.gravity_fall
+	if held and not on_floor and absf(v_g) < 150.0 and traveler.momentum_timer <= 0.0:
+		grav *= 0.55   # a brief float at the top of a held jump: time to aim the landing
 	v_g = minf(v_g + grav * delta, traveler.terminal_speed())
+	if traveler.hover_timer > 0.0 and not jumping:   # PAUSE: held in the air, free to plan the next jump
+		v_g = 0.0
+		v_along *= 0.9
 	velocity = axis * v_along + g * v_g
 
 	# PALIMPSEST transit happens before collision, using the motion of this frame
@@ -118,6 +126,7 @@ func _physics_process(delta: float) -> void:
 	var t := traveler.step(self, global_position, velocity, HALF, delta)
 	if not t.is_empty():
 		global_position = t["pos"]
+		reset_physics_interpolation()   # a seam crossing is a jump, not a slide
 		velocity = t["vel"]
 		frac = 1.0 - float(t["tau"])
 		jumping = false
@@ -336,6 +345,7 @@ func apply_upgrades() -> void:
 
 func respawn() -> void:
 	global_position = spawn_point
+	reset_physics_interpolation()
 	velocity = Vector2.ZERO
 	traveler.reset_gravity()
 	invuln = 0.6
@@ -346,3 +356,28 @@ func _on_died() -> void:
 	velocity = Vector2.ZERO
 	abilities.force_stop()
 	EventBus.player_died.emit()
+
+
+## The exit-kinds that act after the body has come out: REPETITION stands an ink copy at the seam
+## you went in by, FREE WRITING writes a ledge under your feet.
+func seam_after(kind: int, entry: Vector2) -> void:
+	if dead:
+		return
+	var host := get_parent()
+	if kind == SurfaceResolver.Kind.ECHO:
+		var e := InkEcho.new()
+		e.frames = visual.history.duplicate()
+		var shift := entry - global_position   # the copy does your moves again from where you went in
+		for i in range(e.frames.size()):
+			var fr: Dictionary = e.frames[i].duplicate()
+			fr["pos"] = (fr["pos"] as Vector2) + shift
+			e.frames[i] = fr
+		e.damage = tuning.attack_damage * GameState.damage_multiplier() * 0.6
+		e.tint = WorldPhysics.KIND_COLORS[kind]
+		host.add_child(e)
+	elif kind == SurfaceResolver.Kind.QUILL:
+		var l := InkLedge.new()
+		l.position = global_position + traveler.gravity_dir * (HALF.y + 14.0)
+		l.rotation = traveler.gravity_dir.angle() - PI * 0.5
+		l.tint = WorldPhysics.KIND_COLORS[kind]
+		host.add_child(l)
