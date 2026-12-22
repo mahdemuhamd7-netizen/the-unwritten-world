@@ -1,6 +1,6 @@
 {
  "id": "edge_4",
- "order": 148,
+ "order": 165,
  "title": "حافة الورقة 4",
  "region": "edge",
  "size": [
@@ -159,12 +159,12 @@
    "y": 29
   },
   {
-   "type": "void_mouth",
+   "type": "blank_one",
    "x": 44,
    "y": 29
   },
   {
-   "type": "blank_one",
+   "type": "void_mouth",
    "x": 40,
    "y": 5
   },

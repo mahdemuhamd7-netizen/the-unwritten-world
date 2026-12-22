@@ -1,6 +1,6 @@
 {
  "id": "garden_4",
- "order": 56,
+ "order": 64,
  "title": "حديقة الهوامش المزهرة 4",
  "region": "garden",
  "size": [
@@ -154,7 +154,7 @@
  ],
  "enemies": [
   {
-   "type": "bloom_spitter",
+   "type": "thorn_crawler",
    "x": 20,
    "y": 29
   },
@@ -164,7 +164,7 @@
    "y": 29
   },
   {
-   "type": "thorn_crawler",
+   "type": "bloom_spitter",
    "x": 40,
    "y": 5
   },
@@ -201,7 +201,7 @@
   }
  ],
  "world_pos": [
-  687,
-  -67
+  691,
+  -62
  ]
 }

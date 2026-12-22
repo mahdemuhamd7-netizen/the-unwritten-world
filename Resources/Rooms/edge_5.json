@@ -1,6 +1,6 @@
 {
  "id": "edge_5",
- "order": 144,
+ "order": 161,
  "title": "حافة الورقة 5",
  "region": "edge",
  "size": [
@@ -100,7 +100,7 @@
  ],
  "enemies": [
   {
-   "type": "blank_one",
+   "type": "void_mouth",
    "x": 13,
    "y": 11
   },

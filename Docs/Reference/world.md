@@ -45,6 +45,11 @@ Lost Concordance (hub) → Theatre of Stories → First Draft. Branches climb fr
 Ash hub ↑ Garden (west) ↑ Wind (west) ↑ Bindery (east) ↑ Footnote (east);
 Seal hub ↑ Tower (east) ↑ Glass (east) ↑ Edge (west) ↑ Gutter (east);
 Concordance hub ↑ Sea (east) ↑ Calligraphy (east) ↑ Desk (west).
+The world is open (Dec 22): `under_<boss room>` passages run beneath every boss's hall, so no region
+waits behind a fight; `<low>_<high>_climb` shafts make rings (Press–Garden, Clock–Tower,
+Concordance–Glass, Theatre–Sea, Garden–Footnote). Only the Calligrapher must fall first, and at the
+end of a branch (scissors, pinboard, steppe, draft) the last room stays behind its boss.
+Tests/OpenWays climbs through all of them with the real hero.
 Areas are built in tools/make_rooms.py from tested templates (gate, hall, pit, climb, seam, invert,
 boss, rest, hub). Creatures: Scripts/Enemies/Creature.gd (KINDS).
 

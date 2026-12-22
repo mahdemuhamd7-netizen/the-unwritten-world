@@ -55,7 +55,7 @@ func _ready() -> void:
 	box.setup(self, "boss", half * 1.85)
 	_box = box.get_child(0) as CollisionShape2D
 	add_child(box)
-	body = BossRig.new()
+	body = _new_body()
 	body.setup(id, spec)
 	add_child(body)
 	if spec.get("twin", false):
@@ -73,6 +73,35 @@ func _ready() -> void:
 		body.modulate = Color(0.45, 0.45, 0.52)
 	else:
 		body.visible = false
+
+
+func _new_body() -> BossBody:
+	return BossRig.new()
+
+
+## How many bodies or tempers he goes through.
+func phases() -> int:
+	return 3
+
+
+## The share of his life at which the phase he is in ends.
+func _ends_at() -> float:
+	return [0.6, 0.28, 0.0][phase - 1]
+
+
+## What he can do now.
+func moves() -> Array:
+	return spec["moves"]
+
+
+## Does he, as he is now, touch a hero standing at [param q]?
+func touches(q: Vector2) -> bool:
+	var c := position + Vector2(0, half.y * 0.1)
+	var h := half * Vector2(0.62, 0.8)
+	if low:
+		c.y = area.end.y - LOW * 0.5
+		h = Vector2(half.x * 0.9, LOW * 0.5)
+	return CombatSystem.rects_touch(c, h, q, PlayerController.HALF)
 
 
 func _exit_tree() -> void:
@@ -126,14 +155,7 @@ func _physics_process(delta: float) -> void:
 
 func _touch() -> void:
 	var p := hero()
-	if p == null:
-		return
-	var c := position + Vector2(0, half.y * 0.1)
-	var h := half * Vector2(0.62, 0.8)
-	if low:
-		c.y = area.end.y - LOW * 0.5
-		h = Vector2(half.x * 0.9, LOW * 0.5)
-	if CombatSystem.rects_touch(c, h, p.position, PlayerController.HALF) and p.take_hit(1.0, position):
+	if p != null and touches(p.position) and p.take_hit(1.0, position):
 		_touch_cd = 0.8
 
 
@@ -300,11 +322,11 @@ func _roar(power: float) -> void:
 
 func _brain(opening := false) -> void:
 	while true:
-		var moves: Array = spec["moves"]
-		var pick: Array = moves[0]
+		var all := moves()
+		var pick: Array = all[0]
 		if not opening:
 			while true:
-				pick = moves[randi() % moves.size()]
+				pick = all[randi() % all.size()]
 				if String(pick[0]) != _last:
 					break
 		opening = false
@@ -402,7 +424,7 @@ func take_hit(_damage: float, from_pos: Vector2, _kind := "body", source := "mel
 	AudioManager.play("brittle", 0.8, -8.0)
 	if hp <= 0.0:
 		_die()
-	elif (phase == 1 and hp < hp_max * 0.6) or (phase == 2 and hp < hp_max * 0.28):
+	elif phase < phases() and hp < hp_max * _ends_at():
 		_next_phase()
 	elif _poise >= STAGGER and state == "fight" and area.has_point(position):
 		_stagger()

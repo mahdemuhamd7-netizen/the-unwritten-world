@@ -171,12 +171,7 @@ func _score(dir: float, lasts: float, leap: bool, threats: Array, vb: float) -> 
 func _struck(q: Vector2, tau: float, threats: Array, vb: float) -> bool:
 	var half := PlayerController.HALF
 	if b.danger and b.state == "fight":
-		var c := b.position + Vector2(vb * tau, b.half.y * 0.1)
-		var h := b.half * Vector2(0.62, 0.8)
-		if b.low:
-			c.y = b.area.end.y - GrandBoss.LOW * 0.5
-			h = Vector2(b.half.x * 0.9, GrandBoss.LOW * 0.5)
-		if CombatSystem.rects_touch(c, h + Vector2(10, 10), q, half):
+		if b.touches(q - Vector2(vb * tau, 0)):
 			return true
 	for n: Node2D in threats:
 		if n is BossHazard:

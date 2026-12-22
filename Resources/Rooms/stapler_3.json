@@ -1,6 +1,6 @@
 {
  "id": "stapler_3",
- "order": 78,
+ "order": 87,
  "title": "قلعة الدبّاسة 3",
  "region": "stapler",
  "size": [
@@ -126,7 +126,7 @@
  ],
  "enemies": [
   {
-   "type": "staple_cannon",
+   "type": "stapler_soldier",
    "x": 6,
    "y": 11
   },
@@ -150,7 +150,7 @@
   }
  ],
  "world_pos": [
-  908,
-  -312
+  910,
+  -317
  ]
 }

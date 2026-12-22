@@ -1,6 +1,6 @@
 {
  "id": "quarry_5",
- "order": 273,
+ "order": 304,
  "title": "مقالع الممحاة 5",
  "region": "quarry",
  "size": [
@@ -119,7 +119,7 @@
   }
  ],
  "world_pos": [
-  2582,
+  2578,
   -408
  ]
 }

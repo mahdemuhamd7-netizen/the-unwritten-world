@@ -548,7 +548,7 @@ func _boss(spec: Dictionary) -> void:
 	var who := String(spec["type"])
 	if who != "blind_calligrapher":
 		if not GameState.bosses_defeated.has("boss_" + who):
-			grand = GrandBoss.new()
+			grand = FoldBoss.new() if who == "folded" else GrandBoss.new()
 			grand.setup(who, self)
 			add_child(grand)
 		return

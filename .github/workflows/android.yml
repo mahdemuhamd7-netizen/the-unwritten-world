@@ -57,6 +57,9 @@ jobs:
           wait
           timeout 300 godot --headless --path . res://Tests/WallTest.tscn > wall.log 2>&1 || true
           timeout 300 godot --headless --path . res://Tests/KnockTest.tscn > knock.log 2>&1 || true
+          timeout 600 godot --headless --fixed-fps 60 --path . res://Tests/OpenWays.tscn > ways.log 2>&1 || true
+          grep -E "FAIL|WAYS|RESULT" ways.log
+          grep -q "RESULT: PASS" ways.log
           grep -hE "^BOSS|^WALL|^KNOCK|SCRIPT ERROR" boss?.log wall.log knock.log || true
           test "$(grep -lE 'RESULT: 0 failure' boss?.log wall.log knock.log | wc -l)" = 6
           if grep -q "SCRIPT ERROR" boss?.log wall.log knock.log; then exit 1; fi

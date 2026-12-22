@@ -1,6 +1,6 @@
 {
  "id": "observatory_5",
- "order": 259,
+ "order": 289,
  "title": "مرصد البركار 5",
  "region": "observatory",
  "size": [
@@ -100,7 +100,7 @@
  ],
  "enemies": [
   {
-   "type": "compass_walker",
+   "type": "telescope_guard",
    "x": 13,
    "y": 11
   },
@@ -119,7 +119,7 @@
   }
  ],
  "world_pos": [
-  2324,
+  2330,
   -342
  ]
 }

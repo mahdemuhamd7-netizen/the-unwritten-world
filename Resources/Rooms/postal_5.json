@@ -1,6 +1,6 @@
 {
  "id": "postal_5",
- "order": 217,
+ "order": 244,
  "title": "دهاليز البريد 5",
  "region": "postal",
  "size": [
@@ -100,7 +100,7 @@
  ],
  "enemies": [
   {
-   "type": "biting_envelope",
+   "type": "rolling_parcel",
    "x": 13,
    "y": 11
   },
@@ -119,7 +119,7 @@
   }
  ],
  "world_pos": [
-  1954,
+  1958,
   -459
  ]
 }

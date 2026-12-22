@@ -418,7 +418,7 @@
   kind: boss
   name: {en: "The Thousand Folds", ar: "ذو الألف طيّة"}
   region: folded
-  status: built
+  status: retired
   summary: Fought in his own arena; opens with homing swarm.
   verbs: [homing_swarm, swoop, beams, shoot, screen_cuts]
   arena: closed box, both ways out shut by ink until he falls; two wall and two floor seams
@@ -429,7 +429,26 @@
   shape: []
   material: []
   story: []
-  source: [Scripts/Bosses/BossCatalog.gd]
+  notes: "Replaced 2026-12-22 by unwilling_page: the owner wants radically different bosses with 4 to 9 phases"
+  source: []
+
+- id: unwilling_page
+  kind: boss
+  name: {en: "The Unwilling Page", ar: "الصفحة العنيدة"}
+  region: folded
+  status: built
+  summary: One sheet of 24 triangles that refuses to be written on; hurt enough, it opens blank and folds itself into another body with another fight.
+  verbs: [transform_body, hop, cling_surface, swoop, wall_bounce, flood_floor]
+  shape: [faceted, folded, one_eye]
+  material: [paper]
+  story: [refusal, blank_page]
+  arena: the folded hall with its three ledges; the second body drowns the floor in ink
+  phases: ["frog: owns the ground, leaps where the hero stood, tongue along the floor", "boat: ink drowns the floor and slows the hero; jump the hull or take the ledges", "snake: walks walls and ceiling, falls from above", "pinwheel: long blades turn from the middle of the hall", "crane: owns the air; dives along a shown line, feathers with one gap", "crumpled ball: flies off the walls along a line it shows, then lies open"]
+  counterplay: every blow is shown first; only what is drawn hurts (the sail and the wings do not); a heart falls each time it opens
+  reward: golden ink 40, original line
+  owner_said: "2026-12-22: radically different bosses, every boss 4 to 9 phases, the strongest 9; drawing, animation and movement matter most"
+  notes: A sample for the owner to judge before the others are made in this manner.
+  source: [Scripts/Bosses/FoldBoss.gd, Scripts/Bosses/FoldBody.gd]
 
 - id: pinned_atlas
   kind: boss

@@ -1,6 +1,6 @@
 {
  "id": "observatory_4",
- "order": 258,
+ "order": 288,
  "title": "مرصد البركار 4",
  "region": "observatory",
  "size": [
@@ -154,7 +154,7 @@
  ],
  "enemies": [
   {
-   "type": "compass_walker",
+   "type": "telescope_guard",
    "x": 20,
    "y": 29
   },
@@ -164,7 +164,7 @@
    "y": 29
   },
   {
-   "type": "telescope_guard",
+   "type": "compass_walker",
    "x": 40,
    "y": 5
   },
@@ -201,7 +201,7 @@
   }
  ],
  "world_pos": [
-  2264,
+  2270,
   -336
  ]
 }

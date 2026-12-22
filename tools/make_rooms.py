@@ -567,6 +567,9 @@ def make_area(slug, n, kind, rng, west):
 def region_seq(slug, end_hub):
     rng = _random.Random(slug)
     middle = rng.sample(["hall", "pit", "climb", "seam", "invert"], 4)
+    if middle[3] not in ("hall", "invert"):   # only these have the floor for the passage under the boss
+        k = max(i for i in range(3) if middle[i] in ("hall", "invert"))
+        middle[k], middle[3] = middle[3], middle[k]
     return ["gate"] + middle[:2] + ["vast"] + middle[2:] + ["boss", "hub" if end_hub else "rest"], rng
 
 def chain(prev_id, p_exit, items, west):
@@ -642,6 +645,126 @@ h = branch(h, "observatory", False, end_hub=True)
 h = branch(h, "quarry", False, end_hub=True)
 branch(h, "steppe", True)
 
+# ---------------------------------------------------------------- an open world (Dec 22, the owner)
+# A region's boss used to stand on the only way on: up to 13 fights to see the far regions. Now a
+# passage under every hall joins the room before it to the room after it, and shafts tie regions that
+# hang above one another into rings. Only the Calligrapher still guards the way out of the first city,
+# and the last region of a branch keeps what lies behind its boss for whoever beats him.
+
+def _floor_hole(room, want=None, ok=lambda a, step: True):
+    """Four columns of plain floor, three tiles thick, with nothing on or over them, nearest to column
+    [want]. Returns (first column, step on the left?)."""
+    W, H = room["size"]; f = H - 3
+    solid = lambda x, y: any(q[0] <= x < q[0] + q[2] and q[1] <= y < q[1] + q[3] for q in room["solids"])
+    busy = {x for q in room["seams"] if q["face"] == "top" for x in range(q["x"] - 1, q["x"] + q["len"] + 1)}
+    for key in ("pickups", "lecterns", "coins", "vendors"):
+        busy |= {int(i["x"]) + k for i in room.get(key, []) if i["y"] == f for k in (-1, 0, 1)}
+    busy |= {x for q in room.get("spikes", []) for x in range(int(q[0]) - 1, int(q[0] + q[2]) + 1)}
+    busy |= {int(e[0]) + k for pair in room.get("reach_extra", []) for e in pair if e[1] == f for k in (-1, 0, 1)}
+    busy |= {room["spawn"][0] + k for k in (-1, 0, 1)}
+    busy |= {x for l in room["links"] if l["side"] == "bottom" for x in range(l["at"] - 6, l["at"] + l["len"] + 6)}
+    best = []
+    for a in range(3, W - 7):
+        cols = range(a - 1, a + 5)
+        if any(x in busy for x in cols) or not all(solid(x, y) for x in cols for y in range(f, H)): continue
+        if any(solid(x, y) for x in cols for y in range(f - 4, f)): continue
+        best += [(abs(a - (want if want is not None else a)), a, step) for step in (True, False) if ok(a, step)]
+    return min(best)[1:] if best else None
+
+def _sink(room, a, step):
+    """Opens the floor: a well with one step in it. Returns the first column of the opening."""
+    H = room["size"][1]; at = a + 1 if step else a
+    carve(room, [a if step else a + 1, H - 3, 3, 1])      # three wide on top: a running jump clears it
+    carve(room, [a, H - 2, 4, 1]); carve(room, [at, H - 1, 3, 1])
+    for e in room.get("enemies", []):      # whoever stood there steps aside
+        if e["y"] == H - 3 and a - 2 < e["x"] < a + 5: e["x"] = a - 2
+    return at
+
+def _stair_top(at, step, W):
+    """The last ledges under such an opening (first column [at] of 3): row 1 on its far side, row 3 beside it."""
+    return [[at, 1, 1, 1], [at + 2, 3, 4, 1]] if step else [[at + 2, 1, 1, 1], [at - 3, 3, 4, 1]]
+
+def under_boss(boss_room):
+    near, far = [by_id[l["to"]] for l in boss_room["links"]]
+    if near["world_pos"][0] > far["world_pos"][0]: near, far = far, near
+    rid = "under_" + boss_room["id"]
+    a = _floor_hole(near, near["size"][0]); b = _floor_hole(far, 0)
+    assert a and b, f"{rid}: no floor to open"
+    ax, bx = _sink(near, a[0], True), _sink(far, b[0], False)
+    y = near["world_pos"][1] + near["size"][1]
+    assert y == far["world_pos"][1] + far["size"][1], rid
+    x0 = near["world_pos"][0] + ax - 2
+    W = far["world_pos"][0] + bx + 3 + 2 - x0
+    la, lb = 2, W - 5
+    solids = box(W, 10) + [[0, 7, W, 3]] + _stair_top(la, True, W) + _stair_top(lb, False, W)
+    solids += [[la + 7, 5, 3, 2], [lb - 7, 5, 3, 2]]
+    for x in range(la + 14, lb - 12, 9):          # low heaps to hop over on the way
+        solids.append([x, 6 if (x // 9) % 2 else 5, 2, 1 if (x // 9) % 2 else 2])
+    room = {"id": rid, "order": 0, "title": boss_room["title"], "region": boss_room["region"], "size": [W, 10],
+            "spawn": [la + 5, 7], "ink": 1, "types": ["continuity"], "solids": solids, "seams": [], "links": [],
+            "world_pos": [x0, y], "coins": [{"id": "gold_" + rid, "x": la + 8, "y": 5, "value": 8}]}
+    foes = [e["type"] for e in near.get("enemies", [])[:1]]
+    room["enemies"] = [{"type": k, "x": la + 14 + 9 * ((W // 2 - la - 14) // 9) + 5, "y": 7} for k in foes]   # between two heaps
+    rooms.append(room); by_id[rid] = room
+    for up, at, below in ((near, ax, la), (far, bx, lb)):
+        link(up["id"], "bottom", at, 3, rid)
+        link(rid, "top", below, 3, up["id"])
+
+LAST_OF_BRANCH = {"scissors", "pinboard", "steppe", "draft"}
+for r in [r for r in rooms if "boss" in r and r["id"] != "boss_calligrapher" and r["region"] not in LAST_OF_BRANCH]:
+    under_boss(r)
+
+def ring(low, high):
+    """A climbing shaft from the ceiling of a hall in region [low] to the floor of one in [high]."""
+    spots = []
+    for r in rooms:
+        if r.get("region") != low or any(l["side"] == "top" for l in r["links"]) or r["size"][1] != 14: continue
+        ledge = [q for q in r["solids"] if q[1] == 3 and q[2] in (3, 4) and q[3] == 1]
+        extra = None
+        if not ledge:
+            high5 = [q for q in r["solids"] if q[1] == 5 and q[2] == 4 and q[3] == 1]
+            if not high5: continue
+            extra = [high5[0][0] + 4, 3, 3, 1]
+            if extra[0] + 3 >= r["size"][0] - 1: continue
+        spots.append((r, (ledge or [extra])[0][0], extra))
+    best = None
+    for r, col, extra in spots:
+        cx, y1 = r["world_pos"][0] + col, r["world_pos"][1]
+        for u in rooms:
+            if u.get("region") != high or "boss" in u or u["id"].endswith(("_shaft", "_climb")): continue
+            ux, y0 = u["world_pos"][0], u["world_pos"][1] + u["size"][1]
+            H = y1 - y0
+            if H < 18: continue
+            for east in (True, False):       # the gallery at the top runs east or west to the opening
+                span = lambda a: (ux + a + 3 - (cx - 1) + 2) if east else (cx + 4 - (ux + a + 1 - 2))
+                hole = _floor_hole(u, None, lambda a, step: step != east and 22 <= span(a) <= 70)
+                if not hole: continue
+                W = span(hole[0]); sx = cx - 1 if east else cx + 4 - W
+                if any(q["world_pos"][0] < sx + W and sx < q["world_pos"][0] + q["size"][0]
+                       and q["world_pos"][1] < y1 and y0 < q["world_pos"][1] + q["size"][1] for q in rooms): continue
+                if best is None or H + W < best[0]: best = (H + W, r, col, extra, u, H, W, sx, east, hole)
+    assert best, f"no place for a ring from {low} to {high}"
+    _, r, col, extra, u, H, W, sx, east, (a, step) = best
+    if extra: r["solids"].append(extra)
+    at = _sink(u, a, step)
+    rid = f"{low}_{high}_climb"
+    s = {"id": rid, "order": 0, "title": f"{low}_{high}", "region": low, "size": [W, H], "spawn": [8, H - 4], "ink": 1,
+         "types": ["continuity"], "seams": [], "links": [], "world_pos": [sx, r["world_pos"][1] - H], "hint": "",
+         "solids": box(W, H) + [[0, H - 1, 12, 1], [5, H - 2, 2, 1], [7, H - 4, 4, 3], [11, 7, W - 11, H - 7]]
+                   + _stair_top(W - 5, False, W) + [[W - 12, 5, 3, 2]],
+         "enemies": [{"type": e["type"], "x": W - 10 if W < 34 else 18, "y": 5 if W < 34 else 7} for e in u.get("enemies", [])[:1]],
+         "coins": [{"id": "gold_" + rid, "x": W - 11, "y": 5, "value": 10}]}
+    for k, y in enumerate(range(H - 6, 8, -2)):      # ledges zigzag up to the gallery's floor, row 7
+        s["solids"].append([2 if k % 2 == 0 else 7, y, 4, 1])
+    if not east: _mirror(s)
+    rooms.append(s); by_id[rid] = s
+    link(r["id"], "top", col, 3, rid); link(rid, "bottom", 1 if east else W - 4, 3, r["id"])
+    link(u["id"], "bottom", at, 3, rid); link(rid, "top", W - 5 if east else 2, 3, u["id"])
+    print("ring", r["id"], "->", u["id"], [W, H])
+
+for low, high in (("press", "garden"), ("clock", "tower"), ("concordance", "glass"), ("theatre", "sea"), ("garden", "footnote")):
+    ring(low, high)
+
 # check every opening lines up with its partner, tile for tile
 def world_tiles(room, l):
     (px, py), (W, H) = room["world_pos"], room["size"]
@@ -676,6 +799,15 @@ for i, r in enumerate(rooms):
         assert ax + aw <= bx or bx + bw <= ax or ay + ah <= by_ or by_ + bh <= ay, f"{r['id']} overlaps {q['id']}"
 for k, r in enumerate(sorted(rooms, key=lambda r: (r["world_pos"][0], r["world_pos"][1]))):
     r["order"] = k
+# the world is open: once the Calligrapher falls no other boss stands on the way to any region
+seen, todo = {"movement"}, ["movement"]
+while todo:
+    r = by_id[todo.pop()]
+    if "boss" in r and r["id"] != "boss_calligrapher": continue
+    for l in r["links"]:
+        if l["to"] not in seen: seen.add(l["to"]); todo.append(l["to"])
+shut = {r["region"] for r in rooms if "region" in r} - {by_id[i].get("region") for i in seen}
+assert not shut, f"regions behind a boss: {shut}"
 print("world links OK")
 
 os.makedirs(OUT, exist_ok=True)

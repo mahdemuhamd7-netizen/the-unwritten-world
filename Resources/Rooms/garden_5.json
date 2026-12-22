@@ -1,6 +1,6 @@
 {
  "id": "garden_5",
- "order": 53,
+ "order": 61,
  "title": "حديقة الهوامش المزهرة 5",
  "region": "garden",
  "size": [
@@ -129,7 +129,7 @@
  ],
  "enemies": [
   {
-   "type": "bloom_spitter",
+   "type": "thorn_crawler",
    "x": 26,
    "y": 9
   },
@@ -140,7 +140,7 @@
   }
  ],
  "world_pos": [
-  657,
-  -71
+  661,
+  -66
  ]
 }

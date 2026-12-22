@@ -1,6 +1,6 @@
 {
  "id": "stapler_4",
- "order": 81,
+ "order": 90,
  "title": "قلعة الدبّاسة 4",
  "region": "stapler",
  "size": [
@@ -159,7 +159,7 @@
    "y": 29
   },
   {
-   "type": "stapler_soldier",
+   "type": "staple_cannon",
    "x": 44,
    "y": 29
   },
@@ -201,7 +201,7 @@
   }
  ],
  "world_pos": [
-  942,
-  -306
+  944,
+  -311
  ]
 }

@@ -67,7 +67,7 @@ func _fight(id: String, room_id: String) -> void:
 	p.invuln = 1e9
 	_check(await _until(func() -> bool: return b.state == "fight", 420), id + " never finished his entrance")
 	_check(not b.gates[0]._shape.disabled, id + ": the way out stayed open")
-	var moves: Array = b.spec["moves"]
+	var moves := b.moves()
 	_check(b.move == String(moves[0][0]), id + " did not open with his signature")
 	for n in m.room.get_children():
 		if n is Arena and not (n as Arena)._ledges.is_empty():
@@ -75,9 +75,15 @@ func _fight(id: String, room_id: String) -> void:
 			break
 	var hurts := 0
 	var longest := 0.0
-	for ph: int in [3]:   # the fullest version of every move
+	var bodies := b is FoldBoss   # a boss with another body, and other blows, in every phase
+	var tried := 0
+	for ph: int in (range(1, b.phases() + 1) if bodies else [3]):   # else the fullest version of every move
 		b.phase = ph
-		for mv: Array in moves:
+		if bodies:
+			(b as FoldBoss).become(ph)
+			(b as FoldBoss).paper.go(FoldBoss.FORMS[ph - 1]["form"], 0.01)
+		for mv: Array in b.moves():
+			tried += 1
 			b._cut()
 			b._clear_blows()
 			await _w(16)
@@ -99,11 +105,13 @@ func _fight(id: String, room_id: String) -> void:
 			_check(b.area.grow(6.0).encloses(Rect2(b.position - b.half * 0.98, b.half * 1.96)), "%s: %s left him outside at %s" % [id, mv[0], b.position])
 			if p.health.current < 99.0:
 				hurts += 1
-	_check(hurts >= 3, "%s: only %d of his moves touch a hero who stands still" % [id, hurts])
+	_check(hurts >= (3 if not bodies else 12), "%s: only %d of his moves touch a hero who stands still" % [id, hurts])
 	p.invuln = 1e9
 	b._cut()
 	b._clear_blows()
 	b.phase = 1
+	if bodies:
+		(b as FoldBoss).become(1)
 	b.state = "fight"
 	b._brain()
 	var blows := 0
@@ -113,7 +121,7 @@ func _fight(id: String, room_id: String) -> void:
 			blows += 1
 		seen[b.state] = true
 		await _w(3)
-	_check(seen.has("stagger") and seen.has("roar") and b.phase == 3, "%s: seen only %s" % [id, seen.keys()])
+	_check(seen.has("stagger") and seen.has("roar") and b.phase == b.phases(), "%s: seen only %s" % [id, seen.keys()])
 	_check(blows == int(b.hp_max), "%s took %d blows, not %d" % [id, blows, int(b.hp_max)])
 	_check(GameState.bosses_defeated.has("boss_" + id), id + " is not remembered as beaten")
 	var bid := b.get_instance_id()
@@ -122,7 +130,7 @@ func _fight(id: String, room_id: String) -> void:
 	m.enter_room(room_id)
 	await _w(5)
 	_check(m.room.grand == null, id + " came back")
-	print("BOSS %s: %d of %d moves reach a still hero, longest %.1f s, %d blows" % [id, hurts, moves.size(), longest, blows])
+	print("BOSS %s: %d of %d moves reach a still hero, longest %.1f s, %d blows" % [id, hurts, tried, longest, blows])
 
 
 ## A ledge of his hall carries the hero, falls under him, and comes back.

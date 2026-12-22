@@ -1,6 +1,6 @@
 {
  "id": "typewriter_4",
- "order": 113,
+ "order": 125,
  "title": "هضاب الآلة الكاتبة 4",
  "region": "typewriter",
  "size": [
@@ -154,17 +154,17 @@
  ],
  "enemies": [
   {
-   "type": "type_hammer",
+   "type": "biting_key",
    "x": 20,
    "y": 29
   },
   {
-   "type": "biting_key",
+   "type": "type_hammer",
    "x": 44,
    "y": 29
   },
   {
-   "type": "biting_key",
+   "type": "type_hammer",
    "x": 40,
    "y": 5
   },
@@ -201,7 +201,7 @@
   }
  ],
  "world_pos": [
-  1207,
+  1211,
   -433
  ]
 }
