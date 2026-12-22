@@ -4,10 +4,13 @@ extends CharacterBody2D
 ## every boss built, with a grand entrance and attacks shown "in a crazy way"). One script, one
 ## table: each boss has its own body, colours, weapon of choice and set of attacks, and each attack
 ## first shows where it will land (BossHazard) while the boss itself winds up in plain sight.
-## Three phases: at 55% it roars and adds its late attacks, at 22% it fights faster still.
+## Its own number of phases (Dec 22, the owner: four for the lighter ones up to nine for the
+## strongest), each opened by a roar and changing something of the fight (STAGES). Its body is one
+## painted figure from tools/make_boss_bodies.py with its own moving parts, pinned and moved by RIG.
 
 signal defeated
-signal phase_changed(phase: int)
+signal phase_changed(stage: int)
+signal stage_fx(fx: String)   ## what a new phase brings that the arena shows: walls, dark
 
 const T := WorldPhysics.TILE
 const K := 1.55   ## drawn and felt this many times its drawing's size: a guardian towers over the hero
@@ -74,6 +77,94 @@ const BOSSES := {
 
 enum S { INTRO, IDLE, WINDUP, RECOVER, STAGGER, DEAD }
 
+## What each new phase brings, in order (Docs/Design/bosses-v2.md): its phases are this many plus one.
+## faster: everything quickens. double: its attacks come twice. minions: its region's creatures join.
+## walls: the arena closes in a step. dark: the room darkens but for it, the hero and the warnings.
+## rage: it glows and barely rests. storm: its region's weather falls all phase. sig: its own attack every time.
+const STAGES := {
+	"keeper_of_the_index": ["faster", "minions", "double"],
+	"mother_press": ["double", "faster", "walls"],
+	"erasing_gardener": ["storm", "faster", "rage"],
+	"twin_wardens": ["double", "faster", "dark", "rage"],
+	"seamstress_of_spines": ["minions", "double", "walls", "rage"],
+	"burner_of_names": ["storm", "faster", "dark", "rage"],
+	"prism_scribe": ["double", "faster", "dark", "sig"],
+	"the_asterisk": ["faster", "minions", "double", "rage", "sig"],
+	"keymaster": ["double", "walls", "faster", "minions", "rage"],
+	"storm_copyist": ["storm", "faster", "double", "dark", "rage"],
+	"leviathan_of_drafts": ["storm", "minions", "faster", "double", "rage"],
+	"hour_binder": ["faster", "double", "walls", "dark", "faster", "rage"],
+	"torn_margin": ["double", "storm", "faster", "dark", "walls", "sig"],
+	"writers_hand": ["faster", "double", "minions", "walls", "rage", "sig"],
+	"the_concordant": ["double", "faster", "walls", "dark", "rage", "sig"],
+	"the_blot": ["minions", "storm", "faster", "double", "walls", "dark", "rage"],
+	"master_of_the_reed": ["double", "faster", "walls", "storm", "dark", "rage", "sig"],
+	"the_narrator": ["minions", "double", "dark", "faster", "walls", "rage", "sig"],
+	"the_writer": ["double", "faster", "walls", "dark", "minions", "storm", "rage", "sig"],
+}
+
+## How each body is drawn and moves. u: screen px per canvas unit (its size); fly: it hovers;
+## eye: where it burns as it gathers (canvas units); bob/sway/wob: [amount, speed] of its idle
+## motion (units, radians, stretch); spin: turns this fast; jit: pencil lines that redraw;
+## parts: [texture, where on the body (units), its own pin (units), how it moves, rest angle, stretch, behind].
+const RIG := {
+	"keeper_of_the_index": {"u": 1.75, "eye": Vector2(80, 16), "bob": [2.0, 5.0], "sway": [0.03, 2.5],
+		"parts": [["arm", Vector2(108, 62), Vector2(80, 80), "aim", 1.15, Vector2.ONE, false]]},
+	"mother_press": {"u": 2.05, "eye": Vector2(80, 124), "wob": [0.012, 9.0],
+		"parts": [["platen", Vector2(80, 20), Vector2(80, 4), "press", 0.0, Vector2.ONE, false]]},
+	"erasing_gardener": {"u": 1.7, "eye": Vector2(92, 70), "sway": [0.045, 1.4], "wob": [0.02, 1.4],
+		"parts": [["shears", Vector2(118, 106), Vector2(80, 80), "snip", 0.45, Vector2.ONE, false]]},
+	"twin_wardens": {"u": 1.6, "fly": true, "eye": Vector2(80, 76), "bob": [4.0, 1.3], "sway": [0.06, 1.1]},
+	"seamstress_of_spines": {"u": 1.75, "eye": Vector2(80, 72), "bob": [3.0, 7.0], "wob": [0.03, 7.0]},
+	"burner_of_names": {"u": 2.1, "eye": Vector2(80, 30), "wob": [0.015, 3.0],
+		"parts": [["flame", Vector2(80, 54), Vector2(80, 96), "flame", 0.0, Vector2.ONE, false]]},
+	"prism_scribe": {"u": 1.75, "fly": true, "eye": Vector2(80, 76), "bob": [5.0, 1.1], "sway": [0.12, 0.6]},
+	"the_asterisk": {"u": 1.5, "fly": true, "eye": Vector2(80, 80), "bob": [4.0, 1.6], "spin": 0.9},
+	"keymaster": {"u": 1.75, "eye": Vector2(80, 30), "bob": [2.0, 4.0], "sway": [0.035, 2.0],
+		"parts": [["lock", Vector2(104, 94), Vector2(80, 86), "hold", 0.0, Vector2.ONE, false]]},
+	"storm_copyist": {"u": 1.65, "fly": true, "eye": Vector2(80, 24), "bob": [7.0, 2.3], "sway": [0.14, 3.1], "wob": [0.04, 5.0]},
+	"leviathan_of_drafts": {"u": 2.1, "eye": Vector2(109, 49), "sway": [0.06, 0.9], "wob": [0.05, 0.9]},
+	"hour_binder": {"u": 1.8, "eye": Vector2(80, 52), "sway": [0.02, 0.5],
+		"parts": [["pendulum", Vector2(80, 86), Vector2(80, 40), "swing", 0.0, Vector2(1.0, 0.5), false],
+			["hands", Vector2(80, 52), Vector2(80, 80), "turn", 0.0, Vector2.ONE, false]]},
+	"torn_margin": {"u": 1.75, "fly": true, "eye": Vector2(60, 42), "bob": [6.0, 0.9], "sway": [0.08, 0.7]},
+	"writers_hand": {"u": 1.9, "eye": Vector2(80, 70), "sway": [0.05, 2.2], "bob": [3.0, 2.2]},
+	"the_concordant": {"u": 1.9, "eye": Vector2(80, 34), "wob": [0.01, 1.0],
+		"parts": [["beam", Vector2(80, 44), Vector2(80, 81), "tilt", 0.0, Vector2.ONE, true]]},
+	"the_blot": {"u": 2.2, "eye": Vector2(80, 122), "wob": [0.07, 2.6]},
+	"master_of_the_reed": {"u": 1.7, "eye": Vector2(80, 42), "sway": [0.03, 1.2],
+		"parts": [["reed", Vector2(104, 112), Vector2(80, 112), "point", 0.18, Vector2.ONE, false]]},
+	"the_narrator": {"u": 1.9, "eye": Vector2(84, 46), "wob": [0.025, 1.5], "sway": [0.02, 1.5],
+		"parts": [["bar", Vector2(80, 0), Vector2(80, 80), "dangle", 0.0, Vector2.ONE, false]]},
+	"the_writer": {"u": 2.0, "eye": Vector2(84, 40), "wob": [0.02, 1.0], "jit": 1.2, "twice": true},
+}
+
+static var _size_cache := {}
+
+
+## Half its size in px before K: from its painted body's drawn area, a little inside its edge.
+static func size_of(id: String) -> Vector2:
+	if not _size_cache.has(id):
+		var r := _used(id)
+		_size_cache[id] = r.size * 0.5 * float(RIG[id]["u"]) * 0.85
+	return _size_cache[id]
+
+
+## The part of its body canvas (160 units) that is painted.
+static func _used(id: String) -> Rect2:
+	var key := id + "#used"
+	if not _size_cache.has(key):
+		var tex := load("res://Assets/Art/Bosses/%s_body.png" % id) as Texture2D
+		var img := tex.get_image()   # once per guardian, while the room loads
+		var px := img.get_used_rect()
+		var k := 160.0 / img.get_width()
+		_size_cache[key] = Rect2(Vector2(px.position) * k, Vector2(px.size) * k)
+	return _size_cache[key]
+
+
+func stages() -> int:
+	return (STAGES[boss_id] as Array).size() + 1
+
 var boss_id := "keeper_of_the_index"
 var spec: Dictionary = {}
 var floor_y := 0.0
@@ -81,7 +172,8 @@ var ceil_y := T
 var room_w := 3000.0
 var half := Vector2(70, 110)
 var state := S.INTRO
-var phase := 1
+var phase := 1            ## how hard its attacks hit, 1 to 3, from how far through its phases it is
+var stage := 1            ## which of its phases it is in, 1 to stages()
 var health := HealthComponent.new()
 var dir := -1
 var timer := 1.0
@@ -95,9 +187,20 @@ var _next := 0
 var _sig_count := 0
 var _gone := 0.0          ## teleport: fades out, then in somewhere else
 var _blink_to := Vector2.INF
-var _tex := {}             ## painted parts (tools/make_bosses.py), when this guardian has them
+var _tex := {}             ## its painted body and parts (tools/make_boss_bodies.py)
 var _base := Transform2D.IDENTITY
 var _mod := Color.WHITE
+var _speed := 1.0          ## how long each wind-up and rest lasts, shortened by its phases
+var _double := false       ## each attack comes twice
+var _repeat := false       ## this release is the second of a pair
+var _rage := false         ## barely rests between blows, and glows
+var _storm := false        ## its region's weather falls on the arena
+var _storm_t := 1.0
+var _sig_every := 3        ## its own attack every this many
+var _minions := false
+var _flips := 0.0          ## the Twin Wardens turn over at each phase
+var _flip := 0.0
+var _hit := 0.0            ## the moment after a release, for parts that strike (the press)
 
 
 ## The relations the bible gives a region (Docs/Design/db/abilities.yaml) that its guardian keeps.
@@ -141,7 +244,7 @@ func setup(id: String) -> void:
 
 
 func flies() -> bool:
-	return String(spec["body"]) in ["floater"]
+	return bool(RIG[boss_id].get("fly", false))
 
 
 func display_name() -> String:
@@ -158,11 +261,10 @@ func _ready() -> void:
 	if spec.is_empty():
 		setup(boss_id)
 	add_to_group("boss")
-	half = Vector2(80, 120) if String(spec["body"]) != "hand" else Vector2(110, 90)
-	for part in ["robe", "arm", "core", "shard", "frame", "head", "gear", "shell", "mass", "palm", "finger"]:
-		var path := "res://Assets/Art/Bosses/%s_%s.png" % [boss_id, part]
-		if ResourceLoader.exists(path):
-			_tex[part] = load(path)
+	half = size_of(boss_id)
+	_tex["body"] = load("res://Assets/Art/Bosses/%s_body.png" % boss_id)
+	for part: Array in RIG[boss_id].get("parts", []):
+		_tex[part[0]] = load("res://Assets/Art/Bosses/%s_%s.png" % [boss_id, part[0]])
 	collision_layer = WorldPhysics.LAYER_ENEMIES
 	collision_mask = WorldPhysics.LAYER_WORLD
 	var cs := CollisionShape2D.new()
@@ -179,7 +281,7 @@ func _ready() -> void:
 
 
 func begin_fight() -> void:
-	EventBus.boss_bar.emit(display_name(), 1.0)
+	EventBus.boss_bar.emit(_bar_name(), 1.0)
 	state = S.IDLE
 	timer = 0.8
 
@@ -190,7 +292,12 @@ func _player() -> PlayerController:
 
 
 func _tempo() -> float:
-	return [1.0, 1.0, 0.8, 0.62][phase]
+	return _speed
+
+
+## Its name on the bar, with which of its phases it is in.
+func _bar_name() -> String:
+	return "%s   %d / %d" % [display_name(), stage, stages()]
 
 
 func _physics_process(delta: float) -> void:
@@ -198,6 +305,16 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_flash = maxf(_flash - delta, 0.0)
+	_hit = maxf(_hit - delta * 3.0, 0.0)
+	_flip = move_toward(_flip, _flips, delta * 1.6)
+	if _storm and state != S.INTRO:   # its region's weather, falling near the hero all this phase
+		_storm_t -= delta
+		if _storm_t <= 0.0:
+			_storm_t = 2.4 * _tempo()
+			var sp := _player()
+			if sp != null:
+				var sx := clampf(sp.global_position.x + randf_range(-T * 4.0, T * 4.0), T * 1.5, room_w - T * 1.5)
+				_hazard("drop", Vector2(sx, ceil_y), 1.0, Color(spec["e"]).lerp(Color.WHITE, 0.3))
 	_squash = _squash.lerp(Vector2.ONE, minf(1.0, delta * 7.0))
 	timer -= delta
 	var p := _player()
@@ -225,9 +342,14 @@ func _physics_process(delta: float) -> void:
 		S.RECOVER, S.STAGGER:
 			velocity.x = move_toward(velocity.x, 0.0, 1200.0 * delta)
 			_aura = maxf(0.0, _aura - delta * 2.0)
-			if timer <= 0.0:
+			if timer <= 0.0 and state == S.RECOVER and _double and not _repeat and not attack in ["teleport", "slam"]:
+				_repeat = true   # the same again, quicker: the second of the pair
+				state = S.WINDUP
+				timer = 0.45 * _tempo()
+				_tell(attack)
+			elif timer <= 0.0:
 				state = S.IDLE
-				timer = 0.5 * _tempo()
+				timer = 0.5 * _tempo() * (0.5 if _rage else 1.0)
 	if _gone > 0.0:
 		_gone -= delta
 		if _gone < 0.35 and _blink_to != Vector2.INF:
@@ -237,7 +359,7 @@ func _physics_process(delta: float) -> void:
 			InkFX.splash(get_parent(), position, position + Vector2(0, -100), 18, Color(spec["c"]).darkened(0.5), 500.0)
 	if flies():
 		_hover += delta
-		var target_y := floor_y - T * 3.2 + sin(_hover * 1.3) * 30.0
+		var target_y := floor_y - maxf(T * 3.2, half.y * K + T * 1.1) + sin(_hover * 1.3) * 30.0
 		velocity.y = (target_y - global_position.y) * 3.0
 	else:
 		velocity.y = minf(velocity.y + WorldPhysics.GRAVITY_FALL * delta, 2200.0)
@@ -251,11 +373,14 @@ func _choose() -> void:
 	var pool: Array = (spec["attacks"] as Array).duplicate()
 	if phase >= 2:
 		pool.append_array(spec["late"])
+	if _minions and not pool.has("summon"):
+		pool.append("summon")
 	attack = String(pool[_next % pool.size()])   # a fixed order a player can learn, shuffled by phase
 	_sig_count += 1
-	if _sig_count >= (4 - phase) and SIGNATURE.has(boss_id):   # its own attack: every 3rd, then every 2nd, then every other
+	if _sig_count >= _sig_every and SIGNATURE.has(boss_id):   # its own attack: every 3rd, then every 2nd, then every time
 		_sig_count = 0
 		attack = "sig"
+	_repeat = false
 	_next += 1 + (1 if phase == 3 and _next % 3 == 0 else 0)
 	state = S.WINDUP
 	timer = (0.75 if attack in ["slam", "beam", "teleport"] else (0.9 if attack == "sig" else 0.6)) * _tempo()
@@ -484,8 +609,9 @@ func _release() -> void:
 	var col: Color = spec["e"]
 	var p := _player()
 	_shake(8.0, 0.2)
+	_hit = 1.0
 	state = S.RECOVER
-	timer = 0.9 * _tempo()
+	timer = 0.9 * _tempo() * (0.6 if _rage else 1.0)
 	match attack:
 		"slam":   # leaps over the hero and comes down with a ring of waves
 			if not flies():
@@ -549,17 +675,34 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	InkFX.splash(get_parent(), position + Vector2(0, -half.y * 0.4), from_pos, 10, Color(spec["c"]).darkened(0.5), 420.0)
 	AudioManager.play("hit", 0.8)
 	var ratio := health.current / health.maximum
-	EventBus.boss_bar.emit(display_name(), maxf(ratio, 0.0))
-	if phase == 1 and ratio <= 0.55 or phase == 2 and ratio <= 0.22:
+	if stage < stages() and ratio <= 1.0 - float(stage) / stages():
 		_next_phase()
+	EventBus.boss_bar.emit(_bar_name(), maxf(ratio, 0.0))
 	return true
 
 
 ## A roar: everything stops, the boss throws its head back, the screen shakes and flashes, and
-## from now on it fights with more of its attacks, faster.
+## the phase brings what STAGES gives it.
 func _next_phase() -> void:
-	phase += 1
-	phase_changed.emit(phase)
+	var fx := String(STAGES[boss_id][stage - 1])
+	stage += 1
+	phase = 1 + roundi(2.0 * (stage - 1) / (stages() - 1))
+	_flips += 1.0
+	match fx:
+		"faster": _speed *= 0.85
+		"double": _double = true
+		"rage":
+			_rage = true
+			_speed *= 0.92
+		"storm": _storm = true
+		"sig": _sig_every = 1
+		"minions":
+			_minions = true
+			attack = "summon"
+			_release()
+			state = S.STAGGER
+	phase_changed.emit(stage)
+	stage_fx.emit(fx)
 	state = S.STAGGER
 	timer = 1.3
 	_squash = Vector2(0.8, 1.3)
@@ -618,289 +761,119 @@ const INK := Color(0.04, 0.03, 0.06)
 
 
 func _draw() -> void:
-	var c: Color = spec["c"]
 	var e: Color = spec["e"]
 	var gone_a := 1.0
 	if _gone > 0.0:
 		gone_a = clampf(absf(_gone - 0.35) / 0.35, 0.0, 1.0)
 	var mod := Color(2, 2, 2, gone_a) if _flash > 0.0 else Color(1, 1, 1, gone_a)
+	if _rage:   # it burns in its colour from now on
+		mod = mod * Color(1.0, 1.0, 1.0).lerp(e, 0.18 + 0.1 * sin(_t * 8.0)) + Color(0, 0, 0, 0)
 	var f := float(dir)
 	# a pool of shadow under it, and while it gathers an attack, a ring of its colour drawn inward
 	if not flies():
 		draw_set_transform(Vector2(0, half.y * K), 0.0, Vector2(1.0, 0.2))
-		draw_circle(Vector2.ZERO, half.x * K * 1.6, Color(0, 0, 0, 0.35 * gone_a))
+		draw_circle(Vector2.ZERO, half.x * K * 1.3, Color(0, 0, 0, 0.35 * gone_a))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if _aura > 0.0:
+	if _aura > 0.0 or _rage:
+		var a := maxf(_aura, 0.35 if _rage else 0.0)
 		for i in range(3):
-			var k := fposmod(_aura * 1.5 + i / 3.0, 1.0)
-			draw_arc(Vector2(0, -half.y * 0.2 * K), half.y * K * (2.2 - 1.6 * k), 0.0, TAU, 48, Color(e, 0.5 * k * gone_a), 6.0 * k + 1.0)
-		draw_circle(Vector2(0, -half.y * 0.2 * K), half.y * K * 1.1, Color(e, 0.10 * _aura * gone_a))
+			var k := fposmod(a * 1.5 + i / 3.0 + (_t * 0.6 if _rage else 0.0), 1.0)
+			draw_arc(Vector2(0, -half.y * 0.2 * K), half.y * K * (2.2 - 1.6 * k), 0.0, TAU, 48, Color(e, 0.5 * k * gone_a * a), 6.0 * k + 1.0)
+		draw_circle(Vector2(0, -half.y * 0.2 * K), half.y * K * 1.1, Color(e, 0.10 * a * gone_a))
 	var feet := Vector2(0, half.y * K) if not flies() else Vector2.ZERO
 	_base = Transform2D(0.0, _squash * K, 0.0, feet - feet * _squash.y)
 	_mod = mod
-	draw_set_transform_matrix(_base)
-	var body := String(spec["body"])
-	var eye := Vector2(f * half.x * 0.3, -half.y * 0.55)
-	match body:
-		"robed": eye = _robed(c * mod, f)
-		"machine": eye = _machine(c * mod, f)
-		"beast": eye = _beast(c * mod, f)
-		"floater": eye = _floater(c * mod, f)
-		"blob": eye = _blob(c * mod, f)
-		"hand": eye = _hand(c * mod, f)
-	# its one burning eye, flaring as it gathers an attack
-	var er := 9.0 + 9.0 * _aura
-	draw_circle(eye, er + 10.0, Color(e, 0.2 * gone_a))
-	draw_circle(eye, er, Color(e, gone_a))
-	draw_circle(eye, er * 0.45, Color(1, 1, 0.92, gone_a))
+	var eye := _rigged(f)
+	# its eye flares as it gathers an attack
+	if _aura > 0.05:
+		var er := 6.0 + 14.0 * _aura
+		draw_set_transform_matrix(_base)
+		draw_circle(eye, er + 12.0, Color(e, 0.25 * _aura * gone_a))
+		draw_circle(eye, er, Color(e, 0.9 * _aura * gone_a))
+		draw_circle(eye, er * 0.45, Color(1, 1, 0.92, _aura * gone_a))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## A shape with weight: a shadowed rim on the far side, the lit face pulled toward the light
-## (up and to the left, as the rooms are lit), a pale catch along its top, then the ink line.
-func _outline(pts: PackedVector2Array, fill: Color) -> void:
-	var lo := pts[0]
-	var hi := pts[0]
-	var mid := Vector2.ZERO
-	for q in pts:
-		lo = lo.min(q)
-		hi = hi.max(q)
-		mid += q
-	mid /= pts.size()
-	var span := (hi - lo).length()
-	draw_colored_polygon(pts, Color(fill.darkened(0.42), fill.a))
-	var face := PackedVector2Array()
-	var shift := Vector2(-0.035, -0.045) * span
-	for q in pts:
-		face.append(mid + (q - mid) * 0.84 + shift)
-	draw_colored_polygon(face, fill)
-	var ring := pts.duplicate()
-	ring.append(pts[0])
-	for i in range(pts.size()):   # the light catches the edges that face up
-		var a := ring[i]
-		var b := ring[i + 1]
-		var up := (b - a).orthogonal().normalized()
-		if up.y > 0.35 or up.x > 0.55:
-			draw_line(a.lerp(mid, 0.06), b.lerp(mid, 0.06), Color(fill.lightened(0.45), 0.55 * fill.a), 3.0)
-	draw_polyline(ring, Color(INK, fill.a), 5.0)
-
-
-## A limb or a reed: ink edge, its colour, and a thin lit stripe along the upper side.
-func _limb(a: Vector2, b: Vector2, w: float, c: Color) -> void:
-	draw_line(a, b, Color(INK, c.a), w + 8.0)
-	draw_line(a, b, c.darkened(0.25), w)
-	var n := (b - a).orthogonal().normalized()
-	if n.y > 0.0:
-		n = -n
-	draw_line(a + n * w * 0.22, b + n * w * 0.22, Color(c.lightened(0.3), 0.8 * c.a), w * 0.3)
-	draw_circle(a, w * 0.5 + 4.0, Color(INK, c.a))
-	draw_circle(a, w * 0.5, c.darkened(0.25))
-
-
-## One painted part: its canvas is 160 units, drawn [param unit] px a unit, [param pivot] (in units)
-## placed at [param at], turned by [param rot], mirrored with the way the guardian faces.
-func _sprite(tex: Texture2D, at: Vector2, rot: float, f: float, pivot: Vector2, unit := 2.0, stretch := Vector2.ONE) -> void:
-	draw_set_transform_matrix(_base * Transform2D(rot, Vector2(f * unit, unit) * stretch, 0.0, at))
-	draw_texture_rect(tex, Rect2(-pivot, Vector2(160, 160)), false, _mod)
+## The painted body and its parts, moved as RIG says. Returns where its eye is (in _base's space).
+func _rigged(f: float) -> Vector2:
+	var rig: Dictionary = RIG[boss_id]
+	var u := float(rig["u"])
+	var used := _used(boss_id)
+	var pin := Vector2(used.get_center().x, used.end.y) if not flies() else used.get_center()
+	var at := Vector2(0, half.y / 0.85) if not flies() else Vector2.ZERO   # feet on the floor, or its middle
+	var rot := 0.0
+	var st := Vector2.ONE
+	var off := Vector2.ZERO
+	var tense := 0.3 * _aura * sin(_t * 47.0)   # it trembles as it gathers
+	if rig.has("bob"):
+		off.y += sin(_t * float(rig["bob"][1])) * float(rig["bob"][0])
+	if rig.has("sway"):
+		rot += sin(_t * float(rig["sway"][1])) * float(rig["sway"][0])
+	if rig.has("wob"):
+		var w := sin(_t * float(rig["wob"][1])) * float(rig["wob"][0])
+		st *= Vector2(1.0 + w, 1.0 - w)
+	if rig.has("spin"):
+		rot += _t * float(rig["spin"]) * (1.0 + 2.5 * _aura) * (1.4 if _rage else 1.0)
+	if boss_id == "twin_wardens":   # one above, one below: they turn over at each phase
+		rot += PI * ease(fposmod(_flip, 1.0), -2.0) + PI * floorf(_flip)
+	off.x += tense * 4.0
+	var body_t := Transform2D(rot, Vector2(f * u, u) * st, 0.0, at + off * u)
+	var parts: Array = rig.get("parts", [])
+	for pt: Array in parts:
+		if pt[6]:
+			_part(pt, body_t, pin, f)
+	var passes := 2 if rig.get("twice", false) else 1
+	for k in range(passes):
+		var jt := body_t
+		if rig.has("jit"):   # the Writer's pencil lines, gone over again a few times a second
+			var j := float(rig["jit"]) * u
+			var seed := floorf(_t * 7.0) + k * 13.0
+			jt.origin += Vector2(sin(seed * 12.9) * j, cos(seed * 7.3) * j)
+		draw_set_transform_matrix(_base * jt)
+		draw_texture_rect(_tex["body"], Rect2(-pin, Vector2(160, 160)), false, _mod)
+	for pt: Array in parts:
+		if not pt[6]:
+			_part(pt, body_t, pin, f)
 	draw_set_transform_matrix(_base)
+	return body_t * (Vector2(rig["eye"]) - pin)
 
 
-## The angle to give a part that points along +x on its canvas so it points along [param d] on screen.
-func _aim(d: Vector2, f: float) -> float:
-	return d.angle() if f > 0.0 else d.angle() - PI
-
-
-func _robed(c: Color, f: float) -> Vector2:
-	var h := half.y
-	if _tex.has("robe"):
-		var sway := sin(_t * 1.6) * 0.03 - 0.05 * _aura * f
-		var shoulder := Vector2(f * 46.0, -48.0)
-		var back := Vector2(-f * 40.0, -48.0)
-		var hang := Vector2(-f * half.x * 0.95, h * 0.1 + sin(_t * 1.6) * 8.0)
-		_sprite(_tex["arm"], back, _aim(hang - back, f), f, Vector2(80, 80))   # the far arm, hanging behind
-		_sprite(_tex["robe"], Vector2(0, h), sway, f, Vector2(80, 150))
-		var arm := Vector2(f * half.x * (0.9 + 0.5 * _aura), -h * (0.2 + 0.5 * _aura))   # the arm lifts as it gathers
-		var d := (arm - shoulder).normalized()
-		var hand := shoulder + d * 96.0
-		var reed_tip := hand + Vector2(f * 70.0, -110.0)
-		_limb(hand, reed_tip, 5.0, Color(spec["e"]).lerp(Color.WHITE, 0.3))   # its reed, quill or blade
-		draw_circle(reed_tip, 6.0 + 8.0 * _aura, Color(spec["e"], (0.6 + 0.4 * _aura) * _mod.a))
-		_sprite(_tex["arm"], shoulder, _aim(d, f), f, Vector2(80, 80))
-		return Vector2(f * 12.0, h - 208.0)
-	var sway := sin(_t * 1.6) * 8.0
-	var robe := PackedVector2Array([Vector2(-half.x * 1.1, h), Vector2(half.x * 1.1, h), Vector2(half.x * 0.6 + sway, -h * 0.3),
-		Vector2(half.x * 0.35, -h * 0.75), Vector2(0, -h * 1.05), Vector2(-half.x * 0.35, -h * 0.75), Vector2(-half.x * 0.6 + sway, -h * 0.3)])
-	_outline(robe, c.darkened(0.35))
-	for i in range(4):   # folds of cloth
-		var x := -half.x * 0.6 + i * half.x * 0.4
-		draw_line(Vector2(x + sway * 0.5, -h * 0.2), Vector2(x * 1.3, h - 6.0), Color(INK, 0.5), 4.0)
-	var hood := PackedVector2Array([Vector2(-half.x * 0.45, -h * 0.55), Vector2(0, -h * 1.15), Vector2(half.x * 0.45, -h * 0.55), Vector2(f * half.x * 0.2, -h * 0.4)])
-	_outline(hood, c.darkened(0.55))
-	# a pale mask in the dark of the hood, worn and cracked, and a mantle over the shoulders
-	var mask := PackedVector2Array()
-	for i in range(12):
-		var a := i * TAU / 12.0
-		mask.append(Vector2(f * half.x * 0.1, -h * 0.72) + Vector2(cos(a) * 20.0, sin(a) * 28.0))
-	_outline(mask, Color(0.88, 0.84, 0.74, c.a))
-	draw_line(Vector2(f * half.x * 0.1 - 6, -h * 0.9), Vector2(f * half.x * 0.1 + 4, -h * 0.62), Color(INK, 0.7), 2.5)
-	_outline(PackedVector2Array([Vector2(-half.x * 0.75, -h * 0.35), Vector2(half.x * 0.75, -h * 0.35), Vector2(half.x * 0.5, -h * 0.58), Vector2(-half.x * 0.5, -h * 0.58)]), c.darkened(0.45))
-	_limb(Vector2(-f * half.x * 0.5, -h * 0.4), Vector2(-f * half.x * 0.95, h * 0.1 + sway), 12.0, c.darkened(0.1))   # the other arm, hanging
-	var arm := Vector2(f * half.x * (0.9 + 0.5 * _aura), -h * (0.2 + 0.5 * _aura))   # the arm lifts as it gathers
-	_limb(Vector2(f * half.x * 0.4, -h * 0.45), arm, 12.0, c)
-	var reed_tip := arm + Vector2(f * 70.0, -110.0)
-	_limb(arm, reed_tip, 5.0, Color(spec["e"]).lerp(Color.WHITE, 0.3))   # its reed, quill or blade
-	draw_circle(reed_tip, 6.0 + 8.0 * _aura, Color(spec["e"], 0.6 + 0.4 * _aura))
-	return Vector2(f * half.x * 0.16, -h * 0.74)
-
-
-func _machine(c: Color, f: float) -> Vector2:
-	var h := half.y
-	var pump := sin(_t * 4.0) * 8.0 * (1.0 + _aura)
-	if _tex.has("frame"):
-		_sprite(_tex["frame"], Vector2(0, h), 0.0, f, Vector2(80, 150))
-		for i in range(2):   # gears turning in their wells, faster as it gathers
-			var turn := _t * (1.2 + 4.0 * _aura) * (1.0 if i == 0 else -1.0)
-			_sprite(_tex["gear"], Vector2((i * 2 - 1) * 36.0, 52.0), turn, 1.0, Vector2(80, 80), 0.74)
-		_sprite(_tex["head"], Vector2(0, -68.0 + pump), 0.0, f, Vector2(80, 84))
-		return Vector2(0, -72.0 + pump)
-	# the frame: two iron columns and a crossbeam, the platen hanging between them
-	for s2: float in [-1.0, 1.0]:
-		draw_rect(Rect2(Vector2(s2 * half.x * 1.15 - 10.0, -h * 1.5), Vector2(20, h * 2.5)), Color(INK, 1.0))
-		draw_rect(Rect2(Vector2(s2 * half.x * 1.15 - 6.0, -h * 1.5), Vector2(12, h * 2.5)), c.lightened(0.1))
-	draw_rect(Rect2(Vector2(-half.x * 1.3, -h * 1.6), Vector2(half.x * 2.6, 26)), Color(INK, 1.0))
-	draw_rect(Rect2(Vector2(-half.x * 1.25, -h * 1.56), Vector2(half.x * 2.5, 16)), c.darkened(0.1))
-	draw_line(Vector2(0, -h * 1.5), Vector2(0, -h * 1.0 + pump), Color(INK, 1.0), 18.0)   # the screw
-	for k in range(6):
-		draw_line(Vector2(-10, -h * 1.45 + k * 10 + fposmod(_t * 30.0, 10.0)), Vector2(10, -h * 1.42 + k * 10 + fposmod(_t * 30.0, 10.0)), c.lightened(0.3), 3.0)
-	_outline(PackedVector2Array([Vector2(-half.x, h), Vector2(half.x, h), Vector2(half.x, -h * 0.4), Vector2(-half.x, -h * 0.4)]), c.darkened(0.3))
-	_outline(PackedVector2Array([Vector2(-half.x * 0.7, -h * 0.4), Vector2(half.x * 0.7, -h * 0.4), Vector2(half.x * 0.55, -h + pump), Vector2(-half.x * 0.55, -h + pump)]), c.darkened(0.15))
-	for s: float in [-1.0, 1.0]:   # pistons
-		draw_rect(Rect2(Vector2(s * half.x - 12.0, -h * 0.3 - pump), Vector2(24, h * 0.9)), Color(INK, 1.0))
-		draw_rect(Rect2(Vector2(s * half.x - 7.0, -h * 0.3 - pump), Vector2(14, h * 0.9)), c.lightened(0.15))
-	for i in range(2):   # gears turning, faster as it gathers
-		var at := Vector2((i - 0.5) * half.x * 0.9, h * 0.25)
-		var turn := _t * (1.2 + 4.0 * _aura) * (1.0 if i == 0 else -1.0)
-		draw_circle(at, 30.0, Color(INK, 1.0))
-		for k in range(8):
-			var a := turn + k * TAU / 8.0
-			draw_line(at, at + Vector2.from_angle(a) * 34.0, c.lightened(0.3), 6.0)
-		draw_circle(at, 12.0, Color(spec["e"]).darkened(0.3))
-	return Vector2(f * half.x * 0.3, -h * 0.7 + pump)
-
-
-func _beast(c: Color, f: float) -> Vector2:
-	var h := half.y
-	var step := sin(_t * (6.0 if state != S.RECOVER else 14.0))
-	for i in range(6):   # legs
-		var x := (i - 2.5) * half.x * 0.38
-		var lift := step * (8.0 if i % 2 == 0 else -8.0)
-		var knee := Vector2(x * 1.4, h * 0.1 - 40.0 + lift)
-		_limb(Vector2(x * 0.6, -h * 0.1), knee, 9.0, c.lightened(0.1))
-		_limb(knee, Vector2(x * 1.6, h), 7.0, c.lightened(0.1))
-		draw_line(Vector2(x * 1.6, h), Vector2(x * 1.6 + f * 14.0, h - 4.0), Color(INK, 1.0), 6.0)   # a hooked foot
-	var head := Vector2(f * half.x * 1.1, -h * 0.25)
-	if _tex.has("shell"):
-		_sprite(_tex["shell"], Vector2(0, -h * 0.05 + step * 3.0), step * 0.015, f, Vector2(80, 110))
-		for s: float in [-1.0, 1.0]:   # mandibles open as it gathers
-			_limb(head + Vector2(f * 18, s * 10), head + Vector2(f * (44 + 20 * _aura), s * (16 + 22 * _aura)), 5.0, Color(spec["e"]).lerp(Color.WHITE, 0.3))
-		_sprite(_tex["head"], head, 0.0, f, Vector2(80, 80), 1.0)
-		return head + Vector2(f * 16, -4)
-	var back := PackedVector2Array()
-	for i in range(13):
-		var a := PI + i * PI / 12.0
-		back.append(Vector2(cos(a) * half.x * 1.2, sin(a) * h * 0.7 - h * 0.05))
-	_outline(back, c.darkened(0.3))
-	draw_circle(head, 34.0, Color(INK, 1.0))
-	draw_circle(head, 29.0, c.darkened(0.15))
-	for s: float in [-1.0, 1.0]:   # mandibles open as it gathers
-		draw_line(head + Vector2(f * 18, s * 10), head + Vector2(f * (44 + 20 * _aura), s * (16 + 22 * _aura)), Color(spec["e"]).lerp(Color.WHITE, 0.3), 6.0)
-	return head + Vector2(f * 6, -8)
-
-
-func _floater(c: Color, f: float) -> Vector2:
-	var h := half.y
-	var spin := _t * (0.8 + 3.0 * _aura)
-	if _tex.has("core"):
-		var mid := Vector2(0, -h * 0.2)
-		for i in range(6):   # pages circling it, the near ones over it, the far ones behind
-			var a := spin + i * TAU / 6.0
-			if sin(a) < 0.0:
-				_sprite(_tex["shard"], mid + Vector2(cos(a) * half.x * 1.6, sin(a) * h * 0.45), a * 0.5, 1.0, Vector2(80, 80), 1.0 + 0.25 * sin(a))
-		_sprite(_tex["core"], mid, _t * 0.25 + 0.6 * _aura * sin(_t * 9.0), f, Vector2(80, 80), 1.6 + 0.12 * _aura)
-		for i in range(6):
-			var a := spin + i * TAU / 6.0
-			if sin(a) >= 0.0:
-				_sprite(_tex["shard"], mid + Vector2(cos(a) * half.x * 1.6, sin(a) * h * 0.45), a * 0.5, 1.0, Vector2(80, 80), 1.0 + 0.25 * sin(a))
-		return mid
-	for i in range(6):   # what circles it: pages, shards, rays
-		var a := spin + i * TAU / 6.0
-		var at := Vector2(cos(a) * half.x * 1.5, sin(a) * h * 0.6 - h * 0.2)
-		_outline(PackedVector2Array([at + Vector2(-14, -22).rotated(a), at + Vector2(14, -22).rotated(a), at + Vector2(14, 22).rotated(a), at + Vector2(-14, 22).rotated(a)]), c.lightened(0.1))
-	var core := PackedVector2Array()
-	for i in range(10):
-		var a := i * TAU / 10.0
-		var r := (half.x * 0.85) * (1.0 if i % 2 == 0 else 0.62) * (1.0 + 0.06 * sin(_t * 3.0 + i))
-		core.append(Vector2(cos(a), sin(a)) * r + Vector2(0, -h * 0.2))
-	_outline(core, c.darkened(0.25))
-	draw_circle(Vector2(0, -h * 0.2), half.x * 0.4, Color(spec["e"], 0.25))
-	return Vector2(f * 10.0, -h * 0.2)
-
-
-func _blob(c: Color, f: float) -> Vector2:
-	var h := half.y
-	if _tex.has("mass"):
-		var wob := Vector2(1.0 + 0.04 * sin(_t * 2.5) + 0.06 * _aura * sin(_t * 20.0), 1.0 - 0.04 * sin(_t * 2.5) + 0.08 * _aura)
-		_sprite(_tex["mass"], Vector2(0, h * 0.9), 0.0, f, Vector2(80, 150), 2.0, wob)
-		for i in range(5):   # drips running off it
-			var x := (i - 2) * half.x * 0.45
-			draw_line(Vector2(x, h * 0.8), Vector2(x + 4, h + 6.0 + 10.0 * sin(_t * 2.0 + i)), Color(INK, 0.8 * _mod.a), 6.0)
-		return Vector2(f * half.x * 0.35, h * 0.3)
-	var pts := PackedVector2Array()
-	for i in range(18):
-		var a := PI + i * PI / 17.0
-		var r := 1.0 + 0.08 * sin(_t * 2.5 + i * 1.7) + 0.1 * _aura * sin(_t * 20.0 + i)
-		pts.append(Vector2(cos(a) * half.x * 1.25 * r, sin(a) * h * 1.05 * r + h * 0.9))
-	_outline(pts, c)
-	for i in range(5):   # drips and tears running off it
-		var x := (i - 2) * half.x * 0.45
-		draw_line(Vector2(x, h * 0.6), Vector2(x + 4, h + 6.0 + 10.0 * sin(_t * 2.0 + i)), Color(INK, 0.8), 6.0)
-	return Vector2(f * half.x * 0.35, -h * 0.25)
-
-
-func _hand(c: Color, f: float) -> Vector2:
-	var h := half.y
-	var curl := 0.25 + 0.6 * _aura   # fingers draw in to a fist as it gathers
-	if _tex.has("palm"):
-		_sprite(_tex["palm"], Vector2.ZERO, 0.0, f, Vector2(80, 85), 1.6)
-		for i in range(4):
-			var x := (i - 1.5) * half.x * 0.45
-			var reach := (0.92 if i == 1 or i == 2 else 0.78) * h
-			var base := Vector2(x, 0)
-			var knuckle := base + Vector2(f * 18.0 * curl, -reach * 0.55)
-			var tip := knuckle + Vector2(f * 46.0 * curl, -reach * (0.45 - 0.55 * curl))
-			_sprite(_tex["finger"], base, _aim(knuckle - base, f), f, Vector2(76, 80), base.distance_to(knuckle) / 30.0)
-			_sprite(_tex["finger"], knuckle, _aim(tip - knuckle, f), f, Vector2(76, 80), knuckle.distance_to(tip) / 30.0)
-			draw_circle(tip, 9.0, Color(0.1, 0.08, 0.14, _mod.a))   # ink to the first joint: it has written for a thousand years
-		var th := Vector2(-f * half.x * 0.8, h * 0.3)
-		var th_tip := Vector2(-f * half.x * 1.3, -h * 0.1)
-		_sprite(_tex["finger"], th, _aim(th_tip - th, f), f, Vector2(76, 80), th.distance_to(th_tip) / 30.0)
-		return Vector2(0, h * 0.4)
-	_outline(PackedVector2Array([Vector2(-half.x * 0.8, h), Vector2(half.x * 0.8, h), Vector2(half.x * 0.9, 0), Vector2(-half.x * 0.9, 0)]), c.darkened(0.2))
-	# the cuff of a sleeve, ink-dark, where the hand comes out of the page
-	_outline(PackedVector2Array([Vector2(-half.x * 0.95, h * 1.35), Vector2(half.x * 0.95, h * 1.35), Vector2(half.x * 0.85, h * 0.92), Vector2(-half.x * 0.85, h * 0.92)]), Color(0.16, 0.13, 0.2, c.a))
-	for i in range(4):   # fingers in two joints, each bending further as the fist closes
-		var x := (i - 1.5) * half.x * 0.45
-		var reach := (0.92 if i == 1 or i == 2 else 0.78) * h
-		var base := Vector2(x, 0)
-		var knuckle := base + Vector2(f * 18.0 * curl, -reach * 0.55)
-		var tip := knuckle + Vector2(f * 46.0 * curl, -reach * (0.45 - 0.55 * curl))
-		_limb(base, knuckle, 26.0, c)
-		_limb(knuckle, tip, 22.0, c)
-		draw_circle(tip, 12.0, Color(INK, c.a))
-		draw_circle(tip, 8.0, Color(0.1, 0.08, 0.14, c.a))   # ink to the first joint: it has written for a thousand years
-		draw_line(knuckle + Vector2(-8, 2), knuckle + Vector2(8, -2), Color(INK, 0.5 * c.a), 2.5)
-	_limb(Vector2(-f * half.x * 0.8, h * 0.3), Vector2(-f * half.x * 1.3, -h * 0.1), 26.0, c)   # the thumb
-	for k in range(3):   # creases across the palm
-		draw_line(Vector2(-half.x * 0.6, h * (0.35 + 0.18 * k)), Vector2(half.x * 0.5, h * (0.3 + 0.2 * k)), Color(INK, 0.35 * c.a), 3.0)
-	draw_line(Vector2(-half.x * 0.5, h * 0.7), Vector2(half.x * 0.4, h * 0.55), Color(INK, 0.6), 5.0)   # an ink stain on the knuckles
-	return Vector2(0, h * 0.4)
+## One moving part, pinned to the body at its place, moved by its kind.
+func _part(pt: Array, body_t: Transform2D, pin: Vector2, _f: float) -> void:
+	var kind := String(pt[3])
+	var rot := float(pt[4])
+	var off := Vector2.ZERO
+	var st: Vector2 = pt[5]
+	var p := _player()
+	var to_p := Vector2.ZERO
+	if p != null:   # where the hero is, seen from the part's pin, in the body's own canvas
+		to_p = body_t.affine_inverse().basis_xform(p.global_position - global_position - body_t * (Vector2(pt[1]) - pin))
+	match kind:
+		"aim":   # rests hanging, reaches for the hero as it gathers
+			rot = lerp_angle(rot + sin(_t * 1.5) * 0.15, to_p.angle(), _aura)
+		"point":   # held upright, tipped at the hero as it gathers
+			rot = lerp_angle(rot + sin(_t * 1.2) * 0.08, atan2(to_p.x, -to_p.y), _aura)
+		"snip":   # the blades open and close, faster as it gathers
+			rot = lerp_angle(rot + sin(_t * 1.8) * 0.12, to_p.angle(), _aura * 0.8)
+			st = Vector2(1.0, 1.0 - 0.75 * absf(sin(_t * (3.0 + 12.0 * _aura))))
+		"press":   # held up, comes down as it gathers, slams after
+			off.y = lerpf(-20.0, 0.0, _aura) + 6.0 * _hit + sin(_t * 2.0) * 1.5
+		"flame":   # flickers, grows as it gathers and with each phase
+			var fl := sin(_t * 11.0) + 0.5 * sin(_t * 17.0)
+			st = Vector2(1.0 - 0.06 * fl, 1.0 + 0.1 * fl + 0.6 * _aura + 0.1 * (stage - 1))
+			rot = sin(_t * 3.0) * 0.07 - velocity.x * 0.0002 * float(dir)
+		"hold":   # carried before it, raised as it gathers
+			off.y = sin(_t * 2.0) * 2.0 - 10.0 * _aura
+			rot = sin(_t * 2.0) * 0.05 - 0.2 * _aura
+		"swing":   # the pendulum, beating with its pace
+			rot = sin(_t * 3.2 / _speed) * 0.5
+		"turn":   # the clock's hands, racing as it gathers
+			rot = _t * (0.8 / _speed + 6.0 * _aura)
+		"tilt":   # the balance dips toward the hero
+			rot = 0.22 * _aura + sin(_t * 1.3) * 0.06
+		"dangle":   # the puppeteer's crossbar, its strings jerking as it gathers
+			rot = sin(_t * 1.7) * 0.12 + _aura * 0.12 * sin(_t * 9.0)
+			off.x = sin(_t * 1.1) * 4.0
+	var t := body_t * Transform2D(rot, st, 0.0, Vector2(pt[1]) - pin + off)
+	draw_set_transform_matrix(_base * t)
+	draw_texture_rect(_tex[pt[0]], Rect2(-Vector2(pt[2]), Vector2(160, 160)), false, _mod)
