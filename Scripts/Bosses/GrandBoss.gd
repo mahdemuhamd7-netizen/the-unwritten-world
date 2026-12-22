@@ -312,20 +312,24 @@ func _brain(opening := false) -> void:
 		move = _last
 		await use(_last, pick[1])
 		move = ""
-		await _step(randf_range(0.55, 0.85) * haste() * (0.45 if phase == 3 and randf() < 0.5 else 1.0))
+		await _step(randf_range(0.8, 1.1) * haste())
 
 
-## Between blows he keeps his distance, never pressing the hero into a corner: this is the moment to
-## strike him.
+## Between blows he comes to within two steps of the hero and stands his ground: this is the moment
+## to strike him. He never backs away from a sword, only out of a corner he would shut the hero into.
 func _step(s: float) -> void:
 	while s > 0.0:
 		var d: float = await ticked
 		s -= d
 		face_hero()
 		var h := hero_pos().x
-		var want := clamp_x(h + (330.0 if position.x >= h else -330.0))
+		var side := 1.0 if position.x >= h else -1.0
+		var room_behind := h - area.position.x if side > 0.0 else area.end.x - h
+		var keep := half.x + (240.0 if room_behind > 260.0 else 420.0)
+		var gap := absf(position.x - h)
 		var before := position.x
-		position.x = move_toward(position.x, want, (170.0 + 40.0 * phase) * d)
+		if gap > keep or room_behind <= 260.0:
+			position.x = move_toward(position.x, clamp_x(h + side * keep), (170.0 + 40.0 * phase) * d)
 		position.y = lerpf(position.y, rest_y(), minf(1.0, d * 6.0))
 		body.moving = lerpf(body.moving, 1.0 if absf(position.x - before) > 0.4 else 0.0, minf(1.0, d * 8.0))
 	body.moving = 0.0
@@ -410,6 +414,7 @@ func _stagger() -> void:
 	_poise = 0
 	state = "stagger"
 	body.daze = 1.9
+	BossHeart.drop(self)
 	AudioManager.play("boss_drop", 0.6)
 	InkFX.scraps(get_parent(), position, 16, Color(String(spec["l"])))
 	await glide(Vector2(clamp_x(position.x), area.end.y - half.y + 14.0), 0.18, 1.5)

@@ -1,6 +1,6 @@
 {
  "id": "postal_8",
- "order": 196,
+ "order": 195,
  "title": "دهاليز البريد 8",
  "region": "postal",
  "size": [
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  1866,
+  1865,
   -459
  ]
 }

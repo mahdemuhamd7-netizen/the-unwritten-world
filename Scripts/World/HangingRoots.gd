@@ -10,6 +10,7 @@ const DAMP := 4.5
 
 var roots: Array[Dictionary] = []   ## {top, len, w, curl, side, bead, phase, off, vel}
 var _t := 0.0
+var _skip := false
 var _player: Node2D
 
 
@@ -38,6 +39,7 @@ func _process(delta: float) -> void:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as Node2D
 	var pp := to_local(_player.global_position) if _player != null else Vector2(-1e9, -1e9)
+	var stirred := false
 	for r in roots:
 		var top: Vector2 = r["top"]
 		var length := float(r["len"])
@@ -50,7 +52,10 @@ func _process(delta: float) -> void:
 		var v := float(r["vel"]) + ((target - o) * STIFF - float(r["vel"]) * DAMP) * delta
 		r["vel"] = v
 		r["off"] = clampf(o + v * delta, -60.0, 60.0)
-	queue_redraw()
+		stirred = stirred or absf(v) > 4.0
+	_skip = not _skip
+	if stirred or not _skip:   # the slow sway of the air needs only every second frame
+		queue_redraw()
 
 
 var _batch: MeshBatch   ## all roots in one mesh, refilled each frame (was 600 to 1100 draw calls)

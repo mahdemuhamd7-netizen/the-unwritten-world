@@ -69,6 +69,10 @@ func _fight(id: String, room_id: String) -> void:
 	_check(not b.gates[0]._shape.disabled, id + ": the way out stayed open")
 	var moves: Array = b.spec["moves"]
 	_check(b.move == String(moves[0][0]), id + " did not open with his signature")
+	for n in m.room.get_children():
+		if n is Arena and not (n as Arena)._ledges.is_empty():
+			await _ledge(id, (n as Arena)._ledges[0], p)
+			break
 	var hurts := 0
 	var longest := 0.0
 	for ph: int in [3]:   # the fullest version of every move
@@ -119,3 +123,20 @@ func _fight(id: String, room_id: String) -> void:
 	await _w(5)
 	_check(m.room.grand == null, id + " came back")
 	print("BOSS %s: %d of %d moves reach a still hero, longest %.1f s, %d blows" % [id, hurts, moves.size(), longest, blows])
+
+
+## A ledge of his hall carries the hero, falls under him, and comes back.
+func _ledge(id: String, g: Dictionary, p: PlayerController) -> void:
+	var stand := float(g["at"].y) - PlayerController.HALF.y
+	p.position = Vector2(g["at"].x, stand - 8.0)
+	p.velocity = Vector2.ZERO
+	await _until(func() -> bool:
+		p.position.x = g["at"].x
+		return false, 30)
+	_check(absf(p.position.y - stand) < 4.0, id + ": the ledge does not carry the hero")
+	_check(await _until(func() -> bool:
+		p.position.x = g["at"].x   # his wind may drag him off; the ledge is what is tested here
+		return float(g["gone"]) > 0.0, 200), id + ": the ledge never falls")
+	await _w(40)
+	_check(p.position.y > stand + 100.0, id + ": the hero hangs in the air where the ledge was")
+	_check(await _until(func() -> bool: return float(g["gone"]) <= 0.0 and not (g["shape"] as CollisionShape2D).disabled, 260), id + ": the ledge never returns")

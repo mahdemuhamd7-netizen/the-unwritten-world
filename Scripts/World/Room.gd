@@ -199,13 +199,20 @@ func _foliage(region: String) -> void:
 	if art.terrain == null:
 		return
 	art.terrain.grow_roots()   # the rock is complete now (surround included)
-	var arch := Architecture.new()   # the kingdom's built stone behind the play
-	arch.room_size = room_size
-	arch.region = region
-	arch.seed_text = String(data["id"])
-	arch.solids = art.solids
-	add_child(arch)
-	architecture = arch
+	if Arena.has(data):   # a boss of the later regions is met in a hall of his own
+		var hall := Arena.new()
+		hall.region = String(data["boss"]["type"])
+		hall.room_size = room_size
+		hall.floor_y = float(data["boss"]["y"]) * T
+		add_child(hall)
+	else:
+		var arch := Architecture.new()   # the kingdom's built stone behind the play
+		arch.room_size = room_size
+		arch.region = region
+		arch.seed_text = String(data["id"])
+		arch.solids = art.solids
+		add_child(arch)
+		architecture = arch
 	var f := Foliage.new()
 	f.region = region
 	for top in art.terrain.open_tops(Rect2(Vector2.ZERO, room_size)):
@@ -250,6 +257,9 @@ func _life(region: String, tops: Array[Dictionary]) -> void:
 	life.tops = inside
 	life.air = Rect2(Vector2(T, T), room_size - Vector2(T, T) * 3.0)
 	add_child(life)
+	if architecture == null:   # a boss's own hall has no lanterns
+		life.populate(String(data["id"]))
+		return
 	# the lanterns are known once the arches have drawn themselves
 	architecture.built.connect(func() -> void:
 		life.lamps = architecture.lamp_positions()

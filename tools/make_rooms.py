@@ -463,7 +463,10 @@ def T_seam(): return dict(size=[30, 12], spawn=[2, 9], solids=box(30, 12) + [[0,
 def T_invert(): return dict(size=[28, 12], spawn=[2, 9], solids=box(28, 12) + [[0, 9, 28, 3], [0, 0, 28, 2], [13, 4, 5, 1]],
                             seams=[{"id": "A", "face": "top", "x": 8, "y": 9, "len": 3}, {"id": "B", "face": "bottom", "x": 8, "y": 1, "len": 3}],
                             anchors=[[15, 2, 1, 0.6]], reach_extra=[[[9, 9], [15, 4]]], ground=[(22, 9)], air=[], vessel=(15, 4), rows=(6, 6), types=["inversion"])
-def T_boss(): return dict(_copy.deepcopy(BOSS_ROOM), ground=[], air=[], boss={"x": 15, "y": 10}, rows=(7, 7))
+def T_boss(w=23): return dict(_copy.deepcopy(BOSS_ROOM), size=[w, 12], solids=box(w, 12) + [[0, 10, w, 2]], ground=[], air=[], boss={"x": 15, "y": 10}, rows=(7, 7),
+                              seams=[{**q, "x": {22: w - 1, 16: w - 7}.get(q["x"], q["x"])} for q in _copy.deepcopy(BOSS_ROOM["seams"])])
+# The arena is as wide as the fight wants it (Dec 22, the owner); the same numbers as in tools/make_arenas.py.
+ARENA_W = {"quarry": 22, "stapler": 21, "sharpener": 21, "pinboard": 22, "glacier": 22, "scissors": 20, "typewriter": 22}
 def T_rest(): return dict(size=[34, 14], spawn=[2, 11], solids=box(34, 14) + [[0, 11, 34, 3], [6, 9, 3, 2], [11, 7, 3, 1], [16, 5, 3, 1], [21, 3, 4, 1], [26, 7, 3, 1], [28, 9, 3, 2]],
                           ground=[(20, 11)], air=[(14, 4)], line=(22, 3), lecterns=[{"x": 31, "y": 11}], rows=(8, 8))
 def T_hub(): return dict(size=[36, 14], spawn=[2, 11], solids=box(36, 14) + [[0, 11, 36, 3], [5, 9, 3, 2], [10, 7, 3, 1], [15, 5, 4, 1], [19, 3, 3, 1], [22, 7, 3, 1], [27, 9, 3, 2]],
@@ -530,7 +533,7 @@ FLYERS = {"seed_moth", "vane_bird", "cinder_note", "prism_mote", "dagger_bat", "
 
 def make_area(slug, n, kind, rng, west):
     key, name, kinds = REGION_INFO[slug]
-    t = TEMPLATES[kind]()
+    t = T_boss(ARENA_W.get(slug, 23)) if kind == "boss" else TEMPLATES[kind]()
     rid = f"{slug}_{n}"
     room = {"id": rid, "order": 0, "title": f"{name} {n}", "region": key, "size": t["size"], "spawn": t["spawn"],
             "ink": t.get("ink", 1), "types": t.get("types", ["continuity"]), "solids": t["solids"], "seams": t.get("seams", []),

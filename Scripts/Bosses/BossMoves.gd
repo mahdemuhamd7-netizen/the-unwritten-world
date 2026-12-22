@@ -36,7 +36,7 @@ func hero_pos() -> Vector2:
 
 
 func haste() -> float:
-	return [1.0, 0.86, 0.74][phase - 1]
+	return [1.0, 0.93, 0.86][phase - 1]
 
 
 func rest_y() -> float:
@@ -66,7 +66,7 @@ func wait(s: float) -> void:
 func gather(s: float, sound := "boss_sweep") -> void:
 	face_hero()
 	AudioManager.play(sound, randf_range(0.85, 1.05), -4.0)
-	var n := maxf(s * haste(), 0.28)
+	var n := maxf(s * haste(), 0.38)   # never quicker than a person can answer
 	var k := 0.0
 	while k < 1.0:
 		k += float(await ticked) / n
@@ -114,7 +114,7 @@ func hazard(kind: String, at: Vector2, opts := {}) -> BossHazard:
 
 func waves(speed := 640.0) -> void:
 	for s: float in [-1.0, 1.0]:
-		hazard("wave", Vector2(position.x + s * half.x * 0.6, area.end.y), {"tell": 0.2, "live": 4.0, "vel": Vector2(s * speed, 0), "size": Vector2(96, 92)})
+		hazard("wave", Vector2(position.x + s * half.x * 0.6, area.end.y), {"tell": 0.36, "live": 4.0, "vel": Vector2(s * speed, 0), "size": Vector2(96, 92)})
 
 
 func stomp() -> void:
@@ -144,14 +144,14 @@ func use(id: String, o: Dictionary) -> void:
 
 ## A halo of his own letters forms around him, turns to look at the hero, and leaves one by one.
 func m_volley(o: Dictionary) -> void:
-	var n := int(o.get("n", 7)) + (phase - 1) * 2
+	var n := int(o.get("n", 7)) + phase - 1
 	var stay: bool = o.get("stay", false)
 	gather(0.55, "boss_write")
 	for i in range(n):
 		var a := -PI * (0.08 + 0.84 * float(i) / float(n - 1))
 		var at := position + Vector2(cos(a) * (half.x + 90.0), sin(a) * 130.0 - half.y * 0.45)
 		at = at.clamp(area.position + Vector2(30, 30), area.end - Vector2(30, 60))
-		orb(at, Vector2.ZERO, 21.0, {"wait": (0.62 + i * 0.13) * haste(), "aim_speed": 720.0 + 60.0 * phase, "stay": 0.9 if stay else 0.0})
+		orb(at, Vector2.ZERO, 21.0, {"wait": (0.62 + i * 0.13) * haste(), "aim_speed": 620.0 + 40.0 * phase, "stay": 0.9 if stay else 0.0})
 		await wait(0.035)
 	await wait(0.62 * haste())
 	for i in range(n):
@@ -225,8 +225,8 @@ func m_burst(o: Dictionary) -> void:
 ## A run of sword strokes, each with its own small wind-up and step.
 func m_sweep(o: Dictionary) -> void:
 	for i in range(int(o.get("n", 2)) + phase - 1):
-		await gather(0.46 if i == 0 else 0.34)
-		var gap := hero_pos().x - position.x   # he stops with the hero just inside his reach: one step back is out of it
+		var gap := hero_pos().x - position.x   # he aims before he draws back: whoever steps away while he gathers is out of reach
+		await gather(0.5 if i == 0 else 0.42)
 		var d := signf(gap) * clampf(absf(gap) - half.x - 110.0, 0.0, 430.0)
 		ghost = 0.2
 		await glide(Vector2(clamp_x(position.x + d), rest_y()), 0.12, 0.7)
@@ -242,10 +242,10 @@ func m_rain(o: Dictionary) -> void:
 	release(5.0)
 	var mode := String(o.get("mode", "march"))
 	if mode == "track":
-		for i in range(5 + phase * 2):
-			hazard("pillar", Vector2(clampf(hero_pos().x, area.position.x + 60.0, area.end.x - 60.0), 0), {"tell": 0.62 * haste(), "live": 0.16, "size": Vector2(130, 0)})
+		for i in range(4 + phase * 2):
+			hazard("pillar", Vector2(clampf(hero_pos().x, area.position.x + 60.0, area.end.x - 60.0), 0), {"tell": 0.8 * haste(), "live": 0.16, "size": Vector2(120, 0)})
 			AudioManager.play("boss_drop", 1.2, -8.0)
-			await wait(0.4 * haste())
+			await wait(0.52 * haste())
 	elif mode == "gaps":
 		var step := 236.0
 		for r in range(2 + (1 if phase == 3 else 0)):
@@ -261,8 +261,10 @@ func m_rain(o: Dictionary) -> void:
 	else:
 		for r in range(1 + phase / 2):
 			var left := (hero_pos().x > area.get_center().x) == (r % 2 == 0)
-			for i in range(9):
+			for i in range(int(area.size.x / 225.0) + 1):
 				var x := 110.0 + i * 225.0
+				if x > area.size.x - 40.0:
+					break
 				hazard("pillar", Vector2(area.position.x + x if left else area.end.x - x, 0), {"tell": 0.7 * haste(), "live": 0.16, "size": Vector2(112, 0)})
 				await wait(0.15 * haste())
 				if i > 3:
@@ -321,7 +323,7 @@ func m_thorns(o: Dictionary) -> void:
 			for s: float in [-1.0, 1.0]:
 				var x := position.x + s * (half.x + 40.0 + i * 118.0)
 				if x > area.position.x + 20.0 and x < area.end.x - 20.0:
-					hazard("spike", Vector2(x, area.end.y), {"tell": (0.45 + i * 0.085) * haste(), "live": 0.2, "size": Vector2(124, 165)})
+					hazard("spike", Vector2(x, area.end.y), {"tell": (0.62 + i * 0.085) * haste(), "live": 0.2, "size": Vector2(124, 165)})
 		AudioManager.play("boss_slam", 1.3, -5.0)
 		await wait(1.15 * haste())
 	await wait(0.6)
@@ -350,14 +352,15 @@ func m_blink(o: Dictionary) -> void:
 		danger = false
 		await _fade(0.0, 0.16)
 		var h := hero_pos().x
-		var s := -1.0 if h + 330.0 > area.end.x - half.x else (1.0 if h - 330.0 < area.position.x + half.x else (1.0 if randf() < 0.5 else -1.0))
-		position = Vector2(clamp_x(h + s * 330.0), rest_y())
+		var far := maxf(330.0, half.x + 215.0)   # near the end of his reach: a step away while he gathers is enough
+		var s := -1.0 if h + far > area.end.x - half.x else (1.0 if h - far < area.position.x + half.x else (1.0 if randf() < 0.5 else -1.0))
+		position = Vector2(clamp_x(h + s * far), rest_y())
 		reset_physics_interpolation()
 		face_hero()
 		InkFX.splash(get_parent(), position, position, 14, Color(String(spec["e"])), 520.0)
 		await _fade(1.0, 0.12)
 		danger = true
-		await gather(0.42)
+		await gather(0.62)
 		release(9.0)
 		AudioManager.play("attack", 0.6)
 		hazard("arc", position + Vector2(facing * (half.x + 100.0), half.y * 0.25), {"tell": 0.0, "live": 0.14, "size": Vector2(270, half.y * 1.5), "face": facing})
@@ -399,7 +402,7 @@ func m_boomerang(o: Dictionary) -> void:
 		release(6.0)
 		AudioManager.play("boss_sweep", 1.3, -4.0)
 		var up := i % 2 == 1
-		orb(Vector2(hand().x, area.end.y - (215.0 if up else 62.0)), Vector2(facing * 1080.0, 0.0), 46.0, {"back": 1150.0, "spin": 16.0, "life": 3.2, "strong": true})
+		orb(Vector2(hand().x, area.end.y - (215.0 if up else 62.0)), Vector2(facing * 1080.0, 0.0), 46.0, {"wait": 0.4, "back": 1150.0, "spin": 16.0, "life": 3.2, "strong": true})
 		await wait(0.55 * haste())
 	await wait(0.9)
 
@@ -419,7 +422,7 @@ func m_rush(o: Dictionary) -> void:
 		body.strike = 1.0
 		ghost = 9.0
 		AudioManager.play("boss_sweep", 1.4)
-		await glide(Vector2(to, y), maxf(absf(to - position.x) / (1350.0 + 120.0 * phase), 0.12), 1.15)
+		await glide(Vector2(to, y), maxf(absf(to - position.x) / (1220.0 + 70.0 * phase), 0.12), 1.15)
 		ghost = 0.0
 		low = false
 		stomp()
@@ -537,10 +540,10 @@ func m_inhale(_o: Dictionary) -> void:
 			var pull := signf(position.x - p.position.x) * (190.0 + 20.0 * phase) * d
 			p.move_and_collide(Vector2(pull, 0))
 		if next <= 0.0:
-			next = 0.32
+			next = 0.44
 			var side := -1.0 if hero_pos().x < position.x else 1.0
 			var at := Vector2(area.position.x + 24.0 if side < 0.0 else area.end.x - 24.0, area.end.y - [60.0, 260.0, 160.0, 380.0][randi() % 4])
-			orb(at, Vector2(-side * 620.0, 0), 19.0, {"life": absf(at.x - position.x) / 620.0, "spin": 8.0})
+			orb(at, Vector2(-side * 520.0, 0), 19.0, {"life": absf(at.x - position.x) / 520.0, "spin": 8.0})
 	release(16.0)
 	AudioManager.play("boss_phase", 1.2, -4.0)
 	for i in range(14):

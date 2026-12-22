@@ -1,6 +1,6 @@
 {
  "id": "sharpener_8",
- "order": 127,
+ "order": 126,
  "title": "طواحين المبراة 8",
  "region": "sharpener",
  "size": [
@@ -123,7 +123,7 @@
   }
  ],
  "world_pos": [
-  1343,
+  1339,
   -383
  ]
 }
