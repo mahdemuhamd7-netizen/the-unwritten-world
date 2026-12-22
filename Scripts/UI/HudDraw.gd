@@ -84,16 +84,7 @@ func _draw() -> void:
 	UIStyle.diamond(self, pp, 42.0, Color(0.05, 0.04, 0.13, 0.85), UIStyle.GOLD, 3.0)
 	draw_rect(Rect2(pp + Vector2(-11, -13), Vector2(7, 26)), UIStyle.PALE)
 	draw_rect(Rect2(pp + Vector2(4, -13), Vector2(7, 26)), UIStyle.PALE)
-	# boss gauge along the top centre
-	if hud.boss_ratio >= 0.0:
-		var bw := size.x * 0.42
-		var bp := Vector2((size.x - bw) * 0.5, o.y + 74)
-		UIStyle.gauge(self, bp, bw, 24.0, hud.boss_ratio, Color(0.62, 0.1, 0.18), 1)
-		for f in [0.6, 0.25]:   # phase marks
-			UIStyle.bead(self, bp + Vector2(bw * f, -4), 7.0)
-		UIStyle.diamond(self, bp + Vector2(-18, 12), 22.0, Color(0.05, 0.04, 0.13), UIStyle.GOLD, 2.5)
-		draw_circle(bp + Vector2(-18, 12), 6.0, Color(0.9, 0.3, 0.3))
-		draw_string(get_theme_default_font(), Vector2(bp.x, bp.y - 16), hud.boss_name, HORIZONTAL_ALIGNMENT_CENTER, bw, 32, UIStyle.GOLD)
+	# no health gauge for bosses (Dec 22, the owner): their wounds and their phases show on their bodies
 	if hud.reading:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.95, 0.85, 0.5, 0.07))
 
