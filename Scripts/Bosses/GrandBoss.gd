@@ -55,11 +55,11 @@ func _ready() -> void:
 	box.setup(self, "boss", half * 1.85)
 	_box = box.get_child(0) as CollisionShape2D
 	add_child(box)
-	body = BossBody.new()
+	body = BossRig.new()
 	body.setup(id, spec)
 	add_child(body)
 	if spec.get("twin", false):
-		twin = BossBody.new()
+		twin = BossRig.new()
 		twin.setup(id, spec)
 		twin.scale = Vector2(-0.9, -0.9)
 		twin.z_index = 51
@@ -139,6 +139,8 @@ func _touch() -> void:
 
 func _pose(delta: float) -> void:
 	_squash = _squash.lerp(Vector2(1.28, 0.44) if low else Vector2.ONE, minf(1.0, delta * 11.0))
+	if body is BossRig:
+		(body as BossRig).act = move
 	body.daze = maxf(0.0, body.daze - delta) if state != "wait" else 1.0
 	body.look = Vector2((hero_pos().x - position.x) * facing, hero_pos().y - position.y).normalized()
 	body.rage = lerpf(body.rage, 1.0 - hp / hp_max, minf(1.0, delta * 3.0))
@@ -161,13 +163,18 @@ func _pose(delta: float) -> void:
 
 ## A flat, burning copy of him that stays where he was and fades.
 func _after_image() -> void:
-	var g := BossBody.new()
+	var g := BossRig.new()
 	g.setup(id, spec)
 	g.set_process(false)
 	g.t = body.t
 	g.wind = body.wind
 	g.strike = body.strike
 	g.look = body.look
+	if body is BossRig:
+		g.ch = (body as BossRig).ch.duplicate()
+		g.walked = (body as BossRig).walked
+		g.s = (body as BossRig).s
+		g.w = (body as BossRig).w
 	g.transform = transform * body.transform
 	g.modulate = Color(Color(String(spec["e"])).lerp(Color.BLACK, 0.3), 0.4)
 	g.z_index = 51

@@ -575,7 +575,7 @@ func m_echo(o: Dictionary) -> void:
 
 
 func _shadow(foot: Vector2, face: float, tell: float) -> void:
-	var g := BossBody.new()
+	var g := BossRig.new()
 	g.setup(body.id, spec)
 	g.position = foot
 	g.scale = Vector2(face, 1.0) * 0.86
