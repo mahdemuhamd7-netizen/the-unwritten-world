@@ -7,6 +7,7 @@ extends CharacterBody2D
 ## Three phases: at 55% it roars and adds its late attacks, at 22% it fights faster still.
 
 signal defeated
+signal phase_changed(phase: int)
 
 const T := WorldPhysics.TILE
 const K := 1.55   ## drawn and felt this many times its drawing's size: a guardian towers over the hero
@@ -91,6 +92,7 @@ var _squash := Vector2.ONE
 var _aura := 0.0          ## 0..1 while it gathers an attack: the body glows in its accent colour
 var _hover := 0.0
 var _next := 0
+var _sig_count := 0
 var _gone := 0.0          ## teleport: fades out, then in somewhere else
 var _blink_to := Vector2.INF
 var _tex := {}             ## painted parts (tools/make_bosses.py), when this guardian has them
@@ -100,6 +102,37 @@ var _mod := Color.WHITE
 
 ## The relations the bible gives a region (Docs/Design/db/abilities.yaml) that its guardian keeps.
 const SEALS := {"mother_press": "seal_echo", "torn_margin": "seal_quill"}
+## Every other guardian keeps something too (Dec 22, the owner, after how metroidvanias place their
+## bosses: each guards something worth the fight): a Writer's tear (health) or a deputy's quill (ink).
+const KEEPS := {"keeper_of_the_index": "ink_vessel", "erasing_gardener": "heart_shard", "twin_wardens": "ink_vessel",
+	"seamstress_of_spines": "heart_shard", "burner_of_names": "ink_vessel", "prism_scribe": "heart_shard",
+	"the_asterisk": "ink_vessel", "keymaster": "heart_shard", "storm_copyist": "ink_vessel",
+	"leviathan_of_drafts": "heart_shard", "hour_binder": "ink_vessel", "writers_hand": "heart_shard",
+	"the_concordant": "ink_vessel", "the_blot": "heart_shard", "master_of_the_reed": "ink_vessel", "the_narrator": "heart_shard"}
+
+## Each guardian's own attack, told by its region and its story (Dec 22, the owner: their powers
+## looked alike). It comes every few attacks and more often as the fight goes on.
+const SIGNATURE := {
+	"keeper_of_the_index": "shelves",      # a whole row of books comes down, one gap left: the index entry
+	"mother_press": "press",               # the platen comes down across the floor, rows of type on its face
+	"erasing_gardener": "erase",           # stretches of floor rubbed out to white
+	"twin_wardens": "mirror",              # light from above and from below at once: one warden each way
+	"seamstress_of_spines": "stitch",      # a thread stitched across the arena, ceiling to floor and back
+	"burner_of_names": "firewall",         # a wall of flame marches along the floor, one name spared
+	"prism_scribe": "prism",               # one beam broken into three
+	"the_asterisk": "star",                # ink thrown out every way, in the shape of its mark
+	"keymaster": "cages",                  # iron bars rammed up round the hero
+	"storm_copyist": "gust",               # the wind takes the hero while pages fall
+	"leviathan_of_drafts": "flood",        # the sea rises over the floor, one dry stone left
+	"hour_binder": "hands",                # the clock's two hands sweep round it
+	"torn_margin": "tear",                 # the page tears from top to bottom and the tear runs at the hero
+	"writers_hand": "scribble",            # a line of ink written across the arena
+	"the_concordant": "match",             # every blow falls twice, mirrored across the room
+	"the_blot": "spill",                   # pools of ink left standing on the floor
+	"master_of_the_reed": "calligraphy",   # one great curved stroke of the reed
+	"the_narrator": "curtain",             # the curtains close in from both wings, a gap where he points
+	"the_writer": "rewrite",               # writes any of the others' attacks again
+}
 
 
 func setup(id: String) -> void:
@@ -219,9 +252,13 @@ func _choose() -> void:
 	if phase >= 2:
 		pool.append_array(spec["late"])
 	attack = String(pool[_next % pool.size()])   # a fixed order a player can learn, shuffled by phase
+	_sig_count += 1
+	if _sig_count >= (4 - phase) and SIGNATURE.has(boss_id):   # its own attack: every 3rd, then every 2nd, then every other
+		_sig_count = 0
+		attack = "sig"
 	_next += 1 + (1 if phase == 3 and _next % 3 == 0 else 0)
 	state = S.WINDUP
-	timer = (0.75 if attack in ["slam", "beam", "teleport"] else 0.6) * _tempo()
+	timer = (0.75 if attack in ["slam", "beam", "teleport"] else (0.9 if attack == "sig" else 0.6)) * _tempo()
 	_aura = 0.0
 	_tell(attack)
 
@@ -264,6 +301,170 @@ func _tell(a: String) -> void:
 			_hazard("pillar", Vector2(_blink_to.x, floor_y), _gone - 0.3, col).tall = 120.0   # where it will appear
 		"volley", "summon":
 			_squash = Vector2(1.1, 1.1)
+		"sig":
+			_squash = Vector2(0.8, 1.3)
+			var sig := String(SIGNATURE[boss_id])
+			if sig == "rewrite":   # the Writer: any of the others' own attacks
+				var all: Array = SIGNATURE.values().filter(func(v: String) -> bool: return v != "rewrite")
+				sig = String(all[_next % all.size()])
+			_signature(sig, px, col)
+
+
+func _signature(sig: String, px: float, col: Color) -> void:
+	var w := timer + 0.2
+	var p := _player()
+	var py := p.global_position.y if p != null else floor_y - T
+	var lo := T * 1.5
+	var hi := room_w - T * 1.5
+	AudioManager.play("boss_write", 0.8, -2.0)
+	match sig:
+		"shelves":
+			var gap := clampf(px + (T * 2.0 if _next % 2 == 0 else -T * 2.0), lo, hi)
+			var x := lo
+			while x <= hi:
+				if absf(x - gap) > T * 1.3:
+					_hazard("drop", Vector2(x, ceil_y), w + absf(x - lo) / 2400.0, col).art = "book"
+				x += 150.0
+		"press":
+			var c := _hazard("crush", Vector2(clampf(px, lo + T * 2.0, hi - T * 2.0), floor_y), w + 0.2, col)
+			c.width = T * 4.5
+			for s: float in [-1.0, 1.0]:
+				_hazard("pillar", Vector2(clampf(px + s * T * 3.6, lo, hi), floor_y), w + 0.55, col)
+		"erase":
+			for i in range(1 + phase):
+				var e := _hazard("pool", Vector2(clampf(px + (i - phase * 0.5) * T * 3.4, lo, hi), floor_y), w + i * 0.15, col)
+				e.width = T * 2.2
+				e.tall = 30.0
+				e.art = "erase"
+				e.life = 2.2
+		"mirror":
+			for k in range(2 if phase >= 2 else 1):
+				var x := clampf(px + k * T * 2.6, lo, hi)
+				var down := _hazard("beam", Vector2(x, ceil_y), w + k * 0.25, col)
+				down.angle = PI * 0.5
+				down.length = floor_y - ceil_y
+				var up := _hazard("beam", Vector2(clampf(x + T * 1.6, lo, hi), floor_y), w + 0.35 + k * 0.25, col.lerp(Color.WHITE, 0.4))
+				up.angle = -PI * 0.5
+				up.length = floor_y - ceil_y
+		"stitch":
+			var n := 4 + phase
+			for i in range(n):
+				var x0 := lerpf(lo, hi, float(i) / n)
+				var x1 := lerpf(lo, hi, float(i + 1) / n)
+				var a := Vector2(x0, ceil_y if i % 2 == 0 else floor_y)
+				var b := Vector2(x1, floor_y if i % 2 == 0 else ceil_y)
+				var bm := _hazard("beam", a, w + i * 0.22, col)
+				bm.angle = (b - a).angle()
+				bm.length = a.distance_to(b)
+				bm.width = 26.0
+		"firewall":
+			var spare := clampf(px + (T * 2.5 if _next % 2 == 0 else -T * 2.5), lo, hi)
+			var x := lo
+			var i := 0
+			while x <= hi:
+				if absf(x - spare) > T * 1.1:
+					var f := _hazard("pillar", Vector2(x, floor_y), w + i * 0.05, col)
+					f.tall = T * 2.6
+					f.width = 80.0
+				x += 110.0
+				i += 1
+		"prism":
+			var from := global_position + Vector2(dir * half.x * 0.6, -half.y * 0.4) * K
+			var aim := (Vector2(px, py) - from).angle()
+			for k in range(-1, 2):
+				var bm := _hazard("beam", from, w + absf(k) * 0.15, Color.from_hsv(fposmod(col.h + k * 0.33, 1.0), 0.7, 1.0))
+				bm.angle = aim + k * 0.32
+				bm.length = 2600.0
+				bm.width = 44.0
+		"star":
+			get_tree().create_timer(w).timeout.connect(func() -> void:
+				if state == S.DEAD:
+					return
+				var n := 12 + phase * 4
+				for i in range(n):
+					var orb := InkOrb.new()
+					orb.position = position + Vector2(0, -half.y * 0.2) * K
+					orb.vel = Vector2.from_angle(i * TAU / n + _t) * (300.0 + phase * 40.0)
+					orb.tint = col
+					get_parent().add_child(orb)
+				AudioManager.play("shoot", 0.6))
+		"cages":
+			for s: float in [-1.0, 1.0]:
+				var b := _hazard("bars", Vector2(clampf(px + s * T * 2.2, lo, hi), floor_y), w, col)
+				b.width = 52.0
+				b.tall = T * 3.2
+				b.life = 3.0
+			_hazard("drop", Vector2(clampf(px, lo, hi), ceil_y), w + 0.5, col).art = "key"
+		"gust":
+			var g := _hazard("gust", Vector2(room_w * 0.5, ceil_y), w, col)
+			g.dir = 1.0 if px < room_w * 0.5 else -1.0   # toward the far wall, where the pages fall
+			g.life = 2.2
+			for i in range(3 + phase):
+				_hazard("drop", Vector2(clampf(px + g.dir * (T * 2.0 + i * 160.0), lo, hi), ceil_y), w + 0.4 + i * 0.2, col).art = "letter"
+		"flood":
+			var dry := clampf(px + (T * 4.0 if px < room_w * 0.5 else -T * 4.0), lo + T, hi - T)
+			for side: float in [-1.0, 1.0]:   # everything but one stretch of dry stone
+				var x0 := lo - T if side < 0.0 else dry + T * 1.2
+				var x1 := dry - T * 1.2 if side < 0.0 else hi + T
+				if x1 - x0 < T:
+					continue
+				var fl := _hazard("pool", Vector2((x0 + x1) * 0.5, floor_y), w + 0.3, col)
+				fl.width = x1 - x0
+				fl.tall = 54.0
+				fl.art = "flood"
+				fl.life = 1.8
+		"hands":
+			var h := _hazard("spin", position + Vector2(0, -half.y * 0.6) * K, w + 0.2, col)
+			h.length = T * 7.0
+			h.width = 30.0
+			h.life = 2.6 + phase * 0.4
+			h.spin_speed = 1.2 + phase * 0.25
+			h.angle = (Vector2(px, py) - h.position).angle() + PI * 0.5
+		"tear":
+			var start := lo if px > room_w * 0.5 else hi
+			var r := _hazard("rift", Vector2(start, floor_y), w, col)
+			r.dir = 1.0 if start == lo else -1.0
+			r.speed = 520.0 + phase * 80.0
+			r.width = 34.0
+			r.life = (hi - lo) / r.speed
+		"scribble", "calligraphy":
+			var s := _hazard("stroke", Vector2.ZERO, w + 0.2, col)
+			var pts := PackedVector2Array()
+			var n := 28
+			for i in range(n + 1):
+				var u := float(i) / n
+				var x := lerpf(lo, hi, u) if dir < 0 else lerpf(hi, lo, u)
+				var y: float
+				if sig == "scribble":   # a hand's quick writing: loops low over the floor
+					y = floor_y - T * (1.0 + 0.8 * sin(u * TAU * 3.0 + _t))
+				else:   # one great curve of the reed, high at its middle
+					y = floor_y - T * 0.8 - sin(u * PI) * T * 3.2
+				pts.append(Vector2(x, y))
+			s.path = pts
+			s.width = 22.0 if sig == "scribble" else 30.0
+			s.life = 0.9
+		"match":
+			for i in range(2 + phase):
+				var x := clampf(px + (i - 1) * 170.0, lo, hi)
+				_hazard("drop", Vector2(x, ceil_y), w + i * 0.12, col)
+				_hazard("drop", Vector2(clampf(room_w - x, lo, hi), ceil_y), w + i * 0.12, col)
+		"spill":
+			for i in range(2 + phase):
+				var x := clampf(lerpf(lo, hi, (i + 0.5) / (2.0 + phase)) + sin(_t + i) * T, lo, hi)
+				var sp := _hazard("pool", Vector2(x, floor_y), w + i * 0.1, col)
+				sp.width = T * 1.8
+				sp.tall = 26.0
+				sp.life = 3.5
+		"curtain":
+			var gap := clampf(px, lo + T * 3.0, hi - T * 3.0)
+			for side: float in [-1.0, 1.0]:
+				var x0 := 0.0 if side < 0.0 else gap + T * 2.0
+				var x1 := gap - T * 2.0 if side < 0.0 else room_w
+				var c := _hazard("pool", Vector2((x0 + x1) * 0.5, floor_y), w + 0.3, Color(0.55, 0.08, 0.1))
+				c.width = x1 - x0
+				c.tall = floor_y - ceil_y
+				c.art = "curtain"
+				c.life = 1.6
 
 
 func _hazard(kind: String, at: Vector2, warn: float, col: Color) -> BossHazard:
@@ -358,6 +559,7 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 ## from now on it fights with more of its attacks, faster.
 func _next_phase() -> void:
 	phase += 1
+	phase_changed.emit(phase)
 	state = S.STAGGER
 	timer = 1.3
 	_squash = Vector2(0.8, 1.3)
@@ -400,6 +602,10 @@ func _die() -> void:
 		var seal := ItemPickup.new()
 		seal.setup("boss_" + String(SEALS[boss_id]), String(SEALS[boss_id]), Vector2(position.x, floor_y - T * 1.2))
 		get_parent().add_child.call_deferred(seal)
+	elif KEEPS.has(boss_id) and not GameState.collected.has("boss_keep_" + boss_id):   # what it guarded
+		var keep := ItemPickup.new()
+		keep.setup("boss_keep_" + boss_id, String(KEEPS[boss_id]), Vector2(position.x, floor_y - T * 1.2))
+		get_parent().add_child.call_deferred(keep)
 	defeated.emit()
 	var tw := create_tween()
 	tw.tween_property(self, "_squash", Vector2(1.6, 0.1), 0.9).set_trans(Tween.TRANS_BACK)

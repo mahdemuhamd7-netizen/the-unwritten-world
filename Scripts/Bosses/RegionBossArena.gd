@@ -15,6 +15,12 @@ var _body: StaticBody2D
 var _started := false
 var _ended := false
 var _seal_a := 0.0
+## Before the fight (Dec 22, the owner, after how metroidvanias stage their bosses): the room warns
+## you as you come in, a lectern waits by the way in, and in the last phase the arena closes in.
+var _omen_t := 1.5
+var _press: Array[AnimatableBody2D] = []
+var _press_x := 0.0          ## how far the closing walls have come in from each side
+var _press_warn := 0.0
 
 
 ## The arena of each region: its last room by order, not a shaft, with a wide floor.
@@ -55,10 +61,16 @@ func _ready() -> void:
 	var x := room.room_size.x - T * 5.0 if spawn.x < room.room_size.x * 0.5 else T * 5.0
 	boss.position = Vector2(x, floor_y - 125.0 * RegionBoss.K - 4.0 if not boss.flies() else floor_y - T * 3.2)
 	boss.defeated.connect(_on_defeated)
+	boss.phase_changed.connect(_on_phase)
 	room.add_child(boss)
 	room.puzzle.register_enemy(boss)
 	for l in room.links():
 		_walls.append(room.opening_rect(l))
+	if (room.data.get("lecterns", []) as Array).is_empty():   # a place to rest by the way in, before the fight
+		var lc := Lectern.new()
+		var dx := T * 2.5 if spawn.x < room.room_size.x * 0.5 else -T * 2.5
+		lc.setup(Vector2(spawn.x + dx, floor_y if absf(spawn.y + PlayerController.HALF.y - floor_y) < T * 1.5 else spawn.y + PlayerController.HALF.y))
+		room.add_child.call_deferred(lc)
 
 
 func _process(delta: float) -> void:
@@ -70,12 +82,42 @@ func _process(delta: float) -> void:
 	if p == null:
 		return
 	if not _started:
+		_omen_t -= delta
+		if _omen_t <= 0.0:   # the room is not quiet: it shakes now and then and ink sifts from above the guardian
+			_omen_t = 3.5
+			if p.camera != null:
+				p.camera.shake(4.0, 0.5)
+			AudioManager.play("boss_sink", 0.6, -14.0)
+			InkFX.splash(room, Vector2(boss.position.x + randf_range(-80.0, 80.0), T * 1.4), Vector2(boss.position.x, T * 4.0), 10, Color(0.05, 0.04, 0.08), 300.0)
 		for w in _walls:   # wait until the hero is clear of every way in
 			if w.grow(T * 2.5).has_point(p.position):
 				return
 		_begin(p)
 	_seal_a = minf(1.0, _seal_a + delta * 3.0)
+	if not _press.is_empty():
+		_press_warn = maxf(0.0, _press_warn - delta)
+		if _press_warn <= 0.0 and _press_x < T * 3.0:   # the walls come in, a little at a time
+			_press_x = minf(T * 3.0, _press_x + delta * T * 1.8)
+			_press[0].position.x = _press_x
+			_press[1].position.x = room.room_size.x - _press_x
 	queue_redraw()
+
+
+## The last phase: the arena closes in from both sides (warned by a glow along the walls first).
+func _on_phase(ph: int) -> void:
+	if ph < 3 or not _press.is_empty() or room.room_size.x < T * 18.0:
+		return
+	_press_warn = 1.2
+	AudioManager.play("boss_sink", 0.8, -4.0)
+	for side: float in [-1.0, 1.0]:
+		var b := AnimatableBody2D.new()
+		b.sync_to_physics = true
+		b.collision_layer = WorldPhysics.LAYER_WORLD
+		var cs := WorldObjects.rect_shape_node(Rect2(Vector2(-T * 4.0 if side < 0.0 else 0.0, 0.0), Vector2(T * 4.0, room.room_size.y)))
+		b.add_child(cs)
+		b.position = Vector2(0.0 if side < 0.0 else room.room_size.x, 0.0)
+		add_child(b)
+		_press.append(b)
 
 
 func _begin(p: PlayerController) -> void:
@@ -110,6 +152,9 @@ func _begin(p: PlayerController) -> void:
 
 func _on_defeated() -> void:
 	_ended = true
+	for b in _press:
+		b.queue_free()
+	_press.clear()
 	var p := get_tree().get_first_node_in_group("player") as PlayerController
 	if p != null and p.camera != null:
 		p.camera.focus = null
@@ -125,6 +170,16 @@ func _draw() -> void:
 		return
 	var e: Color = RegionBoss.BOSSES[boss_id]["e"]
 	var t := Time.get_ticks_msec() / 1000.0
+	if not _press.is_empty() and not _ended:   # the closing walls: dark pages bound in the boss's colour
+		var h := room.room_size.y
+		for side: float in [-1.0, 1.0]:
+			var edge := _press_x if side < 0.0 else room.room_size.x - _press_x
+			var r := Rect2(Vector2(edge - T * 4.0 if side < 0.0 else edge, 0.0), Vector2(T * 4.0, h))
+			draw_rect(r, Color(0.03, 0.02, 0.05, 0.95))
+			for i in range(int(h / 30.0)):
+				var y := fposmod(i * 30.0 + t * 60.0, h)
+				draw_line(Vector2(edge - side * 10.0, y), Vector2(edge - side * 60.0, y + 8.0), Color(e, 0.4), 3.0)
+			draw_line(Vector2(edge, 0.0), Vector2(edge, h), Color(e, 0.9 if _press_warn <= 0.0 else 0.4 + 0.6 * absf(sin(t * 14.0))), 6.0)
 	for w in _walls:
 		draw_rect(w, Color(0.03, 0.02, 0.05, 0.92 * _seal_a))
 		for i in range(int(w.size.y / 24.0) + 1):   # script running down the seal

@@ -20,7 +20,17 @@ var angle := 0.0                         ## beam: its direction
 var width := 70.0                        ## pillar / beam thickness
 var tall := 260.0                        ## pillar height
 var speed := 760.0                       ## wave speed
-var art := ""                            ## drop: what falls ("book", "letter", "shard", "drop", "key")
+var art := ""                            ## drop: what falls ("book", "letter", "shard", "drop", "key"); pool: its look
+## The guardians' own attacks (Dec 22, the owner: the bosses' powers looked alike):
+##   crush   — a slab the width of [member width] comes down from the ceiling (the Press)
+##   pool    — a stretch of floor [member width] wide turns to harm for [member life] s (erasure, spill, flood, curtain)
+##   spin    — two arms of light turn round [member position] for [member life] s (the Hour Binder's hands)
+##   rift    — a tear from ceiling to floor that slides along by [member speed] (the Torn Margin)
+##   stroke  — a line of ink written along [member path] (the Writer's Hand, the Master of the Reed)
+##   gust    — wind that pushes the hero along [member dir] for [member life] s (the Storm Copyist)
+var life := 2.0
+var spin_speed := 1.4
+var path := PackedVector2Array()        ## stroke: points, local to the room
 
 var _t := 0.0
 var _live := false
@@ -63,6 +73,16 @@ func _on_strike() -> void:
 			_shake(12.0, 0.35)
 		"wave":
 			AudioManager.play("boss_slam", 1.3, -6.0)
+		"crush":
+			AudioManager.play("boss_slam", 0.8)
+			get_tree().create_timer(0.12).timeout.connect(func() -> void: _shake(18.0, 0.3))
+		"pool", "bars":
+			AudioManager.play("boss_drop", 0.6, -6.0)
+		"spin", "rift", "stroke":
+			AudioManager.play("boss_sweep", 0.9, -3.0)
+			_shake(8.0, 0.2)
+		"gust":
+			AudioManager.play("boss_sweep", 0.5, -2.0)
 
 
 func _shake(amount: float, seconds: float) -> void:
@@ -109,6 +129,54 @@ func _strike(delta: float) -> void:
 			var k := clampf(_t / 0.12, 0.0, 1.0)
 			_touch(Vector2(0, floor_y - tall * k * 0.5), Vector2(width * 0.45, tall * k * 0.5))
 			if _t > 0.6:
+				_finish()
+		"crush":
+			var k := clampf(_t / 0.12, 0.0, 1.0)
+			var bottom := lerpf(ceil_y, floor_y, k) - position.y
+			_touch(Vector2(0, (ceil_y - position.y + bottom) * 0.5), Vector2(width * 0.5, maxf(1.0, (bottom - (ceil_y - position.y)) * 0.5)))
+			if _t > 0.6:
+				_finish()
+		"pool", "bars":
+			var hgt := tall
+			_touch(Vector2(0, floor_y - position.y - hgt * 0.5), Vector2(width * 0.5, hgt * 0.5))
+			if _hit and _t < life:   # a lingering floor hurts again after a breath, not every frame
+				_hit = false if fmod(_t, 0.9) < delta else _hit
+			if _t > life:
+				_finish()
+		"spin":
+			var p := _player()
+			if p != null and not _hit:
+				for s in [0.0, PI]:
+					var a := global_position
+					var b := a + Vector2.from_angle(angle + s + _t * spin_speed) * length
+					var q := Geometry2D.get_closest_point_to_segment(p.global_position, a, b)
+					if q.distance_to(p.global_position) < width * 0.5 + 20.0 and p.take_hit(1.0, q):
+						_hit = true
+			if _hit and fmod(_t, 1.0) < delta:
+				_hit = false
+			if _t > life:
+				_finish()
+		"rift":
+			position.x += dir * speed * delta
+			_touch(Vector2(0, (ceil_y + floor_y) * 0.5 - position.y), Vector2(width * 0.5, (floor_y - ceil_y) * 0.5))
+			if _t > life:
+				_finish()
+		"stroke":
+			var p := _player()
+			var shown := int(clampf(_t / 0.45, 0.0, 1.0) * (path.size() - 1))
+			if p != null and not _hit:
+				for i in range(shown):
+					var q := Geometry2D.get_closest_point_to_segment(p.global_position, to_global(path[i]), to_global(path[i + 1]))
+					if q.distance_to(p.global_position) < width * 0.5 + 18.0 and p.take_hit(1.0, q):
+						_hit = true
+						break
+			if _t > 0.45 + life:
+				_finish()
+		"gust":
+			var p := _player()
+			if p != null:
+				p.velocity.x += dir * 1500.0 * delta
+			if _t > life:
 				_finish()
 		"beam":
 			var p := _player()
@@ -196,6 +264,117 @@ func _draw() -> void:
 					draw_line(Vector2(s * width * 0.38, fy - h * 0.35), Vector2(s * width * 0.75, fy - h * 0.5), Color(INK, 0.97), 7.0)
 				draw_line(Vector2(0, fy), Vector2(0, fy - h), Color(col, 0.55 + 0.45 * pulse), 5.0)
 				draw_circle(Vector2(0, fy - h), 8.0 * k, Color(PALE, 0.9))
+		"crush":
+			var fy := floor_y - position.y
+			var cy := ceil_y - position.y
+			var hw := width * 0.5
+			if not _live:   # its shadow darkens on the floor and dust sifts down where it will land
+				draw_rect(Rect2(Vector2(-hw, cy), Vector2(width, fy - cy)), Color(col, 0.05 + 0.12 * w))
+				draw_rect(Rect2(Vector2(-hw, fy - 10.0), Vector2(width, 10.0)), Color(INK, 0.3 + 0.5 * w))
+				draw_rect(Rect2(Vector2(-hw, fy - 10.0), Vector2(width, 10.0)), Color(pale, 0.6 * pulse), false, 3.0)
+				for i in range(6):
+					var x := -hw + width * fposmod(i * 0.37 + _seed * 0.001, 1.0)
+					var y := cy + fposmod(_t * 500.0 + i * 90.0, fy - cy)
+					draw_circle(Vector2(x, y), 3.0, Color(pale, 0.5))
+			else:
+				var k := clampf(_t / 0.12, 0.0, 1.0)
+				var bottom := lerpf(cy, fy, k)
+				draw_rect(Rect2(Vector2(-hw, cy), Vector2(width, bottom - cy)), Color(INK, 0.97))
+				draw_rect(Rect2(Vector2(-hw, bottom - 26.0), Vector2(width, 26.0)), col.darkened(0.3))
+				for i in range(int(width / 40.0)):   # the face of the platen: rows of cast type
+					draw_rect(Rect2(Vector2(-hw + 8.0 + i * 40.0, bottom - 20.0), Vector2(26.0, 14.0)), Color(pale, 0.8))
+				if k >= 1.0:
+					_impact(Vector2(-hw * 0.6, fy), _t - 0.12, 1.2)
+					_impact(Vector2(hw * 0.6, fy), _t - 0.12, 1.2)
+		"pool", "bars":
+			var fy := floor_y - position.y
+			var hw := width * 0.5
+			if not _live:   # the floor there is outlined and glows: it is about to turn
+				draw_rect(Rect2(Vector2(-hw, fy - tall), Vector2(width, tall)), Color(col, 0.06 + 0.16 * w))
+				draw_rect(Rect2(Vector2(-hw, fy - 6.0), Vector2(width, 6.0)), Color(pale, 0.5 + 0.5 * pulse))
+				draw_rect(Rect2(Vector2(-hw, fy - tall), Vector2(width, tall)), Color(pale, 0.4 * pulse), false, 2.0)
+			else:
+				var fade := clampf((life - _t) / 0.3, 0.0, 1.0)
+				if kind == "bars":   # a cage of iron bars rammed up out of the floor
+					for i in range(int(width / 26.0) + 1):
+						var x := -hw + i * 26.0
+						draw_rect(Rect2(Vector2(x - 5.0, fy - tall), Vector2(10.0, tall)), Color(INK, 0.95 * fade))
+						draw_rect(Rect2(Vector2(x - 2.0, fy - tall), Vector2(4.0, tall)), Color(col, 0.8 * fade))
+					draw_rect(Rect2(Vector2(-hw, fy - tall - 8.0), Vector2(width, 12.0)), Color(col.darkened(0.3), fade))
+				else:
+					match art:
+						"erase":   # the floor rubbed out to white, crumbs of eraser drifting off it
+							draw_rect(Rect2(Vector2(-hw, fy - tall), Vector2(width, tall)), Color(1.0, 0.96, 0.98, 0.85 * fade))
+							for i in range(8):
+								var x := -hw + width * fposmod(i * 0.29, 1.0)
+								draw_circle(Vector2(x, fy - tall - fposmod(_t * 60.0 + i * 13.0, 50.0)), 4.0, Color(col, 0.7 * fade))
+						"flood":   # black water risen across the floor, a wave running along its top
+							var pts := PackedVector2Array([Vector2(-hw, fy)])
+							for i in range(21):
+								var x := -hw + width * i / 20.0
+								pts.append(Vector2(x, fy - tall + sin(x * 0.03 + _t * 6.0) * 8.0))
+							pts.append(Vector2(hw, fy))
+							draw_colored_polygon(pts, Color(0.03, 0.05, 0.1, 0.9 * fade))
+							draw_polyline(pts.slice(1, 22), Color(pale, 0.7 * fade), 3.0)
+						"curtain":   # heavy stage velvet drawn across, its folds swaying
+							draw_rect(Rect2(Vector2(-hw, fy - tall), Vector2(width, tall)), Color(col, 0.95 * fade))
+							for i in range(int(width / 40.0) + 1):
+								var x := -hw + i * 40.0 + sin(_t * 3.0 + i) * 4.0
+								draw_line(Vector2(x, fy - tall), Vector2(x, fy), Color(col.darkened(0.5), 0.8 * fade), 10.0)
+								draw_line(Vector2(x + 12.0, fy - tall), Vector2(x + 12.0, fy), Color(col.lightened(0.2), 0.5 * fade), 4.0)
+							draw_rect(Rect2(Vector2(-hw, fy - tall), Vector2(width, 30.0)), Color(0.85, 0.65, 0.25, 0.9 * fade))
+						_:   # spilt ink, wet and gleaming
+							draw_rect(Rect2(Vector2(-hw, fy - tall), Vector2(width, tall)), Color(INK, 0.92 * fade))
+							for i in range(4):
+								draw_circle(Vector2(-hw * 0.7 + i * hw * 0.45, fy - tall * 0.5), 5.0, Color(col, 0.8 * fade))
+					draw_rect(Rect2(Vector2(-hw, fy - tall - 3.0), Vector2(width, 3.0)), Color(col, 0.9 * fade))
+		"spin":
+			var arms_a := (0.2 + 0.5 * w) if not _live else clampf((life - _t) / 0.3, 0.0, 1.0)
+			var rot := angle + (_t * spin_speed if _live else 0.0)
+			for s in [0.0, PI]:
+				var d := Vector2.from_angle(rot + s)
+				if not _live:
+					draw_line(Vector2.ZERO, d * length, Color(pale, arms_a * pulse * 0.6), 2.0 + 6.0 * w)
+				else:
+					draw_line(Vector2.ZERO, d * length, Color(col, 0.3 * arms_a), width * 2.0)
+					draw_line(Vector2.ZERO, d * length, Color(col, 0.9 * arms_a), width)
+					draw_line(Vector2.ZERO, d * length, Color(PALE, arms_a), width * 0.3)
+			draw_circle(Vector2.ZERO, 22.0, Color(col, 0.8))
+			for i in range(12):   # the hours round its face
+				var a := i * TAU / 12.0
+				draw_line(Vector2.from_angle(a) * (length * 0.3), Vector2.from_angle(a) * (length * 0.3 + 18.0), Color(pale, 0.4 * arms_a), 3.0)
+		"rift":
+			var cy := ceil_y - position.y
+			var fy := floor_y - position.y
+			var a := 0.4 + 0.6 * w if not _live else clampf((life - _t) / 0.3, 0.0, 1.0)
+			var pts := PackedVector2Array()
+			for i in range(15):
+				var y := lerpf(cy, fy, i / 14.0)
+				pts.append(Vector2(sin(i * 1.7 + _t * 20.0) * (6.0 if not _live else width * 0.4), y))
+			draw_polyline(pts, Color(INK, a), (4.0 + 6.0 * w) if not _live else width * 1.3)
+			draw_polyline(pts, Color(1, 1, 1, a), 2.0 if not _live else width * 0.5)
+		"stroke":
+			var shown := path.size() if not _live else int(clampf(_t / 0.45, 0.0, 1.0) * (path.size() - 1)) + 1
+			var a2 := 1.0 if _t < 0.45 + life - 0.3 or not _live else clampf((0.45 + life - _t) / 0.3, 0.0, 1.0)
+			var loc := PackedVector2Array()
+			for i in range(shown):
+				loc.append(path[i] - position)
+			if loc.size() >= 2:
+				if not _live:   # the line it will write, pencilled in first
+					for i in range(0, loc.size() - 1, 2):
+						draw_line(loc[i], loc[i + 1], Color(pale, (0.3 + 0.5 * w) * pulse), 3.0)
+				else:
+					draw_polyline(loc, Color(INK, 0.95 * a2), width)
+					draw_polyline(loc, Color(col, 0.8 * a2), width * 0.35)
+					draw_circle(loc[loc.size() - 1], width * 0.6, Color(INK, a2))
+		"gust":
+			var a3 := (0.2 + 0.4 * w) if not _live else clampf((life - _t) / 0.3, 0.0, 1.0)
+			for i in range(14):   # streaks of wind and loose pages blowing across
+				var y := ceil_y - position.y + (floor_y - ceil_y) * fposmod(i * 0.137, 1.0)
+				var x := fposmod(i * 311.0 + _t * 1400.0 * dir, 3000.0) - 1500.0
+				draw_line(Vector2(x, y), Vector2(x - dir * 90.0, y), Color(pale, 0.5 * a3), 3.0)
+				if i % 3 == 0 and _live:
+					draw_rect(Rect2(Vector2(x, y - 10.0), Vector2(18.0, 24.0)), Color(PALE, 0.8 * a3))
 		"beam":
 			var d := Vector2.from_angle(angle)
 			if not _live:   # a thin line flickers along the path, thickening as it fills
