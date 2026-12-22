@@ -163,8 +163,13 @@ func _ready() -> void:
 	_t = fmod(absf(position.x) * 0.013, 3.0)
 
 
+var _death_t := 0.0
+var _spin := 0.0
+var _burst := false
+
 func _physics_process(delta: float) -> void:
 	if state == S.DEAD:
+		_fly_dead(delta)
 		return
 	_t += delta
 	timer -= delta
@@ -379,17 +384,43 @@ func take_hit(damage: float, from_pos: Vector2, _kind := "body", _source := "mel
 	return true
 
 
+## The killing blow throws it: a white flash, the world catches for a beat, the body is flung
+## away from the hero, turning, and bursts into ink and scraps of page where its flight ends.
 func _die() -> void:
 	state = S.DEAD
 	collision_layer = 0
+	collision_mask = 0
 	# (Dec 21) no money from enemies: golden pages are hidden in jars, pen cases and desks
-	InkFX.splash(get_parent(), position, position, 20, dark, 520.0)
-	InkFX.scraps(get_parent(), position, 6)
 	defeated.emit()
-	var tw := create_tween()
-	tw.tween_property(self, "_squash", Vector2(1.6, 0.2), 0.3)
-	tw.parallel().tween_property(self, "modulate:a", 0.0, 0.45)
-	tw.tween_callback(queue_free)
+	_flash = 0.2
+	_death_t = 0.0
+	var p := get_tree().get_first_node_in_group("player") as Node2D
+	var away := signf(global_position.x - p.global_position.x) if p != null else float(-dir)
+	if away == 0.0:
+		away = 1.0
+	velocity = Vector2(away * 520.0, -640.0 if not flies() else -320.0)
+	_spin = away * randf_range(7.0, 11.0)
+	InkFX.splash(get_parent(), position, position - Vector2(away * 60.0, 0.0), 10, dark, 420.0)
+	InkFX.hit_stop(get_tree(), 0.09)
+	AudioManager.play("hit", 0.7, 2.0)
+
+
+func _fly_dead(delta: float) -> void:
+	_death_t += delta
+	_flash = maxf(_flash - delta, 0.0)
+	velocity.y += 2400.0 * delta
+	position += velocity * delta
+	rotation += _spin * delta
+	_squash = _squash.lerp(Vector2(0.85, 1.15), minf(1.0, delta * 8.0))
+	queue_redraw()
+	if _death_t >= 0.38 and not _burst:
+		_burst = true
+		InkFX.splash(get_parent(), position, position + Vector2(0, -80), 22, dark, 560.0)
+		InkFX.scraps(get_parent(), position, 8)
+		AudioManager.play("land", 0.6, -4.0)
+		var tw := create_tween()
+		tw.tween_property(self, "modulate:a", 0.0, 0.12)
+		tw.tween_callback(queue_free)
 
 
 # ------------------------------------------------------------------ drawing
