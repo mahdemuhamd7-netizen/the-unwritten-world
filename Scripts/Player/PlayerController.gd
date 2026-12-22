@@ -133,6 +133,7 @@ func _physics_process(delta: float) -> void:
 	var pre_velocity := velocity
 	if frac > 0.01:
 		velocity = pre_velocity * frac
+		_corner_correct(delta)
 		move_and_slide()
 		velocity = velocity / frac
 	else:
@@ -157,6 +158,33 @@ func _physics_process(delta: float) -> void:
 			EventBus.player_footstep.emit(global_position)
 	was_on_floor = now_floor
 	_handle_attack(delta)
+
+
+## Rising into a ceiling that only clips the edge of the body: slide sideways (up to CORNER_PX, the
+## side he is moving first) when that frees the head, so a jump that was a few pixels off does not
+## bonk and lose its height (Celeste's corner correction). A head squarely under the ceiling still stops.
+const CORNER_PX := 16
+
+func _corner_correct(delta: float) -> void:
+	var g := traveler.gravity_dir
+	var rise := velocity.dot(g)
+	if rise >= 0.0:
+		return
+	var up := g * rise * delta
+	if not test_move(global_transform, up):
+		return
+	var axis := move_axis(g)
+	var pref := signf(velocity.dot(axis))
+	if pref == 0.0:
+		pref = float(facing)
+	for px in range(1, CORNER_PX + 1):
+		for side in [pref, -pref]:
+			var shift: Vector2 = axis * side * float(px)
+			if test_move(global_transform, shift):
+				continue
+			if not test_move(global_transform.translated(shift), up):
+				global_position += shift
+				return
 
 
 static func move_axis(g: Vector2) -> Vector2:

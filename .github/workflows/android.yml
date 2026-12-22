@@ -49,6 +49,12 @@ jobs:
           grep -E "PROOF|RESULT" proof.log
           grep -q "RESULT: PASS" proof.log
 
+      - name: Jumps that clip a ceiling edge slide past it
+        run: |
+          timeout 120 godot --headless --path . res://Tests/CornerProof.tscn > corner.log 2>&1 || true
+          grep -E "CORNER|RESULT" corner.log
+          grep -q "RESULT PASS" corner.log
+
       - name: Baked rock shading matches the rooms
         run: |
           timeout 600 godot --headless --path . res://Tests/BakeShade.tscn -- check > shade.log 2>&1 || true
