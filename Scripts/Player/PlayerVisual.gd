@@ -44,6 +44,12 @@ var _strike_mark: Array = []
 var _ghost_t := 0.0
 var _swing_lean := 0.0      ## radians: back in the wind-up, forward through the cut
 var _ghost_col := Color(0.6, 0.75, 1.0)
+## The tail of his scarf, a short chain of points (global) that trails him: it streams back when he
+## runs, lifts when he falls, swings when he turns and settles behind him when he stands.
+const SCARF_N := 10
+const SCARF_SEG := 9.5
+var _scarf := PackedVector2Array()
+var _scarf_prev := PackedVector2Array()
 
 
 func _ready() -> void:
@@ -88,6 +94,7 @@ func show_parry(at: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_scarf_step(delta)
 	var snap := {"at": _time, "pos": player.global_position, "anim": _anim, "time": _anim_time,
 		"turn": ArtLibrary.orient(player.traveler.gravity_dir, player.facing), "sq": _squash, "lean": _lean + _swing_lean}
 	if not _strike_mark.is_empty():
@@ -234,6 +241,7 @@ func _draw() -> void:
 				draw_circle(Vector2.ZERO, rr, Color(0.02, 0.02, 0.07, 0.16 * k))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	_draw_ghosts()
+	_draw_scarf()
 	if _draw_frames(blink):
 		_draw_slash(_slash_flip)
 		_draw_parry()
@@ -371,3 +379,66 @@ func _ground_distance(g: Vector2, half_h: float) -> float:
 	if hit.is_empty():
 		return -1.0
 	return (hit["position"] as Vector2 - from).dot(g)
+
+
+func _neck() -> Vector2:
+	var g := player.traveler.gravity_dir
+	var side := Vector2(g.y, -g.x)
+	return player.global_position + g * PlayerController.HALF.y - g * 72.0 * _squash.y - side * float(player.facing) * 6.0
+
+
+func _scarf_step(delta: float) -> void:
+	var anchor := _neck()
+	if _scarf.size() != SCARF_N or _scarf[0].distance_to(anchor) > 300.0:   # first frame, or a seam just moved him: lay it out again
+		_scarf.resize(SCARF_N)
+		_scarf_prev.resize(SCARF_N)
+		var g0 := player.traveler.gravity_dir
+		var hang := (g0 * 0.8 - Vector2(g0.y, -g0.x) * float(player.facing) * 0.6).normalized()
+		for i in range(SCARF_N):   # hanging down behind him, as it would come to rest
+			_scarf[i] = anchor + hang * SCARF_SEG * i
+			_scarf_prev[i] = _scarf[i]
+		return
+	var dt := clampf(delta, 0.001, 0.034)
+	var g := player.traveler.gravity_dir
+	var side := Vector2(g.y, -g.x)
+	var speed := player.velocity.length()
+	var push := g * 520.0 - side * float(player.facing) * 240.0   # falls, and leans back behind him
+	_scarf[0] = anchor
+	for i in range(1, SCARF_N):
+		var p := _scarf[i]
+		var v := (p - _scarf_prev[i]) * 0.9
+		_scarf_prev[i] = p
+		var flutter := Vector2(-g.x, -g.y) * sin(_time * 13.0 - i * 0.9) * (30.0 + speed * 0.12) * (float(i) / SCARF_N)
+		_scarf[i] = p + v + (push + flutter * 60.0) * dt * dt
+	for k in range(3):   # keep the links their length
+		_scarf[0] = anchor
+		for i in range(1, SCARF_N):
+			var d := _scarf[i] - _scarf[i - 1]
+			var L := d.length()
+			if L > 0.001:
+				_scarf[i] = _scarf[i - 1] + d / L * SCARF_SEG
+
+
+func _draw_scarf() -> void:
+	if _scarf.size() != SCARF_N or _dead:
+		return
+	var tint := _hurt_tint()
+	var silk := Color(0.86, 0.56, 0.16, tint.a) * Color(tint.r, tint.g, tint.b, 1.0)
+	var pts := PackedVector2Array()
+	for q in _scarf:
+		pts.append(to_local(q))
+	for pass_i in range(3):   # ink edge, the silk, then its lit upper edge; segments, so a curl never breaks it
+		for i in range(SCARF_N - 1):
+			var w := lerpf(13.0, 3.5, float(i) / (SCARF_N - 2))
+			var a := pts[i]
+			var b := pts[i + 1]
+			match pass_i:
+				0:
+					draw_line(a - (b - a).normalized() * 2.0, b + (b - a).normalized() * 2.0, Color(0.04, 0.03, 0.07, tint.a), w + 4.0)
+				1:
+					draw_line(a, b + (b - a).normalized() * 1.5, silk, w)
+				2:
+					var n := (b - a).orthogonal().normalized()
+					if n.y > 0.0:
+						n = -n
+					draw_line(a + n * w * 0.25, b + n * w * 0.25, Color(1.0, 0.84, 0.5, 0.55 * tint.a), maxf(1.2, w * 0.25))
